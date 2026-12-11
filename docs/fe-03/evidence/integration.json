@@ -1,0 +1,170 @@
+{
+  "asOf": "2026-12-11",
+  "scope": "로컬 실제 앱·웹 클라이언트 및 격리한 Spring, MySQL, Redis 통합 환경에서 확인. 계정·근무·급여·매장 데이터는 시험용.",
+  "server": {
+    "database": "MySQL 8.4.13",
+    "junitSuites": 29,
+    "junit": {
+      "tests": 234,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "validatedClassCount": 493,
+    "foundationHttpRequests": 39,
+    "crossWorkflowHttpRequests": 65,
+    "crossWorkflowStatusCounts": {
+      "200": 62,
+      "401": 1,
+      "403": 1,
+      "409": 1
+    },
+    "crossWorkflowReadbacks": [
+      "근무 가능 시간 요청 재전송과 영수증",
+      "직원 가능 시간 제출, 점주 후보 편집·확정",
+      "대타 응답 후 원래 배정 유지, 점주 승인 후 배정 교체",
+      "개별·전체 알림 읽음 및 읽지 않은 수"
+    ],
+    "concurrentSubmissionTrials": 4,
+    "concurrentHttpResponses": 8,
+    "concurrentResult": "서로 다른 두 매장의 직원이 각자 다른 요청서에 가능시간을 동시에 제출하는 시험을 4회 실행했다. 8건 모두 200이었고, 각 요청서를 다시 읽어 revision 1을 확인했다."
+  },
+  "web": {
+    "routes": {
+      "owner": 13,
+      "employee": 10,
+      "total": 23,
+      "getStatusCounts": {
+        "200": 100
+      },
+      "uncaughtPageErrors": 0,
+      "priorRunGetResponses": 101
+    },
+    "unitTests": {
+      "tests": 168,
+      "pass": 168,
+      "fail": 0,
+      "skipped": 0
+    },
+    "mobileBrowserSmokes": 20,
+    "keyboardBeforeAfter": {
+      "before": "온보딩·매장 시간 구간 조작과 매장명 수정의 역할/이름 누락, 메뉴 포커스 이탈",
+      "after": "점주·직원 메뉴 닫기 및 Tab·Shift+Tab 회귀 통과. WebView 셸 브라우저 어댑터 360·390·430px에서 같은 동작 확인."
+    }
+  },
+  "accountAndStore": {
+    "browserScenarios": {
+      "staffAndOwner": 11,
+      "newOwner": 1,
+      "storeRecovery": 4,
+      "session": 6,
+      "providerFallback": 2
+    },
+    "roleAccessHttpChecks": 18,
+    "employmentHttpChecks": 27,
+    "concurrentExitHttpChecks": 10,
+    "historyPreservedAfterDeparture": true,
+    "lastStoreCleared": true,
+    "crossTabDiscardedStaleRender": true,
+    "providerStatuses": {
+      "storeCandidateLookup": 503,
+      "kakaoRedirect": 302
+    },
+    "tested": [
+      "매장 전환 응답 소실 후 서버 조회로 복구",
+      "계정 전환 및 권한에 맞는 홈 복귀",
+      "점주·직원 등록과 재조회",
+      "직원 퇴사 차단·확인과 기존 근무 이력 보존",
+      "매장 검색 서비스 오류 후 수동 등록"
+    ],
+    "limit": "카카오 인증 시작 리다이렉트와 중단 처리 확인. 공급자 로그인 성공·운영 매장 검색 응답은 이 검증에서 미확인.",
+    "storeDialog": {
+      "roles": [
+        "점주",
+        "직원"
+      ],
+      "verified": [
+        "두 합성 매장 각각의 이름·주소 및 활성 소속을 양방향 재조회",
+        "Esc·닫기·배경 누르기·현재 매장 선택 후 트리거로 초점 복귀",
+        "등록 매장 관리에서 브라우저 뒤로가기 후 현재 매장 유지",
+        "다른 탭 응답이 늦어도 새 매장 유지"
+      ],
+      "pageErrors": 0
+    }
+  },
+  "mobile": {
+    "unitTests": {
+      "tests": 156,
+      "pass": 156,
+      "fail": 0,
+      "skipped": 0
+    },
+    "expoDoctor": {
+      "passed": 18,
+      "total": 18
+    },
+    "androidExport": "완료",
+    "sourceBrowserVisualFrames": 13,
+    "sourceBrowserViewportRuns": 39,
+    "uncaughtSourceBrowserErrors": 0,
+    "realApiRepeat": {
+      "httpRequests": 36,
+      "newAttendanceCommands": 0,
+      "verified": [
+        "실제 세션·활성 매장",
+        "GPS 판정·근태 원장·날짜별 기록 및 정정 이력 조회",
+        "월 급여",
+        "푸시 등록·재조회·해제·재조회"
+      ]
+    },
+    "serverGpsValidations": [
+      {
+        "condition": "LOCATION_FUTURE",
+        "passed": false
+      },
+      {
+        "condition": "LOCATION_STALE",
+        "passed": false
+      },
+      {
+        "condition": "LOCATION_ACCURACY_LOW",
+        "passed": false
+      },
+      {
+        "condition": "LOCATION_OUTSIDE_RADIUS",
+        "passed": false
+      },
+      {
+        "condition": "LOCATION_VERIFIED",
+        "passed": true
+      }
+    ],
+    "sessionRecovery": [
+      "위치 확인 도중 오프라인 또는 계정 변경 시 새 계정의 출퇴근 요청 전송이 없고 원장이 유지됨",
+      "공용 기기의 푸시 등록을 다른 세션으로 이전한 뒤 원래 계정의 해제 요청이 새 등록에 영향을 주지 않음"
+    ],
+    "limit": "실제 휴대폰의 OS 권한 표시, 푸시 도착, 운영 배포는 이 기록으로 검증되지 않는다.",
+    "realApiFirst": {
+      "httpRequests": 59,
+      "attendanceCommands": 2,
+      "receiptReadsAfterLostResponse": 1
+    }
+  },
+  "operations": {
+    "passingLoggedAssertions": {
+      "attendancePayShift": 9,
+      "employeeOwnerReview": 3,
+      "payroll": 4,
+      "swapAndAlerts": 2,
+      "tasks": 3
+    },
+    "verified": [
+      "월·날짜 선택 및 시간대 1~8개, 생성 응답 소실 후 기존 영수증 복구, 확정 시점에 직원 캘린더 반영",
+      "윤일과 연말에 자정을 넘기는 근무를 양쪽 날짜에서 확인",
+      "직원 대타 신청·동료 응답·점주 승인 후 배정 변경, 상태 충돌과 알림 재조회",
+      "근태 정정 승인·반려, 직원 자기 승인 거절, 동시 처리 중 한 건만 저장",
+      "급여 화면과 다운로드 CSV의 정정 근무시간·금액 일치, 조회 실패 때 다운로드 차단 후 수동 복구, 시급 미설정·빈 달 표시",
+      "할 일 생성 응답 소실과 더블클릭 시 서버 한 건 보존, 체크·수정·삭제 및 권한 검증"
+    ]
+  }
+}

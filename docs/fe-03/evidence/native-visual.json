@@ -1,0 +1,527 @@
+{
+  "asOf": "2026-12-11",
+  "figmaFile": "60UOKRGvTrHlO3fs6UtG0w",
+  "appBaseCommit": "9f7623753fbd820fdfbea5b833b638ed34013d10",
+  "webBaseCommit": "186d09253a1c4d0d26bbe8d5354e4297b3f2a1e0",
+  "source": "실제 앱 TSX + React Native Web / Expo 라우터·OS 권한·저장소·API 응답 대체. WebView는 실제 앱 rssol.tsx 및 모바일 웹 빌드를 iframe으로 연결.",
+  "scope": "앱 13개 상태 × 3개 너비의 콘텐츠 표시와 가로 넘침 검사. 430×932 이미지는 공식 Figma, FE-01 캡처, 이번 캡처 순서.",
+  "deviceEvidence": "브라우저 캡처. Android/iOS 실제 렌더, OS 권한 팝업, 기기 푸시 전달은 이 비교에서 미검증.",
+  "counts": {
+    "frames": 13,
+    "viewportRuns": 39,
+    "uncaughtBrowserErrors": 0,
+    "freshFigmaReferencesIdenticalToFE01Reference": 13,
+    "currentRenderIdenticalToFE01Render": 11
+  },
+  "webViewMenuOpens": true,
+  "webViewWebEntrypointSha256": "be044d3535a931b92485d97adc5fcef0cb5b4e3e086e2bca0ad1ab6c4dee2045",
+  "webViewEmbeddedStoreDrawer": {
+    "viewportWidths": [
+      360,
+      390,
+      430
+    ],
+    "modalSemanticsVerified": true,
+    "focusEntered": true,
+    "tabWrappedAtBothEnds": true,
+    "escapeClosed": true,
+    "focusRestored": true
+  },
+  "webViewWebNavigationCount": 1,
+  "rows": [
+    {
+      "node": "3:25",
+      "name": "로그인",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=3-25",
+      "route": "login",
+      "state": "normal",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "알솔",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "알솔",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "알솔",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-attendance.webp",
+      "freshFigmaPngSha256": "237ec7996a554b85f8d161aefaa208b7d1845b8f1cb547a30964422759281460",
+      "fe01ScreenshotPngSha256": "1c00cd40da602654f7ec475220bdcb25bd407cf4cf86d2c3cafa99db634f4b08",
+      "fe03ScreenshotPngSha256": "1c00cd40da602654f7ec475220bdcb25bd407cf4cf86d2c3cafa99db634f4b08",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "공용 기기 안내와 로그인 진입이 보인다. 웹 로그인 버튼이 본문에 있고 시안에서는 화면 하단에 있다."
+    },
+    {
+      "node": "3:42",
+      "name": "GPS 출퇴근",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=3-42",
+      "route": "gps",
+      "state": "normal",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "출근 요청",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "출근 요청",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "출근 요청",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-attendance.webp",
+      "freshFigmaPngSha256": "eb47bca787beb73b1b6d5773050fc016a67463773d89881a5b5f2378b7764220",
+      "fe01ScreenshotPngSha256": "69f9859fab2fa437b0f2d36dbca5edf67d253c835eb6a81381e9870cd290b6dd",
+      "fe03ScreenshotPngSha256": "69f9859fab2fa437b0f2d36dbca5edf67d253c835eb6a81381e9870cd290b6dd",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "출근 전과 출근 요청이 보인다. 시안은 위치 안내를 카드로 제시하고 앱은 위치 처리 안내문을 함께 표시한다."
+    },
+    {
+      "node": "8:3253",
+      "name": "GPS · 출근 저장 후",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=8-3253",
+      "route": "gps",
+      "state": "saved",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "퇴근 요청",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "퇴근 요청",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "퇴근 요청",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-attendance.webp",
+      "freshFigmaPngSha256": "160b1cbd3d581f0b21a0448ce3544811e58273b22df14e76c223e6170a1dbe23",
+      "fe01ScreenshotPngSha256": "74f9a7a10001dfd9a90654197d5af72db05391db26d52643531dda34434d5c03",
+      "fe03ScreenshotPngSha256": "74f9a7a10001dfd9a90654197d5af72db05391db26d52643531dda34434d5c03",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "근무 중 상태와 출근 09:00 · 퇴근 미기록, 퇴근 요청을 표시한다."
+    },
+    {
+      "node": "51:436",
+      "name": "GPS · 위치 권한 거절",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=51-436",
+      "route": "gps",
+      "state": "denied",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "권한",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "권한",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "권한",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-attendance.webp",
+      "freshFigmaPngSha256": "458b729d6355642a9e18cb9db5f951766a6b6fd1b28947d21047f37ed1f5d6b3",
+      "fe01ScreenshotPngSha256": "0f86e5021497a18251b1c6448b526dc1d85f37dc5da4c74bc046d6b32faa841d",
+      "fe03ScreenshotPngSha256": "0f86e5021497a18251b1c6448b526dc1d85f37dc5da4c74bc046d6b32faa841d",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "위치 권한 거절 안내와 기기 설정 진입이 보인다."
+    },
+    {
+      "node": "51:487",
+      "name": "GPS · 매장 범위 밖",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=51-487",
+      "route": "gps",
+      "state": "outside",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "반경",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "반경",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "반경",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-attendance.webp",
+      "freshFigmaPngSha256": "d3e740d22e7a1b66636cc8be492329f8eccbd446e40a2fe64eef5bbcd3e49ad9",
+      "fe01ScreenshotPngSha256": "9d311b24d7fc22b105b8c1ad7108bf9fc2ab358fa82cb9a481fcd284db7cfa5c",
+      "fe03ScreenshotPngSha256": "9d311b24d7fc22b105b8c1ad7108bf9fc2ab358fa82cb9a481fcd284db7cfa5c",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "매장 반경 밖 원인이 본문에 보인다. 시안과 앱의 안내 제목·위치가 다르다."
+    },
+    {
+      "node": "51:538",
+      "name": "GPS · 연결 끊김",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=51-538",
+      "route": "gps",
+      "state": "offline",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "서버",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "서버",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "서버",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-attendance.webp",
+      "freshFigmaPngSha256": "e09c3f9f9d8848ff7ef4b1820ddfbb906f6ffedef7e3dd9a01a84290793878eb",
+      "fe01ScreenshotPngSha256": "071b4c1f97b0ae9d0c3f8fa1f6652d8286a56705b5f8bce872f7afbaacdfa42f",
+      "fe03ScreenshotPngSha256": "071b4c1f97b0ae9d0c3f8fa1f6652d8286a56705b5f8bce872f7afbaacdfa42f",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "서버 저장 여부가 미확정인 화면에서 재조회가 가능하다."
+    },
+    {
+      "node": "8:3101",
+      "name": "내 기기 참고 설정",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=8-3101",
+      "route": "device",
+      "state": "normal",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "가게 이름",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "가게 이름",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "가게 이름",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-records.webp",
+      "freshFigmaPngSha256": "a6f71c0476daeab740db49579e1ba3e9dd528c0b614ef1527746ff50af1670f7",
+      "fe01ScreenshotPngSha256": "6d1eca0b039df13985cf56d1bc881e456d9b491b892b15e4f62b294532ccabfa",
+      "fe03ScreenshotPngSha256": "6d1eca0b039df13985cf56d1bc881e456d9b491b892b15e4f62b294532ccabfa",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "활성 계정에서 사용하는 가게·시급 기기 설정이 보인다."
+    },
+    {
+      "node": "8:3204",
+      "name": "근태 정정 요청",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=8-3204",
+      "route": "correction",
+      "state": "normal",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "근태 정정",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "근태 정정",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "근태 정정",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-records.webp",
+      "freshFigmaPngSha256": "30a4b0c822d00683c6691dc362fb840f6533eb89a07e910d9fdee2cee42b1861",
+      "fe01ScreenshotPngSha256": "2a86e5840f2d0d399049f7d7d90239e7431707064dc4ffba39bf00d64c4cba1d",
+      "fe03ScreenshotPngSha256": "2a86e5840f2d0d399049f7d7d90239e7431707064dc4ffba39bf00d64c4cba1d",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "근무일별 정정 요청과 이력을 조회하는 내용을 표시한다."
+    },
+    {
+      "node": "8:3314",
+      "name": "근무 기록 캘린더",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=8-3314",
+      "route": "recordCalendar",
+      "state": "normal",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "캘린더",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "캘린더",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "캘린더",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-records.webp",
+      "freshFigmaPngSha256": "1715092607b896a5772c1cd75725dc4db7ced41ac6c0e3f70e3f0163b2e58f5e",
+      "fe01ScreenshotPngSha256": "88151a14780257fe8bb3a77db404f0873a76d4f25e71d57e346dde2e52808111",
+      "fe03ScreenshotPngSha256": "88151a14780257fe8bb3a77db404f0873a76d4f25e71d57e346dde2e52808111",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "12월 일자 배열과 선택한 날짜가 보인다."
+    },
+    {
+      "node": "8:3380",
+      "name": "날짜별 근무 기록",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=8-3380",
+      "route": "memo",
+      "state": "normal",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "서버",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "서버",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "서버",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-records.webp",
+      "freshFigmaPngSha256": "87b776e6069b42fd9af11af786d867f6de999c13d342bee54fdc71f4faa43cc4",
+      "fe01ScreenshotPngSha256": "ef1bdaead3e93a93a0d0f5f38a8a644af6762ef4cc1752e355a08880663ea106",
+      "fe03ScreenshotPngSha256": "ef1bdaead3e93a93a0d0f5f38a8a644af6762ef4cc1752e355a08880663ea106",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "서버 근태와 기기 메모 영역을 구별한다."
+    },
+    {
+      "node": "8:3436",
+      "name": "서버 근무기록·예상 급여",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=8-3436",
+      "route": "payroll",
+      "state": "normal",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "급여",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "급여",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "급여",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-payroll-settings.webp",
+      "freshFigmaPngSha256": "07aa87a206c635c3ec2099cf91823fc92e828bbde6c2b772038ba66cde8acf19",
+      "fe01ScreenshotPngSha256": "54bf225359499bc7bf86064b18fc1c0a90c597eeee3f1b20e28e3def79875959",
+      "fe03ScreenshotPngSha256": "54bf225359499bc7bf86064b18fc1c0a90c597eeee3f1b20e28e3def79875959",
+      "pixelIdenticalToFe01Screenshot": true,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "선택 월, 시급 또는 계산 조건 확인 안내가 나온다. 금액은 시나리오에 의존한다."
+    },
+    {
+      "node": "8:3551",
+      "name": "근무 변경 알림 설정",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=8-3551",
+      "route": "push",
+      "state": "normal",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "푸시",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "푸시",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "푸시",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-payroll-settings.webp",
+      "freshFigmaPngSha256": "77d90f2fbea87a92c49c5202a963ab0192544558f47bf9419aa333612458a874",
+      "fe01ScreenshotPngSha256": "563147bdd91e063cf7ef3d4be55a33424484fcf94383f774ff9d61a0f61d806e",
+      "fe03ScreenshotPngSha256": "00c0830c90360360ffc866c07c01127f2e30d0d1ac8cf2c80b86d96b42f5b1a7",
+      "pixelIdenticalToFe01Screenshot": false,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        3.05,
+        2.744,
+        2.193
+      ],
+      "observation": "알림 상태를 조회한 뒤 현재 등록 기기가 없는 상태와 푸시 설정 조건을 표시한다."
+    },
+    {
+      "node": "8:3577",
+      "name": "알솔 WebView · 직원 홈",
+      "design": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w/?node-id=8-3577",
+      "route": "rssol",
+      "state": "employee",
+      "viewports": [
+        {
+          "width": 360,
+          "height": 800,
+          "anchor": "오늘의 근무 / 앱 메뉴",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "anchor": "오늘의 근무 / 앱 메뉴",
+          "overflow": false
+        },
+        {
+          "width": 430,
+          "height": 932,
+          "anchor": "오늘의 근무 / 앱 메뉴",
+          "overflow": false
+        }
+      ],
+      "comparisonSheet": "native-payroll-settings.webp",
+      "freshFigmaPngSha256": "b3f12e1202a8354c05e4855ca173b75442e6b5625035e5de6657579987427189",
+      "fe01ScreenshotPngSha256": "248c1be2eaf22f879e3eb6085d745ee478f796b43c763cbc4a7596bb84d07122",
+      "fe03ScreenshotPngSha256": "fecb7cc117e03b610f56740253c353c9874c73bab3cbffbdc191cc13e37822a1",
+      "pixelIdenticalToFe01Screenshot": false,
+      "meanAbsolutePixelDifferenceFromFE01_RGB_0_to_255": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "observation": "직원 홈과 앱 메뉴가 보인다. 가로 넘침이 없고 메뉴 열기 후 내 기기 기록이 보인다."
+    }
+  ]
+}

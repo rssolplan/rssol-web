@@ -1,0 +1,2573 @@
+{
+  "schemaVersion": 1,
+  "scope": "45 mobile web/WebView design frames, including two manager display fixtures",
+  "browser": "local headless Chromium, synthetic clock 2026-12-11 09:30 Asia/Seoul; external traffic blocked, synthetic read-only responses",
+  "reference": "Live Figma reference PNGs exported during FE-03. The 45 web references also exactly match FE-01 reference RGB pixels. Upper board rows are design, lower rows are FE-03. Individual PNG hashes correspond to 430 × 932. Narrow layouts were measured in the running browser.",
+  "changeMetric": "Percent of pixels where at least one RGB channel differs from FE-01 by >16/255. Text, frozen data, scroll position, and render timing affect this number. It is not a design acceptance score.",
+  "accessibilityMethod": "Named control, visible target bounds / associated label and 24px center spacing screening; sample keyboard tab and focus return, Escape, validation errors, add/remove and button-limit transitions. Native screen reader, OS enlarged font/display settings and real input method are outside browser coverage.",
+  "keyboardBefore": {
+    "editButton": 0,
+    "splitToggle": 0,
+    "startNamed": 0,
+    "addButton": 0,
+    "removeButton": 0
+  },
+  "keyboardAfter": {
+    "editButton": 1,
+    "splitToggle": 1,
+    "startNamed": 1,
+    "addButton": 1,
+    "removeButton": 2
+  },
+  "reducedViewportChecks": {
+    "360": {
+      "height": 460,
+      "inputFocused": true,
+      "inputCenterUnobscured": true,
+      "submitFitsViewport": true,
+      "noPageOverflow": true
+    },
+    "390": {
+      "height": 520,
+      "inputFocused": true,
+      "inputCenterUnobscured": true,
+      "submitFitsViewport": true,
+      "noPageOverflow": true
+    },
+    "430": {
+      "height": 570,
+      "inputFocused": true,
+      "inputCenterUnobscured": true,
+      "submitFitsViewport": true,
+      "noPageOverflow": true
+    }
+  },
+  "drawerBefore": {
+    "owner": {
+      "focusOnOpen": false,
+      "browserModal": false,
+      "lastTabToFirst": false,
+      "firstShiftTabToLast": true,
+      "escaped": false,
+      "focusRestoredAfterEscape": false
+    },
+    "employee": {
+      "focusOnOpen": false,
+      "browserModal": false,
+      "lastTabToFirst": false,
+      "firstShiftTabToLast": true,
+      "escaped": false,
+      "focusRestoredAfterEscape": false
+    }
+  },
+  "drawerAfter": {
+    "owner": {
+      "focusOnOpen": true,
+      "browserModal": true,
+      "lastTabToFirst": true,
+      "firstShiftTabToLast": true,
+      "escaped": true,
+      "focusRestoredAfterEscape": true
+    },
+    "employee": {
+      "focusOnOpen": true,
+      "browserModal": true,
+      "lastTabToFirst": true,
+      "firstShiftTabToLast": true,
+      "escaped": true,
+      "focusRestoredAfterEscape": true
+    }
+  },
+  "browserRuntimeErrors": [],
+  "unexpectedFixtureWrites": [],
+  "smokeAssertions": [
+    "점주·직원 매장 메뉴의 모달 초점 유지와 Esc·닫기 후 복귀",
+    "온보딩 구간의 키보드 추가·삭제와 초점 복귀",
+    "직원 가입 필드 이름과 계좌번호 오류 연결",
+    "매장명·시간 설정 키보드 조작, 초점 표시·복귀와 터치 영역",
+    "점주 최종 승인·직원 응답 버튼 배치",
+    "역할별 매장 메뉴",
+    "온보딩 역할·정보·운영 단계",
+    "매니저 역할 표시 전용",
+    "브라우저 뒤로가기와 날짜 버튼 포커스 복귀",
+    "연말 월 이동",
+    "날짜 선택 → 월 선택 → 날짜 확정",
+    "일·주·월 보기 전환 시 날짜 유지",
+    "Esc 닫기",
+    "세 보기에서 공통 생성 경로",
+    "시간대 1→8→1 및 경계",
+    "360·390·430px 8행·하단 생성 버튼",
+    "재진입 입력 초기화",
+    "직원 화면 일간·주간만 노출",
+    "긴 매장명과 하단 탐색",
+    "월간 조회 실패와 수동 재조회"
+  ],
+  "rows": [
+    {
+      "node": "8:298",
+      "name": "시작 화면",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=8-298",
+      "route": "앱 진입",
+      "releaseScope": "mobile-web",
+      "designObservation": "브랜드 블루와 하단 마스코트 구도. 브라우저 캡처에는 OS 제스처 바가 없다.",
+      "captureSHA256": "6b9d789d70674ad37c61edf4578da7d326fd169298d7572323a862709a8e2fe3",
+      "referenceSHA256": "75a68bbff881f67d27130fb355e15d948e56e09729bf7b1158d62a5a0ae46105",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "6b9d789d70674ad37c61edf4578da7d326fd169298d7572323a862709a8e2fe3",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 0,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 0,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 0,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:2",
+      "name": "로그인",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-2",
+      "route": "/login",
+      "releaseScope": "mobile-web",
+      "designObservation": "로고와 공급자 버튼의 순서를 유지한다. 사용 가능 여부 안내가 하단에 추가된다.",
+      "captureSHA256": "79b6a667ea7fd33e1a8a215144a71a3fcba353aa1d869d72e66a0d3beefe7a38",
+      "referenceSHA256": "b22c948210c6fcf20593c4dff5a91f00aa3911c75e4e2e6694bf232241b33ef1",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "79b6a667ea7fd33e1a8a215144a71a3fcba353aa1d869d72e66a0d3beefe7a38",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 3,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 3,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 3,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:104",
+      "name": "온보딩 · 역할 선택",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-104",
+      "route": "/onboarding",
+      "releaseScope": "mobile-web",
+      "designObservation": "두 역할 카드와 선택 전 비활성 버튼. 브라우저와 기기 바의 높이가 다르다.",
+      "captureSHA256": "f5d13795cab1935997ead1bc6ea09c508cafea3824ad534c4a1c3ab8b17c9b84",
+      "referenceSHA256": "da56ee0bc3f77d86083dffe749ca0eb7160791086fa54210032d37e8b4b06654",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "f5d13795cab1935997ead1bc6ea09c508cafea3824ad534c4a1c3ab8b17c9b84",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "11:66",
+      "name": "온보딩 · 사장님 선택",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=11-66",
+      "route": "/onboarding",
+      "releaseScope": "mobile-web",
+      "designObservation": "선택된 점주 카드와 다음 단계 버튼의 활성 상태를 구분한다.",
+      "captureSHA256": "be2550cb5cba9f70d912502e0809b9804d4bde936d88f9b0f78f2a68499b0d61",
+      "referenceSHA256": "1f67adede0e0821f94edfd5af67a0a49f34a61f334d53a413a623313fb7c7836",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "a12fefcf0578f5c746be436d2d100229c7c26910a0eaa82b3a004173760f645a",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:125",
+      "name": "온보딩 · 매장 등록",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-125",
+      "route": "/onboarding",
+      "releaseScope": "mobile-web",
+      "designObservation": "매장 후보 검색·직접 입력·확인 단계가 위쪽에 들어가 나머지 필드가 아래로 이동한다.",
+      "captureSHA256": "1a5e6b25ec2b26b21a6bf2cb7845e257ee7e6262d1fb1bfdc7326c27bfaec081",
+      "referenceSHA256": "67917d2216372013d6fa1d1caa038049191cee1d8d42525da9052851ba293224",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "1a5e6b25ec2b26b21a6bf2cb7845e257ee7e6262d1fb1bfdc7326c27bfaec081",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 19,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 19,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 19,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:204",
+      "name": "온보딩 · 직원 등록",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-204",
+      "route": "/onboarding",
+      "releaseScope": "mobile-web",
+      "designObservation": "매장 코드·입사일·은행·계좌 입력. 미입력 시 완료 버튼 비활성, 날짜는 브라우저 기본 입력이다.",
+      "captureSHA256": "cb7dad228c8f96ec3b18c0d6e39ffd45119518558542855ee676bb7e003751e6",
+      "referenceSHA256": "b433231a36ea064b1dda1dfd1057511b4914045c364a50b68f34873eb2c41583",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "ccce94e8b6064cc6cbfdd053f0bcd18b2a983f129b25b7c5e9d424a432745853",
+      "FE01ChangedPixelsPct": 0.37,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "8:214",
+      "name": "온보딩 · 매장 운영 정보",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=8-214",
+      "route": "/onboarding",
+      "releaseScope": "mobile-web",
+      "designObservation": "시간 구간을 선택 입력으로 제공한다. 구간 추가·삭제와 휴게 설정은 키보드로 조작할 수 있다.",
+      "captureSHA256": "8f6c55b0fd16a29f081a10cc746e531d5b50cea7d8977d6aee500076d136d6c6",
+      "referenceSHA256": "f2d99d833bcf5ef8c2eec8576a4cc7c6e96a17fb254cd5aedc560fe1fe0d5b9a",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "1a4365713e14c4f61b8fe882485076ad4a1eb56ae9264dbf55c51e9b736d9312",
+      "FE01ChangedPixelsPct": 2.32,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 17,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "구간 1 삭제",
+              "width": 13,
+              "height": 24,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "구간 2 삭제",
+              "width": 13,
+              "height": 24,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 17,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "구간 1 삭제",
+              "width": 13,
+              "height": 24,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "구간 2 삭제",
+              "width": 13,
+              "height": 24,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 17,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "구간 1 삭제",
+              "width": 13,
+              "height": 24,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "구간 2 삭제",
+              "width": 13,
+              "height": 24,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "3:236",
+      "name": "홈",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-236",
+      "route": "/owner",
+      "releaseScope": "mobile-web",
+      "designObservation": "근무 요약 아래 원장 재조회·정정 진입과 할 일 상태로 화면 밀도가 달라진다.",
+      "captureSHA256": "865c562c0036b2cd765bb7f84b1cf5af1bae63d802431a40bcf875fd19429853",
+      "referenceSHA256": "cb24fd2cdb0d582fe786b9635db913dbc2fcc655c85c1f675e8411d5f2b47f1c",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "9255da4aa329f5039f97442597a8c319bcaeb6d35bbee75bcf38cf0455596f7c",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "5:441",
+      "name": "마이페이지",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-441",
+      "route": "/owner/mypage",
+      "releaseScope": "mobile-web",
+      "designObservation": "기본 정보·매장 정보의 편집 버튼과 매장 상세 데이터가 표시된다.",
+      "captureSHA256": "fa05db8743e1e1d99df7e053cdac02867268ada7ef323b91b1c1c4037d154225",
+      "referenceSHA256": "cc293b18ae6353c26aa6f024f430b4dfba0f6847d843638a892313988d3d3fe1",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "fa05db8743e1e1d99df7e053cdac02867268ada7ef323b91b1c1c4037d154225",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "매장 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "매장 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "매장 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "12:648",
+      "name": "매장 전환 메뉴",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=12-648",
+      "route": "/owner → 매장 메뉴",
+      "releaseScope": "mobile-web",
+      "designObservation": "점주 역할과 합성 소속 매장 1곳을 표시한다. 메뉴가 열리면 배경이 어두워지고 Tab이 홈의 배경 컨트롤로 이동하지 않는다.",
+      "captureSHA256": "e14d5f4696d29328a408622c7f818b07a840257fa693c001e8c72b42c3117e31",
+      "referenceSHA256": "5f82ea557855b911bcd272ee9580482d522f43724da025218e96c01f498d8fc4",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "540f2f3198c86c204c65d2d87fe41492a7b54a2db2d3f657fa4585b3a7d6143c",
+      "FE01ChangedPixelsPct": 14.57,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "87:122",
+      "name": "매니저 · 홈",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=87-122",
+      "route": "/owner",
+      "releaseScope": "display-fixture-only",
+      "designObservation": "표시 전용 매니저 예시가 점주 UI를 사용한다. 위임 권한은 이번 출시 범위 밖이다.",
+      "captureSHA256": "ed9d58039945b067d70b547792b2ab60108ef71b7c786445e57e537f2b2e54c0",
+      "referenceSHA256": "2ceef0e5e4a8293aa428b93a622bb2939f7fec90996635794fd5a9317b59f174",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "40ffd865810aa9d26c1e328ed77932ed014bacc58ef11fbc83776915643b3eb7",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "87:216",
+      "name": "매니저 · 마이페이지",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=87-216",
+      "route": "/owner/mypage",
+      "releaseScope": "display-fixture-only",
+      "designObservation": "표시 전용 매니저 프로필 예시다. 실제 위임 저장·권한은 평가 대상이 아니다.",
+      "captureSHA256": "474539e65b1d719f1658b41373ced02d91b944dbcd3b7ec9581387c20e410d02",
+      "referenceSHA256": "3df47809cb67724defa50d7588ff87aa35d60c9db71f6607a79a9386dd182da4",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "9c0885177f582fda9ff475d5c5c3f84e2201a0c19dbed6d8fb56503eff5e16f1",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "매장 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "매장 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "매장 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "3:561",
+      "name": "할 일",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-561",
+      "route": "/owner/todo",
+      "releaseScope": "mobile-web",
+      "designObservation": "할 일은 날짜와 권한에 따라 그룹별 완료·편집·삭제와 빈 상태를 노출한다.",
+      "captureSHA256": "a5f443b221d046b441631c05a4c33aec281d52496400cd5698d90aafc3bed1dd",
+      "referenceSHA256": "bf4eba317fdf8b9bf6a892af5494d28ac2f1050ad7df0427659117061ce3c1c6",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "2b3d7dec5c1e81330bd098bc19f4fc1711113fc3758759c04a67b7d8e26a349d",
+      "FE01ChangedPixelsPct": 2.17,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 3,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "오픈 준비와 재고 확인 완료",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "오픈 준비와 재고 확인",
+              "width": 328,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "오픈 준비와 재고 확인 삭제",
+              "width": 16,
+              "height": 16,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 3,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "오픈 준비와 재고 확인 완료",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "오픈 준비와 재고 확인",
+              "width": 288,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "오픈 준비와 재고 확인 삭제",
+              "width": 16,
+              "height": 16,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 3,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "오픈 준비와 재고 확인 완료",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "오픈 준비와 재고 확인",
+              "width": 258,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "오픈 준비와 재고 확인 삭제",
+              "width": 16,
+              "height": 16,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "3:401",
+      "name": "캘린더",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-401",
+      "route": "/owner/calendar",
+      "releaseScope": "mobile-web",
+      "designObservation": "정해진 날짜의 근무 수만 표시해 시안보다 빈 공간이 크다. 하단에는 업무 진입 버튼이 있다.",
+      "captureSHA256": "e4b7edb187db0ca78c69b8ed146bc78a23fcf1db730375ac953fec019acfc410",
+      "referenceSHA256": "514c455594de751b124d98fefd23f30abf0d899b6290a386ec6ba09621109c82",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "e4b7edb187db0ca78c69b8ed146bc78a23fcf1db730375ac953fec019acfc410",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "12:382",
+      "name": "주간 캘린더",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=12-382",
+      "route": "/owner/calendar",
+      "releaseScope": "mobile-web",
+      "designObservation": "주간 날짜 행, 선택 날짜의 근무, 업무 진입 버튼이 표시된다. 선택일과 근무 데이터는 고정 합성값이다.",
+      "captureSHA256": "a8b167f0c3fd8fa73cad465b03d88a208c48048b8b896a4c5c06ff811a298bd6",
+      "referenceSHA256": "f9cf5d301d348ae33388419bb0033184edd9a7489499aae7665dfca87068fc8b",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "43d3bfa107f2645ab128be5e546ec044ae08cc4ff73c53a963e30ad9531c89a0",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 23,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 23,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 23,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "108:4",
+      "name": "월간 캘린더",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=108-4",
+      "route": "/owner/calendar",
+      "releaseScope": "mobile-web",
+      "designObservation": "월간 날짜 격자, 선택일 상세, 하단 진입 버튼. 브라우저 시스템 바와 이벤트 건수가 시안과 다르다.",
+      "captureSHA256": "550b8e5e91f78d1ad4d97fe65911012054a0c8ecfb50ee788613ab2af037a1f0",
+      "referenceSHA256": "8aa83d3229f0c790d5158eebe170367be64e4674c2baf8b1ab7d59453c871663",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "550b8e5e91f78d1ad4d97fe65911012054a0c8ecfb50ee788613ab2af037a1f0",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 47,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 47,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 47,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "108:323",
+      "name": "월 선택 · 팝업",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=108-323",
+      "route": "/owner/calendar",
+      "releaseScope": "mobile-web",
+      "designObservation": "월 선택 대화상자 뒤에 실제 달력이 보이며 Esc와 닫기 버튼을 지원한다.",
+      "captureSHA256": "981c2d41093fbd255064e902961aa796a1c0d822c76fdcb5067bc98e7bce6159",
+      "referenceSHA256": "a6d7be688fd9ef7d3061d0ccee4a8ad84bf2450e998920934218a90f67a1b7c9",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "95345033227c3a01d59fdd907e4be81b908493cc2e7a5a489438cab5a888f09f",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 15,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 15,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 15,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "108:324",
+      "name": "날짜 선택 · 팝업",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=108-324",
+      "route": "/owner/calendar",
+      "releaseScope": "mobile-web",
+      "designObservation": "월을 바꾸고 1월 31일이 속한 주를 고른 뒤 날짜 선택 대화상자를 촬영했다.",
+      "captureSHA256": "a623feb4852a46d620bb6ca521f10f25bb3fe3ea443a8080b92e49570a9c4940",
+      "referenceSHA256": "71794dae4d29f8ee6dbfbf8a8f9cf7bb492ed2b36e38e62d82a7d0eaa7986d5b",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "a623feb4852a46d620bb6ca521f10f25bb3fe3ea443a8080b92e49570a9c4940",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 35,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 35,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 35,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "126:7",
+      "name": "시간표 생성",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=126-7",
+      "route": "/owner/schedule/add",
+      "releaseScope": "mobile-web",
+      "designObservation": "고정 생성 버튼과 시간대 입력이 있다. 빈 날짜에서는 생성 불가, 최대 8행까지 시험했다.",
+      "captureSHA256": "8d9debd9edc8ee7060bd7b69456fc0c5bb0ed6160b477fb2c0c271c5b5f04033",
+      "referenceSHA256": "7e40db0cb5696eb85469a850e7672ddcef8f362236933a5e97c5f6b8b536107f",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "8d9debd9edc8ee7060bd7b69456fc0c5bb0ed6160b477fb2c0c271c5b5f04033",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:629",
+      "name": "근무표 요청 목록",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-629",
+      "route": "/owner/schedule/list",
+      "releaseScope": "mobile-web",
+      "designObservation": "기간·상태별 실제 열기 동작 및 서버 재조회가 추가되어 버튼 위치와 행 밀도가 달라진다.",
+      "captureSHA256": "fd190177b1c266a87c33a53b4d01f8a8c8eeac5580b6e694c6754ad26ad986f9",
+      "referenceSHA256": "183be8ec8cfa14c3924f844c795306c615ab6dc7dfcffacec9b8de899567fca2",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "71116284d7ae18078b3cc94fbc222e790bd896ba4eac617a1d033f3e56c9618a",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:666",
+      "name": "새 가능시간 요청",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-666",
+      "route": "/owner/schedule/list",
+      "releaseScope": "mobile-web",
+      "designObservation": "새 요청을 목록 위에 펼치는 흐름으로 기간·시간대 폼과 조회 결과가 한 화면에서 이어진다.",
+      "captureSHA256": "87089ead64f3e71b7dd8edf3aa7ec7eec670e57d99ac7bde114dbfc436e90204",
+      "referenceSHA256": "72135790887bc626b943fbceed37980aae6dfb203befcb3ecb24def01382a82c",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "adbf145f69f51e8b3a68156fc084cb8ef0c1ac91c70acc215f6b66d45cafe443",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:743",
+      "name": "근무표 배정안 검토",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-743",
+      "route": "/owner/schedule/candidate?plan={id}",
+      "releaseScope": "mobile-web",
+      "designObservation": "입력 제약, 고정, 미달 경고와 확인 단계가 있어 시안보다 길다. 촬영은 배정 검토 부분이다.",
+      "captureSHA256": "81a75d5b2ae173dbce8c079cade6f43446c27ff6b55ec17b180f5ffe31dac741",
+      "referenceSHA256": "d82f4dd5da78c94c6694b2a1b33d1b0f1cd3f5c552e408eb3e31ce2da88b82e0",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "81a75d5b2ae173dbce8c079cade6f43446c27ff6b55ec17b180f5ffe31dac741",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 15,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "배정 1 고정",
+              "width": 18,
+              "height": 18,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 15,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "배정 1 고정",
+              "width": 18,
+              "height": 18,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 15,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "배정 1 고정",
+              "width": 18,
+              "height": 18,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "3:855",
+      "name": "대타·추가 인력",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-855",
+      "route": "/owner/shift-changes",
+      "releaseScope": "mobile-web",
+      "designObservation": "추가 근무 생성 입력과 상태별 목록·재조회가 같은 화면에 있다.",
+      "captureSHA256": "85e1592176ea954cf2c2fe1d28c04d1fb03c47863a278833aaeae584ed00cd8b",
+      "referenceSHA256": "720a050f9b35bcba5e41ce5224e746568267bc2664a85aa89c34722074d8f75d",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "85e1592176ea954cf2c2fe1d28c04d1fb03c47863a278833aaeae584ed00cd8b",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "8:1054",
+      "name": "대타 요청 · 최종 승인",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=8-1054",
+      "route": "/owner/shift-changes?change={id}",
+      "releaseScope": "mobile-web",
+      "designObservation": "승인·거절은 선택한 요청의 상세에 함께 표시된다. 상태·응답자·승인 결과 정보가 함께 있다.",
+      "captureSHA256": "f80fb1d59cc9f33e2ce306f068358408c6eb87e458db8017596efbfe5b2d6fe6",
+      "referenceSHA256": "43e71deae5acccd99f109553b77eaf769d7474e16348ed6dccf15252a373a538",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "f80fb1d59cc9f33e2ce306f068358408c6eb87e458db8017596efbfe5b2d6fe6",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 11,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 11,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 11,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:892",
+      "name": "직원 관리",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-892",
+      "route": "/owner/manage/employee",
+      "releaseScope": "mobile-web",
+      "designObservation": "상태 탭과 직원 목록에서 상세로 진입한다. 합성 데이터의 직원 수와 카드는 원본 예시와 다르다.",
+      "captureSHA256": "92839c5922ec3bff0e29beab092ead63ea07c00f93910393c6f2504f3136e2db",
+      "referenceSHA256": "80eea02c2ae164895469ec718d5f11c5f40a3a525069e282edd131952782c37a",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "92839c5922ec3bff0e29beab092ead63ea07c00f93910393c6f2504f3136e2db",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 2,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 2,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 2,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "3:1003",
+      "name": "직원 상세",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=3-1003",
+      "route": "/owner/manage/employee/{userStoreId}",
+      "releaseScope": "mobile-web",
+      "designObservation": "직원 정보·근태 탭과 이번 출시의 퇴사 처리 진입이 추가된다.",
+      "captureSHA256": "eeb0bebf4c449aad8f6a52bc297b3e023ee095d2eee32272ec43a5c0f9a75166",
+      "referenceSHA256": "f6a0844cde576551f2c2af42cc896683bdd506453d74c8ee4886681d36e119c3",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "7aa45f8c7e34c1781b6555123d9d1dc4665dbaecb7182132894186866e21da31",
+      "FE01ChangedPixelsPct": 0.5,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 4,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:2",
+      "name": "근무기록·예상 급여",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-2",
+      "route": "/owner/manage/wage",
+      "releaseScope": "mobile-web",
+      "designObservation": "예상 급여 옵션·원장 상태·월별 기록 안내 때문에 정보가 여러 섹션으로 길어진다.",
+      "captureSHA256": "a67d4fd43d33d41d3a1e0909467502d97a16700e72cfab00bd2fedceed857d4b",
+      "referenceSHA256": "d2a90ee0bee9459818fe71bf43289cf0a9cf30e728556c467ece0164f45ba807",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "a67d4fd43d33d41d3a1e0909467502d97a16700e72cfab00bd2fedceed857d4b",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 23,
+          "unnamedControlCount": 0,
+          "smallControlCount": 6,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "예정 휴게 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "주휴수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "야간수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "연장수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "휴일수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "공제 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 23,
+          "unnamedControlCount": 0,
+          "smallControlCount": 6,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "예정 휴게 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "주휴수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "야간수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "연장수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "휴일수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "공제 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 23,
+          "unnamedControlCount": 0,
+          "smallControlCount": 6,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "예정 휴게 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "주휴수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "야간수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "연장수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "휴일수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "공제 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "5:255",
+      "name": "근태 정정",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-255",
+      "route": "/owner/attendance-corrections",
+      "releaseScope": "mobile-web",
+      "designObservation": "날짜·대상·정정 입력과 조회를 제공하며 실제 권한·원장 상태로 빈 상태가 달라진다.",
+      "captureSHA256": "da97641799615c0c8dd4b1abf0214208ee8cfc927fecb566a68fb2b504a4130e",
+      "referenceSHA256": "d981501a4d05fb39ddf3a8cf55fb3f6bf9fd0569fd94ad82dbb107e7aeae7aa5",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "da97641799615c0c8dd4b1abf0214208ee8cfc927fecb566a68fb2b504a4130e",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:308",
+      "name": "알림",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-308",
+      "route": "/owner/notification/home",
+      "releaseScope": "mobile-web",
+      "designObservation": "미읽음 수, 읽음 처리 및 연결 업무가 서버 목록 상태에 따라 표시된다.",
+      "captureSHA256": "ccd60ff47d9aa994fd9eba58bca6add0165b1a5d10e73e39ca1f29c580ceb3e1",
+      "referenceSHA256": "79d4c153293ef8fde70d247c1c220c900fa726cb000ca9146e5268ef6e9f2895",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "ccd60ff47d9aa994fd9eba58bca6add0165b1a5d10e73e39ca1f29c580ceb3e1",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:349",
+      "name": "매장 관리",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-349",
+      "route": "/owner/mypage/managestore",
+      "releaseScope": "mobile-web",
+      "designObservation": "등록된 매장과 매장 등록 진입이 보인다. 표본은 합성 매장 1곳이다.",
+      "captureSHA256": "d3db43889fd12d73d914ba4414de9e16befac22c0aca414943856af3b3d5156b",
+      "referenceSHA256": "749a0f29bad1c77a9bf0254f464eac18b04d145da9f7036ae5fe2fdb4397fa06",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "d3db43889fd12d73d914ba4414de9e16befac22c0aca414943856af3b3d5156b",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 3,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 3,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 3,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:374",
+      "name": "매장 설정",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-374",
+      "route": "/owner/store-settings",
+      "releaseScope": "mobile-web",
+      "designObservation": "정보·스케줄 탭 안에 실제 매장 위치 확인/저장 안내가 들어가 폼이 길어진다.",
+      "captureSHA256": "2c46b3118422d43ea7bc47c4795e19144b08bd9ed68c9bf654800c729ec74ff5",
+      "referenceSHA256": "095a1dd8de1c7ebf17192b98e926bcf24e918a81de4c4f351a61fc969b60dece",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "6562c9bdf5b4492bb779ebce1014b22eef5425a37840604c3ac664e8e9c50091",
+      "FE01ChangedPixelsPct": 7.17,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "실제 매장 위치 확인",
+              "width": 20,
+              "height": 20,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "실제 매장 위치 확인",
+              "width": 20,
+              "height": 20,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 14,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "실제 매장 위치 확인",
+              "width": 20,
+              "height": 20,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "5:555",
+      "name": "홈",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-555",
+      "route": "/employee",
+      "releaseScope": "mobile-web",
+      "designObservation": "오늘 근무 요약 아래 원장 재조회·정정·할 일의 실제 상태가 노출된다.",
+      "captureSHA256": "ea418a5349c03e773823bd977b412c624a7080f7bb39f7cffe138d5f2e6b69c6",
+      "referenceSHA256": "139a0a10dc74f967a53f7eee7513ba50d40801fe2dcbfbfa50999c8826430487",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "ea418a5349c03e773823bd977b412c624a7080f7bb39f7cffe138d5f2e6b69c6",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 16,
+          "unnamedControlCount": 0,
+          "smallControlCount": 2,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "서버 기록 다시 확인",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            },
+            {
+              "name": "근태 정정 요청·이력",
+              "width": 108,
+              "height": 21,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "5:720",
+      "name": "캘린더",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-720",
+      "route": "/employee/calendar",
+      "releaseScope": "mobile-web",
+      "designObservation": "본인 근무만 보여 시안의 예시와 근무 수·선택일이 다르다.",
+      "captureSHA256": "5255bfa7e74246b2e21f75d2c6cb5730e3e8674aeb413ece2c66cb8b01074777",
+      "referenceSHA256": "9f9267c33565234246a8be35c3d8554065987044f543a45261751a3fe2e686d7",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "5255bfa7e74246b2e21f75d2c6cb5730e3e8674aeb413ece2c66cb8b01074777",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 13,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 13,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 13,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "12:2718",
+      "name": "주간 캘린더",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=12-2718",
+      "route": "/employee/calendar",
+      "releaseScope": "mobile-web",
+      "designObservation": "주간 날짜와 선택일 본인 근무를 표시한다. 직원에게는 월간 모드가 없다.",
+      "captureSHA256": "1e0882a5c5f1e92a42b41d005842345b0a63aea87bf7842fde4bc58bb3791cf8",
+      "referenceSHA256": "7b873ec16d86f82db770b5b506f3058a9426d6586c9a08829425e865c65eace3",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "03e948fc585bb9d5a6e7122a33d865eafea02250798d7187baa0b54041784c2e",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 20,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 20,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 20,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:841",
+      "name": "할 일",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-841",
+      "route": "/employee/todo",
+      "releaseScope": "mobile-web",
+      "designObservation": "직원 권한을 반영한 할 일 그룹과 빈 상태를 구분한다.",
+      "captureSHA256": "d5a74465b8fe3b8b0dc7b5647f06019d055ceb3fe96adb833c3b567dce742c30",
+      "referenceSHA256": "bf3d916fbf93e573660dc687d821dba15ff285f6a583170fa7b3fcaf0d926268",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "12032f305352bf39049eee19c67b86e8ea57a6cfe1724813d115d28d86ff0c6f",
+      "FE01ChangedPixelsPct": 2.14,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 13,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 13,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 13,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "8:2989",
+      "name": "마이페이지",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=8-2989",
+      "route": "/employee/mypage",
+      "releaseScope": "mobile-web",
+      "designObservation": "직원 기본정보 편집과 연락처·계좌 등 서버 프로필 필드가 있다.",
+      "captureSHA256": "c10a6194b3cf5bd6876717d0c220fc2c22ea13b90ec23a2b8f08a8fa66cc99a6",
+      "referenceSHA256": "2d7f00b350142b5bd667212f27b459a6acb919d90830d5c96f3579bc5e8c8f0d",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "96074ccd6e622ea29fe674ee60545a7e7d81d2d59eea9d99f32407b170a0ea19",
+      "FE01ChangedPixelsPct": 2.25,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 1,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "기본 정보 수정",
+              "width": 22,
+              "height": 22,
+              "assessment": "24px-center-spacing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "12:2369",
+      "name": "매장 전환 메뉴",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=12-2369",
+      "route": "/employee → 매장 메뉴",
+      "releaseScope": "mobile-web",
+      "designObservation": "직원 역할과 소속 매장에 따라 메뉴 항목이 달라진다. 모달이 배경을 차단하며 Esc 또는 닫기 후 메뉴 버튼으로 초점이 돌아간다.",
+      "captureSHA256": "ffd950d57b2e13749198dc24b7a31775d34543c58944c2222aab39c419f774ef",
+      "referenceSHA256": "99e80474dca6e1c25b8c9757e945d091c8133b451755d9b877a547a56bd950c4",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "9cc8d22c7d882467b6eb63401e6cd8c56ee75c601cb2b863d873fdecbb671211",
+      "FE01ChangedPixelsPct": 14.59,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:1334",
+      "name": "매장 관리",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-1334",
+      "route": "/employee/mypage/managestore",
+      "releaseScope": "mobile-web",
+      "designObservation": "합성 소속 매장 1곳과 추가 참여 동작이 표시된다.",
+      "captureSHA256": "16cc08ec210c6718782684889447e09f42b7a3fc1f1f17694e8f3fc78c787579",
+      "referenceSHA256": "afe5f22b586077cdc8087af434ad3ede6c45985f38ee7b2147a6a5c0ed5f6375",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "16cc08ec210c6718782684889447e09f42b7a3fc1f1f17694e8f3fc78c787579",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 6,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:905",
+      "name": "가능시간 제출",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-905",
+      "route": "/employee/schedule/modifying?plan={id}",
+      "releaseScope": "mobile-web",
+      "designObservation": "본인 가능시간 입력과 제출 설명, 기존 요청/근무 정보를 스크롤로 함께 제공한다.",
+      "captureSHA256": "84610a57ab1bfc722b1f719a56ba6b0cd2bc70d78005f2c88d118723c6368cb6",
+      "referenceSHA256": "caa371b29f5a36dbbbfb4078ef3204ae2018e9e8cf2444ec0de2d90c3e73e804",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "0a20b9814cedad1941807d64c46b5e34316c1b13b629c77ba383872655eac6ff",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 7,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 7,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 7,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:975",
+      "name": "확정된 내 근무",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-975",
+      "route": "/employee/schedule/modifying?plan={id}",
+      "releaseScope": "mobile-web",
+      "designObservation": "본인의 확정 근무와 재조회·근무 변경 진입을 보여 주며 화면이 시안보다 길다.",
+      "captureSHA256": "9543f6e3c12358763507d7a7d76ba136b58988bb84986e7f65eb1b5d984b340a",
+      "referenceSHA256": "e165175aea1485737f6c4e0c995dea6b8f008c7aeb2a2b5fd38c62d715a88e5c",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "6b95e7c0a875b311857a788e78af6cbab7229e049188b9b37c4b0b1946cf62a7",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 9,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:1067",
+      "name": "대타·추가 근무",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-1067",
+      "route": "/employee/shift-changes",
+      "releaseScope": "mobile-web",
+      "designObservation": "본인 확정 근무 선택, 요청 사유, 진행 이력이 같은 업무 화면에 있다.",
+      "captureSHA256": "fc885f388e0fd4178cc7f7a6a7f26b91f2a488c3492b9fe051db839bd38a3655",
+      "referenceSHA256": "b12161392961fb97360ff77d7be3eeaa040950d20e663e7729135e554865193c",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "fc885f388e0fd4178cc7f7a6a7f26b91f2a488c3492b9fe051db839bd38a3655",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "8:2584",
+      "name": "대타 요청 · 응답",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=8-2584",
+      "route": "/employee/shift-changes?change={id}",
+      "releaseScope": "mobile-web",
+      "designObservation": "응답자와 대기 상태의 상세 카드 안에 참여 거절·수락을 나란히 제공한다.",
+      "captureSHA256": "603b135e50d23c6302d347af5e4993d6177156921556146cf97b3ff20908fe8f",
+      "referenceSHA256": "3d1bf06d83c5ab7b1f237b89b597ece0abeb6f77fccfbe212128e0b76efa5536",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "d9981117d6f72b8cb0d6b84d93700df082285f2c334200daca5bfa6c9082951a",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 10,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 10,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 10,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:1101",
+      "name": "근무기록·예상 급여",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-1101",
+      "route": "/employee/manage",
+      "releaseScope": "mobile-web",
+      "designObservation": "원장·예상 급여 옵션·월별 정보가 누적되어 한 화면에 보이는 항목 수가 다르다.",
+      "captureSHA256": "a9f8616270367c55be79b259d3cc70ad0e9d870a61bdae990b9c14c167e13a60",
+      "referenceSHA256": "d2a90ee0bee9459818fe71bf43289cf0a9cf30e728556c467ece0164f45ba807",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "d81f269f6183b79652aeec267e67dc5b07af16fe62f7df655543c0c3609bd33f",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 11,
+          "unnamedControlCount": 0,
+          "smallControlCount": 6,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "예정 휴게 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "주휴수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "야간수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "연장수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "휴일수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "공제 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 11,
+          "unnamedControlCount": 0,
+          "smallControlCount": 6,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "예정 휴게 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "주휴수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "야간수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "연장수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "휴일수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "공제 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 11,
+          "unnamedControlCount": 0,
+          "smallControlCount": 6,
+          "smallTargetReviewCount": 0,
+          "smallTargets": [
+            {
+              "name": "예정 휴게 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "주휴수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "야간수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "연장수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "휴일수당 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            },
+            {
+              "name": "공제 반영",
+              "width": 1,
+              "height": 1,
+              "assessment": "24px-target-or-associated-label"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "node": "5:1243",
+      "name": "근태 정정",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-1243",
+      "route": "/employee/attendance-corrections",
+      "releaseScope": "mobile-web",
+      "designObservation": "날짜·정정 유형·시간 입력과 이력이 이어진다. 서버 상태로 보기·제출 가능 여부가 달라진다.",
+      "captureSHA256": "dee550f103badeb4485ada1f284ab3a69487065eb1d6ea185fdab863d057bd51",
+      "referenceSHA256": "6cdcb8635f5f9a84bb9198b70dc9e84f988d6f788e861414acc9e8f55470e98d",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "dee550f103badeb4485ada1f284ab3a69487065eb1d6ea185fdab863d057bd51",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    },
+    {
+      "node": "5:1293",
+      "name": "알림",
+      "figma": "https://www.figma.com/design/60UOKRGvTrHlO3fs6UtG0w?node-id=5-1293",
+      "route": "/employee/notification",
+      "releaseScope": "mobile-web",
+      "designObservation": "합성 알림 상태에 따른 미읽음 수·읽음 처리·업무 연결이 나타난다.",
+      "captureSHA256": "2945baa97d8ee32745069b953a7d99f19b0f45292ad5e51361db4b255d6fdfce",
+      "referenceSHA256": "79d4c153293ef8fde70d247c1c220c900fa726cb000ca9146e5268ef6e9f2895",
+      "referenceSize": [
+        430,
+        932
+      ],
+      "FE01CaptureSHA256": "ccd60ff47d9aa994fd9eba58bca6add0165b1a5d10e73e39ca1f29c580ceb3e1",
+      "FE01ChangedPixelsPct": 0.0,
+      "viewports": {
+        "430": {
+          "pageWidthPx": 430,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "390": {
+          "pageWidthPx": 390,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        },
+        "360": {
+          "pageWidthPx": 360,
+          "visibleControlCount": 8,
+          "unnamedControlCount": 0,
+          "smallControlCount": 0,
+          "smallTargetReviewCount": 0,
+          "smallTargets": []
+        }
+      }
+    }
+  ]
+}

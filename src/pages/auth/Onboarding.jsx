@@ -52,6 +52,7 @@ export default function Onboarding() {
     createPartTime("09:00", "14:00", "오픈조"),
     createPartTime("14:00", "22:00", "구간 2"),
   ]);
+  const addPartTimeButton = useRef(null);
   const [partTimeEnabled, setPartTimeEnabled] = useState(true);
   const [breakTimeEnabled, setBreakTimeEnabled] = useState(true);
   const [breakTime, setBreakTime] = useState({
@@ -199,6 +200,7 @@ export default function Onboarding() {
   const handleRemovePartTime = (partTimeId) => {
     if (partTimes.length <= 1) return;
     setPartTimes((prev) => prev.filter((pt) => pt.id !== partTimeId));
+    addPartTimeButton.current?.focus();
   };
 
   const handlePartTimeChange = (partTimeId, field, value) => {
@@ -332,6 +334,8 @@ export default function Onboarding() {
                   <p className="text-sm mb-1 text-left">{item.label}</p>
                   <input
                     aria-label={item.label}
+                    aria-invalid={Boolean(errors[item.name])}
+                    aria-describedby={errors[item.name] ? `${item.name}-error` : undefined}
                     name={item.name}
                     type="text"
                     value={formData[item.name]}
@@ -340,14 +344,9 @@ export default function Onboarding() {
                     placeholder={item.placeholder}
                     className="border h-[61px] py-[17.5px] px-[26.25px] rounded-[11px] w-full text-sm"
                   />
-                  {item.name === "storePhone" && errors.storePhone && (
-                    <p className="text-[10px] text-[#f74a4a] text-left mt-1">
-                      {errors.storePhone}
-                    </p>
-                  )}
-                  {item.name === "businessNumber" && errors.businessNumber && (
-                    <p className="text-[10px] text-[#f74a4a] text-left mt-1">
-                      {errors.businessNumber}
+                  {errors[item.name] && (
+                    <p id={`${item.name}-error`} role="alert" className="text-[10px] text-[#f74a4a] text-left mt-1">
+                      {errors[item.name]}
                     </p>
                   )}
                 </div>
@@ -374,8 +373,9 @@ export default function Onboarding() {
 
             <div className="flex flex-col gap-4 w-full">
               <div>
-                <p className="text-sm mb-1 text-left">매장 등록번호</p>
+                <label htmlFor="employee-storeCode" className="block text-sm mb-1 text-left">매장 등록번호</label>
                 <input
+                  id="employee-storeCode"
                   name="storeCode"
                   value={formData.storeCode}
                   onChange={handleChange}
@@ -385,8 +385,9 @@ export default function Onboarding() {
               </div>
 
               <div>
-                <p className="text-sm mb-1 text-left">입사날짜</p>
+                <label htmlFor="employee-hireDate" className="block text-sm mb-1 text-left">입사 날짜</label>
                 <input
+                  id="employee-hireDate"
                   name="hireDate"
                   type="date"
                   value={formData.hireDate}
@@ -406,9 +407,12 @@ export default function Onboarding() {
                   </div>
 
                   <div className="flex-[7]">
-                    <p className="text-sm mb-1 text-left">계좌번호</p>
+                    <label htmlFor="employee-account" className="block text-sm mb-1 text-left">계좌번호</label>
                     <input
+                      id="employee-account"
                       name="account"
+                      aria-invalid={Boolean(errors.account)}
+                      aria-describedby={errors.account ? "account-error" : undefined}
                       type="text"
                       inputMode="numeric"
                       value={formData.account}
@@ -419,7 +423,7 @@ export default function Onboarding() {
                   </div>
                 </div>
                 {errors.account && (
-                  <p className="text-[10px] text-[#f74a4a] text-left mt-1">
+                  <p id="account-error" role="alert" className="text-[10px] text-[#f74a4a] text-left mt-1">
                     {errors.account}
                   </p>
                 )}
@@ -445,6 +449,7 @@ export default function Onboarding() {
                 </p>
                 <div className="ml-auto">
                   <TimeRangeSelect
+                    label="매장 운영"
                     start={operatingHours.start}
                     end={operatingHours.end}
                     onStartChange={(val) =>
@@ -477,13 +482,14 @@ export default function Onboarding() {
                     </p>
 
                     <div className="flex flex-col gap-3">
-                      {partTimes.map((pt) => (
+                      {partTimes.map((pt, idx) => (
                         <div
                           key={pt.id}
                           className="flex items-center gap-3 ml-7"
                         >
                           <input
                             type="text"
+                            aria-label={`구간 ${idx + 1} 이름`}
                             value={pt.label}
                             onChange={(e) =>
                               handlePartTimeChange(
@@ -495,6 +501,7 @@ export default function Onboarding() {
                             className="text-[14px] font-[500] w-[70px] shrink-0 text-left bg-transparent border-b border-transparent focus:border-[#3370FF] outline-none"
                           />
                           <TimeRangeSelect
+                            label={`구간 ${idx + 1}`}
                             start={pt.start}
                             end={pt.end}
                             onStartChange={(val) =>
@@ -504,22 +511,27 @@ export default function Onboarding() {
                               handlePartTimeChange(pt.id, "end", val)
                             }
                           />
-                          <div
+                          <button
+                            type="button"
+                            aria-label={`구간 ${idx + 1} 삭제`}
+                            disabled={partTimes.length <= 1}
                             onClick={() => handleRemovePartTime(pt.id)}
-                            className={`w-[22px] h-[22px] rounded-full bg-[#555] text-white flex items-center justify-center text-[10px] shrink-0 ${partTimes.length <= 1 ? "opacity-30 cursor-not-allowed" : "cursor-pointer"}`}
+                            className={`w-8 h-8 rounded-full bg-[#555] text-white flex items-center justify-center text-[10px] shrink-0 ${partTimes.length <= 1 ? "opacity-30 cursor-not-allowed" : "cursor-pointer"}`}
                           >
                             ✕
-                          </div>
+                          </button>
                         </div>
                       ))}
                     </div>
 
-                    <div
+                    <button
+                      type="button"
+                      ref={addPartTimeButton}
                       onClick={handleAddPartTime}
                       className="flex items-center justify-center gap-1 w-full mt-4 py-2 text-[14px] text-[#87888c] cursor-pointer"
                     >
-                      <PlusCircleOutlined /> 추가하기
-                    </div>
+                      <PlusCircleOutlined aria-hidden="true" /> 추가하기
+                    </button>
                   </>
                 )}
               </div>
@@ -534,6 +546,7 @@ export default function Onboarding() {
                   {breakTimeEnabled && (
                     <div className="ml-auto shrink-0">
                       <TimeRangeSelect
+                        label="브레이크타임"
                         start={breakTime.start}
                         end={breakTime.end}
                         onStartChange={(val) =>
