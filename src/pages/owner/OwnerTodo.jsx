@@ -69,7 +69,7 @@ function OwnerTodo() {
         PERSONAL: res.personalTodos || [],
       });
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
     }
   };
 
@@ -80,7 +80,7 @@ function OwnerTodo() {
         setActiveStore({ storeId: active.storeId, name: active.name });
         await loadTodos();
       } catch (error) {
-        console.error(error);
+        console.error("요청 실패", error?.response?.status ?? "unknown");
       } finally {
         setIsLoading(false);
       }
@@ -115,8 +115,7 @@ function OwnerTodo() {
       setEditingCategory(null);
       await loadTodos();
     } catch (error) {
-      console.error("할 일 생성 실패:", error);
-      console.error("에러 상세:", error.response?.data || error.message);
+      console.error("할 일 생성 실패:", error?.response?.status ?? "unknown");
       alert(
         error.response?.data?.message ||
           "할 일 추가에 실패했습니다. 다시 시도해주세요.",
@@ -129,7 +128,7 @@ function OwnerTodo() {
       await toggleTodoComplete(todoId);
       await loadTodos();
     } catch (error) {
-      console.error("할 일 완료 토글 실패:", error);
+      console.error("할 일 완료 토글 실패:", error?.response?.status ?? "unknown");
     }
   };
 
@@ -139,7 +138,7 @@ function OwnerTodo() {
       await deleteTodo(todoId);
       await loadTodos();
     } catch (error) {
-      console.error("할 일 삭제 실패:", error);
+      console.error("할 일 삭제 실패:", error?.response?.status ?? "unknown");
     }
   };
 
@@ -161,7 +160,7 @@ function OwnerTodo() {
       setEditTodoText("");
       await loadTodos();
     } catch (error) {
-      console.error("할 일 수정 실패:", error);
+      console.error("할 일 수정 실패:", error?.response?.status ?? "unknown");
     }
   };
 

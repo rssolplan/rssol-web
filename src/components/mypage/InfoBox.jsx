@@ -11,7 +11,6 @@ function InfoBox({ head, myData, onDataUpdate, role }) {
 
   useEffect(() => {
     setTempData(myData);
-    console.log(myData);
   }, [myData]);
 
   const handleUpdate = (title, newValue, id) => {
@@ -32,6 +31,8 @@ function InfoBox({ head, myData, onDataUpdate, role }) {
     onDataUpdate(tempData);
     setIsEdit(false);
   };
+
+  if (!myData.length) return null;
 
   return (
     <div className="flex flex-col p-5 w-full gap-4">

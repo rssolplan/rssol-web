@@ -21,7 +21,7 @@ function EmployeeProfile() {
         const response = await getEmployeeProfile(userStoreId);
         setProfile(response);
       } catch (error) {
-        console.error("Error fetching employee profile:", error);
+        console.error("Error fetching employee profile:", error?.response?.status ?? "unknown");
       }
     })();
   }, [userStoreId]);
@@ -152,7 +152,7 @@ function EmployeeProfile() {
           );
           setAttendance(response);
         } catch (error) {
-          console.error("Error fetching employee attendance:", error);
+          console.error("Error fetching employee attendance:", error?.response?.status ?? "unknown");
         }
       })();
     }, [currentDate]);

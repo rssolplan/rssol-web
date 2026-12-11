@@ -52,7 +52,7 @@ function MonthCalendar({ date }) {
 
         setEventsByDay(grouped);
       } catch (error) {
-        console.error("Error fetching monthly schedules:", error);
+        console.error("Error fetching monthly schedules:", error?.response?.status ?? "unknown");
       }
     })();
   }, [baseDate]);

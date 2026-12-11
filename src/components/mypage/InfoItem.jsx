@@ -105,7 +105,7 @@ function InfoItem({ data, isEdit = false, onUpdate }) {
         setCopied(false);
       }, 1000);
     } catch (err) {
-      console.error("Copy failed", err);
+      console.error("Copy failed", err?.response?.status ?? "unknown");
     }
   };
 

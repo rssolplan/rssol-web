@@ -146,7 +146,7 @@ export default function Onboarding() {
           await onboardingStaff(storeCode, bankId, account, hireDate);
           navigate("/employee");
         } catch (err) {
-          console.error("온보딩(알바생) 실패:", err);
+          console.error("온보딩(알바생) 실패:", err?.response?.status ?? "unknown");
           setError(err.response?.data?.message || "온보딩 등록에 실패했습니다.");
         } finally {
           staffLocked.current = false;
@@ -177,7 +177,7 @@ export default function Onboarding() {
           businessRegistrationNumber: formData.businessNumber, hireDate: formData.hireDate, storeSetting });
         await registration.submit(body);
       } catch (err) {
-        console.error("온보딩(사장님) 실패:", err);
+        console.error("온보딩(사장님) 실패:", err?.response?.status ?? "unknown");
         setError(err.response?.data?.message || err.message || "온보딩 등록에 실패했습니다.");
       }
       return;

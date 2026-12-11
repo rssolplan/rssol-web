@@ -75,7 +75,7 @@ function ManageStore() {
       setDeleteModal(false);
       setDeletedStore("");
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
     }
   };
 

@@ -31,6 +31,7 @@ function OwnerPage() {
   const [storedata, setStoredata] = useState([]);
   const [profile, setProfile] = useState("");
   const [username, setUsername] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeStore, setActiveStore] = useState({ storeId: null, name: "" });
 
@@ -116,22 +117,8 @@ function OwnerPage() {
           ),
         );
       } catch (error) {
-        console.error(error);
-        // API 실패 시 목업 데이터
-        setActiveStore({ storeId: 0, name: "매장 이름" });
-        setUsername("홍길동");
-        setMydata(
-          buildMydata("홍길동", "user@example.com", "254-16-20568"),
-        );
-        setStoredata(
-          buildStoredata(
-            "QI-23-KCJS-9J2",
-            "알바 솔로몬",
-            "서대문구 대현동 21-3",
-            "02-000-0000",
-            "알바 솔로몬 1호점, 알바솔로...",
-          ),
-        );
+        console.error("요청 실패", error?.response?.status ?? "unknown");
+        setLoadFailed(true);
       }
     })();
   }, []);
@@ -146,7 +133,7 @@ function OwnerPage() {
         updatedData[2].content,
       );
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
     }
   };
 
@@ -160,7 +147,7 @@ function OwnerPage() {
         updatedData[3].content,
       );
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
     }
   };
 
@@ -220,6 +207,12 @@ function OwnerPage() {
             <p className="text-[18px] font-[600] mt-2 mb-5">{username}</p>
           </div>
 
+          {loadFailed && (
+            <p role="alert" className="p-5">
+              내 정보를 불러오지 못했어요.{" "}
+              <button className="underline" onClick={() => window.location.reload()}>다시 시도</button>
+            </p>
+          )}
           {/* 내 정보 */}
           <InfoBox
             head="내 정보"

@@ -13,7 +13,7 @@ export function getNotifications(employeeId) {
     const stored = localStorage.getItem(key);
     return stored ? JSON.parse(stored) : [];
   } catch (error) {
-    console.error('알림 가져오기 실패:', error);
+    console.error('알림 가져오기 실패:', error?.response?.status ?? "unknown");
     return [];
   }
 }
@@ -39,7 +39,7 @@ export function addNotification(employeeId, notification) {
     localStorage.setItem(key, JSON.stringify(notifications));
     return newNotification;
   } catch (error) {
-    console.error('알림 추가 실패:', error);
+    console.error('알림 추가 실패:', error?.response?.status ?? "unknown");
     throw error;
   }
 }
@@ -56,7 +56,7 @@ export function addNotificationToEmployees(employeeIds, notification) {
     });
     return true;
   } catch (error) {
-    console.error('알바생들에게 알림 추가 실패:', error);
+    console.error('알바생들에게 알림 추가 실패:', error?.response?.status ?? "unknown");
     throw error;
   }
 }
@@ -73,7 +73,7 @@ export function deleteNotification(employeeId, notificationId) {
     const filtered = notifications.filter(n => n.id !== notificationId);
     localStorage.setItem(key, JSON.stringify(filtered));
   } catch (error) {
-    console.error('알림 삭제 실패:', error);
+    console.error('알림 삭제 실패:', error?.response?.status ?? "unknown");
     throw error;
   }
 }
@@ -92,7 +92,7 @@ export function markAsRead(employeeId, notificationId) {
     );
     localStorage.setItem(key, JSON.stringify(updated));
   } catch (error) {
-    console.error('알림 읽음 처리 실패:', error);
+    console.error('알림 읽음 처리 실패:', error?.response?.status ?? "unknown");
     throw error;
   }
 }

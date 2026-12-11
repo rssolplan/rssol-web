@@ -43,7 +43,7 @@ function WorkersDropDown({ selected, onSelect }) {
         const response = await getAllWorker();
         setWorkers(response);
       } catch (error) {
-        console.error("근무자 목록 조회 실패:", error);
+        console.error("근무자 목록 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, []);
@@ -128,7 +128,7 @@ function OwnerCalendar() {
         const response = await getActiveStore();
         setActiveStore(response);
       } catch (error) {
-        console.error("활성 매장 조회 실패:", error);
+        console.error("활성 매장 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, []);
@@ -184,7 +184,7 @@ function OwnerCalendar() {
       setIsMsgOpen(true);
       setRefreshKey((prev) => prev + 1);
     } catch (error) {
-      console.error("근무 블록 추가 실패:", error);
+      console.error("근무 블록 추가 실패:", error?.response?.status ?? "unknown");
       alert(error.response?.data?.message || "근무 일정 추가에 실패했습니다.");
     }
   };
@@ -196,7 +196,7 @@ function OwnerCalendar() {
       setIsMsgOpen3(true);
       setRefreshKey((prev) => prev + 1);
     } catch (error) {
-      console.error("근무 블록 삭제 실패:", error);
+      console.error("근무 블록 삭제 실패:", error?.response?.status ?? "unknown");
       alert(error.response?.data?.message || "근무 일정 삭제에 실패했습니다.");
     }
   };

@@ -34,7 +34,7 @@ function MyCalendar({
 
         setEvents(formattedEvents);
       } catch (error) {
-        console.error("Error fetching schedules:", error);
+        console.error("Error fetching schedules:", error?.response?.status ?? "unknown");
       }
     })();
   }, [date]);

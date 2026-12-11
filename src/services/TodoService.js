@@ -7,7 +7,7 @@ export const getTodos = async (date) => {
     const response = await api.get("todos", { params: { date } });
     return response.data;
   } catch (error) {
-    console.error("할 일 목록 조회 실패:", error);
+    console.error("할 일 목록 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -22,7 +22,7 @@ export const addTodo = async (content, todoType, date) => {
     });
     return response.data;
   } catch (error) {
-    console.error("할 일 추가 실패:", error);
+    console.error("할 일 추가 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -35,7 +35,7 @@ export const updateTodo = async (todoId, content) => {
     });
     return response.data;
   } catch (error) {
-    console.error("할 일 수정 실패:", error);
+    console.error("할 일 수정 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -46,7 +46,7 @@ export const deleteTodo = async (todoId) => {
     const response = await api.delete(`todos/${todoId}`);
     return response.data;
   } catch (error) {
-    console.error("할 일 삭제 실패:", error);
+    console.error("할 일 삭제 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -57,7 +57,7 @@ export const toggleTodoComplete = async (todoId) => {
     const response = await api.patch(`todos/${todoId}/toggle`);
     return response.data;
   } catch (error) {
-    console.error("할 일 완료 상태 변경 실패:", error);
+    console.error("할 일 완료 상태 변경 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };

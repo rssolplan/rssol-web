@@ -14,7 +14,7 @@ export const getStaffProfile = async () => {
     const response = await api.get("mypage/staff/profile");
     return response.data;
   } catch (error) {
-    console.error("알바생 마이페이지 내 정보 조회 실패:", error);
+    console.error("알바생 마이페이지 내 정보 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -35,7 +35,7 @@ export const updateStaffProfile = async (
     });
     return response.data;
   } catch (error) {
-    console.error("알바생 마이페이지 내 정보 수정 실패:", error);
+    console.error("알바생 마이페이지 내 정보 수정 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -46,7 +46,7 @@ export const getStaffStoreList = async () => {
     const response = await api.get("mypage/staff/stores");
     return response.data;
   } catch (error) {
-    console.error("알바생 전체 가게 조회 실패:", error);
+    console.error("알바생 전체 가게 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -60,7 +60,7 @@ export const addStaffStore = async (storeCode, hireDate) => {
     });
     return response.data;
   } catch (error) {
-    console.error("알바생 가게 추가 실패:", error);
+    console.error("알바생 가게 추가 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -72,7 +72,7 @@ export const deleteStaffStore = async (storeId) => {
     invalidateStoreSession();
     return response.data;
   } catch (error) {
-    console.error("알바생 가게 삭제 실패:", error);
+    console.error("알바생 가게 삭제 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -89,7 +89,7 @@ export const getOwnerProfile = async () => {
     const response = await api.get("mypage/owner/profile");
     return response.data;
   } catch (error) {
-    console.error("사장님 마이페이지 내 정보 조회 실패:", error);
+    console.error("사장님 마이페이지 내 정보 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -108,7 +108,7 @@ export const updateOwnerProfile = async (
     });
     return response.data;
   } catch (error) {
-    console.error("사장님 마이페이지 내 정보 수정 실패:", error);
+    console.error("사장님 마이페이지 내 정보 수정 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -119,7 +119,7 @@ export const getOwnerStore = async () => {
     const response = await api.get("mypage/owner/store");
     return response.data;
   } catch (error) {
-    console.error("사장님 마이페이지 내 가게 조회 실패:", error);
+    console.error("사장님 마이페이지 내 가게 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -134,7 +134,7 @@ export const updateOwnerStore = async (name, address, phoneNumber) => {
     });
     return response.data;
   } catch (error) {
-    console.error("사장님 마이페이지 내 가게 수정 실패:", error);
+    console.error("사장님 마이페이지 내 가게 수정 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -145,7 +145,7 @@ export const getOwnerStoreList = async () => {
     const response = await api.get("mypage/owner/stores");
     return response.data;
   } catch (error) {
-    console.error("사장님 전체 가게 조회 실패:", error);
+    console.error("사장님 전체 가게 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -168,7 +168,7 @@ export const addOwnerStore = async (
     });
     return response.data;
   } catch (error) {
-    console.error("사장님 가게 추가 실패:", error);
+    console.error("사장님 가게 추가 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -180,7 +180,7 @@ export const deleteOwnerStore = async (storeId) => {
     invalidateStoreSession();
     return response.data;
   } catch (error) {
-    console.error("사장님 가게 삭제 실패:", error);
+    console.error("사장님 가게 삭제 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -197,7 +197,7 @@ export const getActiveStore = async () => {
     const response = await api.get("mypage/active-store");
     return response.data;
   } catch (error) {
-    console.error("활성 매장 조회 실패:", error);
+    console.error("활성 매장 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -209,7 +209,7 @@ export const changeActiveStore = async (storeId) => {
     invalidateStoreSession();
     return response.data;
   } catch (error) {
-    console.error("활성 매장 변경 실패:", error);
+    console.error("활성 매장 변경 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };

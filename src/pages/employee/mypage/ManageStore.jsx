@@ -53,7 +53,7 @@ function ManageStore() {
         setStoreList(formattedList);
         setLoadError('');
       } catch (error) {
-        console.error(error);
+        console.error("요청 실패", error?.response?.status ?? "unknown");
         setStoreList([]);
         setLoadError('매장 목록을 불러오지 못했습니다. 권한과 연결 상태를 확인해주세요.');
       }
@@ -67,7 +67,7 @@ function ManageStore() {
       setDeleteModal(false);
       setDeletedStore("");
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
     }
   };
 
@@ -97,7 +97,7 @@ function ManageStore() {
         },
       ]);
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
       setFailModal(true);
     }
   };

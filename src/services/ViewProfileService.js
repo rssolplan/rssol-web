@@ -8,7 +8,7 @@ export const getEmployeeProfile = async (userStoreId) => {
     );
     return response.data;
   } catch (error) {
-    console.error("직원 프로필 조회 실패:", error);
+    console.error("직원 프로필 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };

@@ -81,7 +81,7 @@ export default function useHomePage(role) {
         }
 
       } catch (error) {
-        console.error("홈 데이터 로딩 실패:", error);
+        console.error("홈 데이터 로딩 실패:", error?.response?.status ?? "unknown");
         // 목업 데이터 유지
       }
     })();
@@ -103,7 +103,7 @@ export default function useHomePage(role) {
         return updated;
       });
     } catch (error) {
-      console.error("할 일 토글 실패:", error);
+      console.error("할 일 토글 실패:", error?.response?.status ?? "unknown");
     }
   };
 
@@ -115,7 +115,7 @@ export default function useHomePage(role) {
       setActiveStore({ storeId: res.storeId, name: res.name });
       setSidebarOpen(false);
     } catch (error) {
-      console.error("매장 전환 실패:", error);
+      console.error("매장 전환 실패:", error?.response?.status ?? "unknown");
     }
   };
 

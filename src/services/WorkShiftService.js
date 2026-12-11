@@ -7,7 +7,7 @@ export const getSchedule = async () => {
     const response = await api.get("schedules");
     return response.data;
   } catch (error) {
-    console.error("스케쥴 조회 실패:", error);
+    console.error("스케쥴 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -23,7 +23,7 @@ export const getScheduleByPeriod = async (start, end) => {
     });
     return response.data;
   } catch (error) {
-    console.error("기간 지정 근무표 조회 실패:", error);
+    console.error("기간 지정 근무표 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -39,7 +39,7 @@ export const getMyScheduleByPeriod = async (start, end) => {
     });
     return response.data;
   } catch (error) {
-    console.error("기간 지정 내 근무표 조회 실패:", error);
+    console.error("기간 지정 내 근무표 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -54,7 +54,7 @@ export const addWorkShift = async (userStoreId, startDatetime, endDatetime) => {
     });
     return response.data;
   } catch (error) {
-    console.error("근무 블록 추가 실패:", error);
+    console.error("근무 블록 추가 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -68,7 +68,7 @@ export const updateWorkShift = async (shiftId, startDatetime, endDatetime) => {
     });
     return response.data;
   } catch (error) {
-    console.error("근무 블록 수정 실패:", error);
+    console.error("근무 블록 수정 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -79,7 +79,7 @@ export const deleteWorkShift = async (shiftId) => {
     const response = await api.delete(`schedules/workshifts/${shiftId}`);
     return response.data;
   } catch (error) {
-    console.error("근무 블록 삭제 실패:", error);
+    console.error("근무 블록 삭제 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };

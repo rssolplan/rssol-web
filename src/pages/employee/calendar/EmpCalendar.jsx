@@ -50,7 +50,7 @@ function EmpCalendar() {
         const active = await getActiveStore();
         setActiveStore(active);
       } catch (error) {
-        console.error("활성 매장 조회 실패:", error);
+        console.error("활성 매장 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, []);
@@ -83,7 +83,7 @@ function EmpCalendar() {
           );
         }
       } catch (error) {
-        console.error("일간 스케줄 조회 실패:", error);
+        console.error("일간 스케줄 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, [currentDate, selectedKey]);
@@ -119,7 +119,7 @@ function EmpCalendar() {
           );
         }
       } catch (error) {
-        console.error("주간 스케줄 조회 실패:", error);
+        console.error("주간 스케줄 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, [currentDate, selectedKey]);

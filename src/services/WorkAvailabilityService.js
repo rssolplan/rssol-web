@@ -7,7 +7,7 @@ export const getMyWorkAvailability = async () => {
     const response = await api.get("me/availabilities");
     return response.data;
   } catch (error) {
-    console.error("가능한 근무 시간 조회 실패:", error);
+    console.error("가능한 근무 시간 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -18,7 +18,7 @@ export const setMyWorkAvailability = async (availabilities) => {
     const response = await api.post("me/availabilities", { availabilities });
     return response.data;
   } catch (error) {
-    console.error("가능한 근무 시간 입력 실패:", error);
+    console.error("가능한 근무 시간 입력 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -29,7 +29,7 @@ export const updateMyWorkAvailability = async (availabilities) => {
     const response = await api.put("me/availabilities", { availabilities });
     return response.data;
   } catch (error) {
-    console.error("가능한 근무 시간 입력 실패:", error);
+    console.error("가능한 근무 시간 입력 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -40,7 +40,7 @@ export const getStaffWorkAvailability = async (storeId) => {
     const response = await api.get(`${storeId}/availabilities`);
     return response.data;
   } catch (error) {
-    console.error("매장 근무자들 가능한 근무 시간 조회 실패:", error);
+    console.error("매장 근무자들 가능한 근무 시간 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
