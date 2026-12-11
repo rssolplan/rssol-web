@@ -4,7 +4,6 @@ import "dayjs/locale/ko";
 
 function EmployeeScheduleCalendar({
   date,
-  onTimeSlotClick,
   selectedTimeSlots,
   onDragSelect,
 }) {

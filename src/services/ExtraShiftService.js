@@ -15,7 +15,7 @@ export const createExtraShiftRequest = async (
     });
     return response.data;
   } catch (error) {
-    console.error("추가 인력 요청 생성 실패:", error);
+    console.error("추가 인력 요청 생성 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -31,7 +31,7 @@ export const respondExtraShiftRequest = async (requestId, action) => {
     );
     return response.data;
   } catch (error) {
-    console.error("추가 인력 1차 수락/거절 실패:", error);
+    console.error("추가 인력 1차 수락/거절 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -52,7 +52,7 @@ export const approveExtraShiftRequest = async (
     );
     return response.data;
   } catch (error) {
-    console.error("추가 인력 사장님 승인/미승인 실패:", error);
+    console.error("추가 인력 사장님 승인/미승인 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };

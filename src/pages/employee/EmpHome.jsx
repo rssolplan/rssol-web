@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import useHomePage from "../../hooks/useHomePage.js";
 import BellIcon from "../../assets/icons/BellIcon.jsx";
 import Footer from "../../components/layout/footer/Footer.jsx";
@@ -8,13 +7,14 @@ import TasksCard from "../../components/home/TasksCard.jsx";
 import MiniTimeline from "../../components/home/MiniTimeline.jsx";
 import HomeSidebar from "../../components/home/HomeSidebar.jsx";
 import AppOnlyModal from "../../components/home/AppOnlyModal.jsx";
-import { getActiveStore } from "../../services/MypageService.js";
+import "../../styles/scheduleWorkspace.css";
+import "../../styles/shiftChanges.css";
 
 function EmpHome() {
   const {
     today,
-    active,
-    storeList,
+    activeStore,
+    setActiveStore,
     todaySchedules,
     todayShift,
     todos,
@@ -24,25 +24,11 @@ function EmpHome() {
     isAppModalOpen,
     setIsAppModalOpen,
     attendance,
+    attendanceState,
     handleCheckIn,
     handleCheckOut,
-    handleStoreChange,
-    handleLogout,
     navigate,
   } = useHomePage("employee");
-
-  const [activeStore, setActiveStore] = useState({ storeId: null, name: "" });
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await getActiveStore();
-        setActiveStore(response);
-      } catch (error) {
-        console.error("Failed to get active store:", error);
-      }
-    })();
-  }, []);
 
   return (
     <div className="w-full h-full flex flex-col bg-white font-Pretendard">
@@ -58,11 +44,18 @@ function EmpHome() {
           {today.format("M월 D일")}
         </p>
 
+        <div className="shift-change-links">
+          <button type="button" className="schedule-button" onClick={() => navigate('/employee/shift-changes')}>대타 요청·추가 근무 수락</button>
+          <button type="button" className="schedule-button" onClick={() => navigate('/employee/schedule/modifying')}>가능시간·확정 근무 조회</button>
+          <button type="button" className="schedule-button" onClick={() => navigate('/employee/manage')}>근무 기록·예상 급여</button>
+        </div>
         <WorkInfoCard
           todayShift={todayShift}
           onCheckIn={handleCheckIn}
           onCheckOut={handleCheckOut}
           attendance={attendance}
+          sync={attendanceState}
+          onCorrection={() => navigate("/employee/attendance-corrections")}
         />
         <TasksCard
           todos={todos}

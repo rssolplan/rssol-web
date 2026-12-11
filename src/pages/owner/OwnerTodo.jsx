@@ -13,13 +13,9 @@ import {
 } from "../../services/TodoService.js";
 
 import BellIcon from "../../assets/icons/BellIcon.jsx";
-import CalendarIcon from "../../assets/icons/CalendarIcon.jsx";
-import EditIcon from "../../assets/icons/EditIcon.jsx";
-import FileEditIcon from "../../assets/icons/FileEditIcon.jsx";
 import TodoAllIcon from "../../assets/icons/TodoAllIcon.jsx";
 import TodoPartnerIcon from "../../assets/icons/TodoPartnerIcon.jsx";
 import TodoUserIcon from "../../assets/icons/TodoUserIcon.jsx";
-import TodoSelectIcon from "../../assets/icons/TodoSelectIcon.jsx";
 import Footer from "../../components/layout/footer/Footer.jsx";
 import HomeHeader from "../../components/home/HomeHeader.jsx";
 import HomeSidebar from "../../components/home/HomeSidebar.jsx";
@@ -69,7 +65,7 @@ function OwnerTodo() {
         PERSONAL: res.personalTodos || [],
       });
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
     }
   };
 
@@ -80,7 +76,7 @@ function OwnerTodo() {
         setActiveStore({ storeId: active.storeId, name: active.name });
         await loadTodos();
       } catch (error) {
-        console.error(error);
+        console.error("요청 실패", error?.response?.status ?? "unknown");
       } finally {
         setIsLoading(false);
       }
@@ -109,14 +105,13 @@ function OwnerTodo() {
     const dueDate = currentDate.format("YYYY-MM-DD");
 
     try {
-      const response = await addTodo(todoText, category, dueDate);
+      await addTodo(todoText, category, dueDate);
 
       setNewTodoText("");
       setEditingCategory(null);
       await loadTodos();
     } catch (error) {
-      console.error("할 일 생성 실패:", error);
-      console.error("에러 상세:", error.response?.data || error.message);
+      console.error("할 일 생성 실패:", error?.response?.status ?? "unknown");
       alert(
         error.response?.data?.message ||
           "할 일 추가에 실패했습니다. 다시 시도해주세요.",
@@ -129,7 +124,7 @@ function OwnerTodo() {
       await toggleTodoComplete(todoId);
       await loadTodos();
     } catch (error) {
-      console.error("할 일 완료 토글 실패:", error);
+      console.error("할 일 완료 토글 실패:", error?.response?.status ?? "unknown");
     }
   };
 
@@ -139,7 +134,7 @@ function OwnerTodo() {
       await deleteTodo(todoId);
       await loadTodos();
     } catch (error) {
-      console.error("할 일 삭제 실패:", error);
+      console.error("할 일 삭제 실패:", error?.response?.status ?? "unknown");
     }
   };
 
@@ -161,7 +156,7 @@ function OwnerTodo() {
       setEditTodoText("");
       await loadTodos();
     } catch (error) {
-      console.error("할 일 수정 실패:", error);
+      console.error("할 일 수정 실패:", error?.response?.status ?? "unknown");
     }
   };
 

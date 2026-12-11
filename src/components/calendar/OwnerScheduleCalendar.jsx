@@ -4,7 +4,6 @@ import "dayjs/locale/ko";
 
 function OwnerScheduleCalendar({
   date,
-  onTimeSlotClick,
   selectedTimeSlots,
   onDragSelect,
 }) {

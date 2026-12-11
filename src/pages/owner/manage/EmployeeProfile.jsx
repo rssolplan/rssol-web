@@ -1,11 +1,10 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import LeftArrowIcon from "../../../assets/icons/LeftArrowIcon";
 import RightArrowIcon from "../../../assets/icons/RightArrowIcon";
 import BackButton from "../../../components/common/BackButton";
 import Button from "../../../components/common/Button";
-import PencilIcon from "../../../assets/icons/PencilIcon";
 import PillToggle from "../../../components/common/PillToggle";
 import { getEmployeeAttendance } from "../../../services/ViewAttendanceService";
 import { getEmployeeProfile } from "../../../services/ViewProfileService";
@@ -21,7 +20,7 @@ function EmployeeProfile() {
         const response = await getEmployeeProfile(userStoreId);
         setProfile(response);
       } catch (error) {
-        console.error("Error fetching employee profile:", error);
+        console.error("Error fetching employee profile:", error?.response?.status ?? "unknown");
       }
     })();
   }, [userStoreId]);
@@ -152,7 +151,7 @@ function EmployeeProfile() {
           );
           setAttendance(response);
         } catch (error) {
-          console.error("Error fetching employee attendance:", error);
+          console.error("Error fetching employee attendance:", error?.response?.status ?? "unknown");
         }
       })();
     }, [currentDate]);

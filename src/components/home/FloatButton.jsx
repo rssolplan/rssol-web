@@ -20,9 +20,8 @@ function FloatButton({ stores, active, onActiveStoreChange }) {
       setActiveStore(newActiveStore);
       onActiveStoreChange && onActiveStoreChange(newActiveStore);
       setIsOpen(false);
-      console.log({ storeId: response.storeId, name: response.name });
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
     }
   };
 

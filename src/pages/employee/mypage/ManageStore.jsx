@@ -18,6 +18,7 @@ import {
 
 function ManageStore() {
   const [storeList, setStoreList] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
   const [deletedStore, setDeletedStore] = useState({
     storeId: "",
@@ -50,15 +51,11 @@ function ManageStore() {
           name: store.name,
         }));
         setStoreList(formattedList);
+        setLoadError('');
       } catch (error) {
-        console.error(error);
-        // API 실패 시 목업 데이터
-        setStoreList([
-          { storeId: 1, name: "알바 솔로몬 1호점" },
-          { storeId: 2, name: "알바 솔로몬 2호점" },
-          { storeId: 3, name: "알바 솔로몬 3호점" },
-          { storeId: 4, name: "알바 솔로몬 4호점" },
-        ]);
+        console.error("요청 실패", error?.response?.status ?? "unknown");
+        setStoreList([]);
+        setLoadError('매장 목록을 불러오지 못했습니다. 권한과 연결 상태를 확인해주세요.');
       }
     })();
   }, [addToast, deleteModal]);
@@ -70,7 +67,7 @@ function ManageStore() {
       setDeleteModal(false);
       setDeletedStore("");
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
     }
   };
 
@@ -82,12 +79,11 @@ function ManageStore() {
         alert("매장 등록 코드와 입사날짜를 모두 입력해주세요.");
         return;
       }
-      console.log(newStore);
       await addStaffStore(newStore[0].content, newStore[1].content);
       setAddToast(false);
       setSuccessModal(true);
 
-      setNewStore(
+      setNewStore([
         {
           icon: <SaveIcon />,
           title: "매장 등록 코드",
@@ -99,9 +95,9 @@ function ManageStore() {
           content: "",
           type: "date",
         },
-      );
+      ]);
     } catch (error) {
-      console.error(error);
+      console.error("요청 실패", error?.response?.status ?? "unknown");
       setFailModal(true);
     }
   };
@@ -111,6 +107,7 @@ function ManageStore() {
       <TopBar title="등록 매장 관리" />
       <main className="flex-1 overflow-y-auto">
       <div className="flex flex-col w-full my-10 px-[16px] gap-4">
+        {loadError && <p role="alert">{loadError}</p>}
         {storeList.map((store, index) => (
           <StoreItem
             key={index + 1}
@@ -138,7 +135,7 @@ function ManageStore() {
           >
             <div className="flex flex-col justify-center w-full py-3 px-1 gap-5">
               <div className="text-[14px] font-[500] text-center">
-                <p>'{deletedStore.name}'을 내 매장에서</p>
+                <p>&apos;{deletedStore.name}&apos;을 내 매장에서</p>
                 <p>삭제할까요?</p>
               </div>
               <div className="flex flex-row w-full items-center gap-2">

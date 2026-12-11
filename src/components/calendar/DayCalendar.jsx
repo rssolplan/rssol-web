@@ -71,7 +71,7 @@ function DayCalendar({
           );
         }
       } catch (error) {
-        console.error("일간 스케줄 조회 실패:", error);
+        console.error("일간 스케줄 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, [date, storeId, refreshKey, externalWorkers, externalEvents]);

@@ -6,6 +6,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
+import { logout } from "../services/AuthService.js";
+import useAttendance from "./useAttendance.js";
 
 import {
   getActiveStore,
@@ -18,11 +20,6 @@ import {
   getMyScheduleByPeriod,
 } from "../services/WorkShiftService.js";
 import { getTodos, toggleTodoComplete } from "../services/TodoService.js";
-import {
-  getTodayAttendance,
-  checkIn,
-  checkOut,
-} from "../services/AttendanceService.js";
 
 export default function useHomePage(role) {
   const navigate = useNavigate();
@@ -35,7 +32,7 @@ export default function useHomePage(role) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isAppModalOpen, setIsAppModalOpen] = useState(false);
   const [todos, setTodos] = useState({ STORE: [], HANDOVER: [], PERSONAL: [] });
-  const [attendance, setAttendance] = useState(null); // 오늘 출퇴근 상태
+  const attendanceState = useAttendance(activeStore.storeId);
 
   /* ── 초기 데이터 로딩 ── */
   useEffect(() => {
@@ -83,15 +80,8 @@ export default function useHomePage(role) {
           // 할 일 조회 실패 시 무시
         }
 
-        // 오늘 출퇴근 상태 조회
-        try {
-          const att = await getTodayAttendance();
-          setAttendance(att);
-        } catch {
-          // 출퇴근 상태 조회 실패 시 무시
-        }
       } catch (error) {
-        console.error("홈 데이터 로딩 실패:", error);
+        console.error("홈 데이터 로딩 실패:", error?.response?.status ?? "unknown");
         // 목업 데이터 유지
       }
     })();
@@ -113,31 +103,10 @@ export default function useHomePage(role) {
         return updated;
       });
     } catch (error) {
-      console.error("할 일 토글 실패:", error);
+      console.error("할 일 토글 실패:", error?.response?.status ?? "unknown");
     }
   };
 
-  /* ── 출근 처리 ── */
-  const handleCheckIn = async () => {
-    try {
-      const res = await checkIn();
-      setAttendance(res);
-    } catch (error) {
-      console.error("출근 실패:", error);
-      alert(error.response?.data?.message || "출근 처리에 실패했습니다.");
-    }
-  };
-
-  /* ── 퇴근 처리 ── */
-  const handleCheckOut = async () => {
-    try {
-      const res = await checkOut();
-      setAttendance(res);
-    } catch (error) {
-      console.error("퇴근 실패:", error);
-      alert(error.response?.data?.message || "퇴근 처리에 실패했습니다.");
-    }
-  };
 
   /* ── 매장 전환 ── */
   const handleStoreChange = async (storeId) => {
@@ -146,32 +115,33 @@ export default function useHomePage(role) {
       setActiveStore({ storeId: res.storeId, name: res.name });
       setSidebarOpen(false);
     } catch (error) {
-      console.error("매장 전환 실패:", error);
+      console.error("매장 전환 실패:", error?.response?.status ?? "unknown");
     }
   };
 
   /* ── 로그아웃 ── */
-  const handleLogout = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
+  const handleLogout = async () => {
+    await logout();
     navigate("/login", { replace: true });
   };
 
   return {
     today,
     activeStore,
+    setActiveStore,
     storeList,
     todaySchedules,
     todayShift,
     todos,
     toggleTodo,
-    attendance,
+    attendance: attendanceState.attendance,
+    attendanceState,
     sidebarOpen,
     setSidebarOpen,
     isAppModalOpen,
     setIsAppModalOpen,
-    handleCheckIn,
-    handleCheckOut,
+    handleCheckIn: attendanceState.checkIn,
+    handleCheckOut: attendanceState.checkOut,
     handleStoreChange,
     handleLogout,
     navigate,

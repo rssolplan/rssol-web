@@ -15,7 +15,6 @@ import HomeSidebar from "../../../components/home/HomeSidebar.jsx";
 import BellIcon from "../../../assets/icons/BellIcon.jsx";
 import Footer from "../../../components/layout/footer/Footer.jsx";
 import { getMyScheduleByPeriod } from "../../../services/WorkShiftService.js";
-import { createShiftSwapRequest } from "../../../services/ShiftSwapService.js";
 import { getActiveStore } from "../../../services/MypageService.js";
 
 dayjs.locale("ko");
@@ -51,7 +50,7 @@ function EmpCalendar() {
         const active = await getActiveStore();
         setActiveStore(active);
       } catch (error) {
-        console.error("활성 매장 조회 실패:", error);
+        console.error("활성 매장 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, []);
@@ -84,7 +83,7 @@ function EmpCalendar() {
           );
         }
       } catch (error) {
-        console.error("일간 스케줄 조회 실패:", error);
+        console.error("일간 스케줄 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, [currentDate, selectedKey]);
@@ -120,7 +119,7 @@ function EmpCalendar() {
           );
         }
       } catch (error) {
-        console.error("주간 스케줄 조회 실패:", error);
+        console.error("주간 스케줄 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, [currentDate, selectedKey]);
@@ -141,14 +140,9 @@ function EmpCalendar() {
     setIsEventToastOpen(true);
   };
 
-  const handleRequestSub = async () => {
-    try {
-      await createShiftSwapRequest(eventData.id);
-      setIsEventToastOpen(false);
-      setIsMsgOpen(true);
-    } catch (error) {
-      console.error("대타 요청 실패:", error);
-    }
+  const handleRequestSub = () => {
+    setIsEventToastOpen(false);
+    navigate(`/employee/shift-changes?shift=${encodeURIComponent(eventData.id)}&kind=SWAP`);
   };
 
   return (
@@ -211,7 +205,7 @@ function EmpCalendar() {
                 <div className="flex flex-col justify-center items-center gap-2">
                   <p className="text-[16px] font-[600]">대타 요청하기</p>
                   <p className="text-[12px] font-[400]">
-                    선택한 일정으로 대타를 요청할까요?
+                    서버의 확정 근무를 확인하고 대타 요청을 등록합니다.
                   </p>
                 </div>
                 <div className="flex flex-row items-center justify-center w-full gap-5">
@@ -227,7 +221,7 @@ function EmpCalendar() {
                   className="w-full h-[48px] text-[16px] font-[600]"
                   onClick={handleRequestSub}
                 >
-                  요청하기
+                  요청 화면 열기
                 </Button>
               </div>
             </Toast>

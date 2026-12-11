@@ -13,7 +13,7 @@ function ResourceCalendar({ e, w }) {
         setWorkers(w);
         setEvents(e);
       } catch (error) {
-        console.error(error);
+        console.error("요청 실패", error?.response?.status ?? "unknown");
       }
     })();
   }, [e, w]);

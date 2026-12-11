@@ -1,19 +1,20 @@
 import api from "./Api.js";
+import { getSessionVersion } from "./session.js";
+import { createAttendanceSync } from "./attendanceSync.js";
+import { prepareAttendanceLocation } from "./LocationService.js";
 
-/** 오늘 출퇴근 상태 조회 */
-export const getTodayAttendance = async () => {
-  const response = await api.get("attendance/today");
-  return response.data;
+export const getAttendanceScope = async () => {
+  const { data } = await api.get("auth/me");
+  if (!data.activeStoreId) throw new Error("매장 소속을 먼저 설정해주세요.");
+  return { userId: Number(data.userId), storeId: Number(data.activeStoreId) };
 };
 
-/** 출근 */
-export const checkIn = async () => {
-  const response = await api.post("attendance/check-in");
-  return response.data;
-};
-
-/** 퇴근 */
-export const checkOut = async () => {
-  const response = await api.post("attendance/check-out");
-  return response.data;
-};
+export const attendanceSync = createAttendanceSync({
+  api,
+  storage: localStorage,
+  getVersion: getSessionVersion,
+  isOnline: () => navigator.onLine !== false,
+  now: () => new Date(),
+  createId: () => crypto.randomUUID(),
+  prepareLocation: prepareAttendanceLocation,
+});

@@ -18,7 +18,7 @@ export const onboardingStaff = async (
     });
     return response.data;
   } catch (error) {
-    console.error("온보딩 알바생 실패:", error);
+    console.error("온보딩 알바생 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -44,7 +44,7 @@ export const onboardingOwner = async (
     });
     return response.data;
   } catch (error) {
-    console.error("온보딩 사장님 실패:", error);
+    console.error("온보딩 사장님 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };

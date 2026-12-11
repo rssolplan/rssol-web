@@ -18,14 +18,13 @@ function AllStaff() {
         today.format("M"),
       );
       setEmployees(response.staffList);
-      console.log(response);
     })();
   }, []);
 
   return (
     <div className="w-full scrollbar-hide">
       <TopBar title="직원관리" />
-      {employees?.length > 1 ? (
+      {employees?.some(emp => emp.role !== 'OWNER') ? (
         <div className="flex flex-col w-full h-full items-center mt-5 pb-5 px-3 gap-5 overflow-y-auto">
           {employees.map(
             (emp) =>
@@ -34,7 +33,6 @@ function AllStaff() {
                   key={emp.userStoreId}
                   disabled={false}
                   onClick={() => {
-                    console.log(emp.userStoreId);
                     navigate(`/owner/manage/employee/${emp.userStoreId}`);
                   }}
                 >
@@ -45,7 +43,7 @@ function AllStaff() {
                     role={emp.role}
                     lateCount={emp.lateCount}
                     absenceCount={emp.absenceCount}
-                    monthlypay={emp.monthlypay}
+                    onPayroll={() => navigate(`/owner/manage/wage?member=${emp.userStoreId}`)}
                     tel={emp.tel}
                     bankName={emp.bankName}
                     accountNumber={emp.accountNumber}

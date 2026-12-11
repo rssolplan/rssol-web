@@ -17,7 +17,7 @@ export const getEmployeeAttendance = async (
     );
     return response.data;
   } catch (error) {
-    console.error("출석 조회 실패:", error);
+    console.error("출석 조회 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };

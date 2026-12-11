@@ -1,5 +1,4 @@
 import useHomePage from "../../hooks/useHomePage.js";
-import { useState, useEffect } from "react";
 import BellIcon from "../../assets/icons/BellIcon.jsx";
 import Footer from "../../components/layout/footer/Footer.jsx";
 import HomeHeader from "../../components/home/HomeHeader.jsx";
@@ -8,13 +7,14 @@ import TasksCard from "../../components/home/TasksCard.jsx";
 import MiniTimeline from "../../components/home/MiniTimeline.jsx";
 import HomeSidebar from "../../components/home/HomeSidebar.jsx";
 import AppOnlyModal from "../../components/home/AppOnlyModal.jsx";
-import { getActiveStore } from "../../services/MypageService.js";
+import "../../styles/scheduleWorkspace.css";
+import "../../styles/shiftChanges.css";
 
 function OwnerHome() {
   const {
     today,
-    active,
-    storeList,
+    activeStore,
+    setActiveStore,
     todaySchedules,
     todayShift,
     todos,
@@ -24,26 +24,11 @@ function OwnerHome() {
     isAppModalOpen,
     setIsAppModalOpen,
     attendance,
+    attendanceState,
     handleCheckIn,
     handleCheckOut,
-    handleStoreChange,
-    handleLogout,
     navigate,
   } = useHomePage("owner");
-
-  const [activeStore, setActiveStore] = useState({ storeId: null, name: "" });
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await getActiveStore();
-        console.log(res);
-        setActiveStore(res);
-      } catch (e) {
-        console.log(e);
-      }
-    })();
-  }, []);
 
   return (
     <div className="w-full h-full flex flex-col bg-white font-Pretendard">
@@ -59,11 +44,18 @@ function OwnerHome() {
           {today.format("M월 D일")}
         </p>
 
+        <div className="shift-change-links">
+          <button type="button" className="schedule-button" onClick={() => navigate('/owner/shift-changes')}>대타·추가 인력 요청·승인</button>
+          <button type="button" className="schedule-button" onClick={() => navigate('/owner/schedule/list')}>근무표 요청·확정</button>
+          <button type="button" className="schedule-button" onClick={() => navigate('/owner/manage/wage')}>근무 기록·예상 급여</button>
+        </div>
         <WorkInfoCard
           todayShift={todayShift}
           onCheckIn={handleCheckIn}
           onCheckOut={handleCheckOut}
           attendance={attendance}
+          sync={attendanceState}
+          onCorrection={() => navigate("/owner/attendance-corrections")}
         />
         <TasksCard
           todos={todos}

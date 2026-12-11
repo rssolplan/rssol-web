@@ -27,40 +27,14 @@ function Footer() {
     path === `/${role}` || path === "/owner" || path === "/employee";
   const isCalendar = path.includes("calendar");
   const isTodo = path.includes("todo");
-  const isScheduleAdd = path === "/owner/schedule/add";
+  const isScheduleAdd = path.startsWith("/owner/schedule/");
   const isScheduleModifying = path === "/employee/schedule/modifying";
   const isFourthMenuActive =
     role === "owner" ? isScheduleAdd : isScheduleModifying;
   const isMyPage = path.includes("mypage");
 
   const handleScheduleMenuClick = () => {
-    if (role !== "owner") {
-      navigate("/employee/schedule/modifying");
-      return;
-    }
-
-    try {
-      const isGenerationCompleted =
-        localStorage.getItem("scheduleGenerationCompleted") === "true";
-      const hasScheduleRequest =
-        localStorage.getItem("hasScheduleRequest") === "true";
-
-      if (isGenerationCompleted) {
-        localStorage.removeItem("scheduleGenerationCompleted");
-        localStorage.removeItem("hasScheduleRequest");
-        navigate("/owner/schedule/add");
-        return;
-      }
-
-      if (hasScheduleRequest) {
-        navigate("/owner/schedule/list");
-        return;
-      }
-    } catch (_) {
-      // localStorage 접근 실패 등 예외 시 기본 경로로 이동
-    }
-
-    navigate("/owner/schedule/add");
+    navigate(role === "owner" ? "/owner/schedule/list" : "/employee/schedule/modifying");
   };
 
   return (

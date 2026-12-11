@@ -10,7 +10,7 @@ export const createShiftSwapRequest = async (shiftId, reason = "대타 요청") 
     });
     return response.data;
   } catch (error) {
-    console.error("대타 요청 생성 실패:", error);
+    console.error("대타 요청 생성 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -26,7 +26,7 @@ export const respondShiftSwapRequest = async (requestId, action) => {
     );
     return response.data;
   } catch (error) {
-    console.error("대타 요청 1차 수락/거절 실패:", error);
+    console.error("대타 요청 1차 수락/거절 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };
@@ -42,7 +42,7 @@ export const approveShiftSwapRequest = async (requestId, action) => {
     );
     return response.data;
   } catch (error) {
-    console.error("대타 요청 사장님 승인/미승인 실패:", error);
+    console.error("대타 요청 사장님 승인/미승인 실패:", error?.response?.status ?? "unknown");
     throw error;
   }
 };

@@ -33,7 +33,7 @@ function HomeSidebar({
             },
           },
           {
-            label: "급여관리",
+            label: "근무 기록·예상 급여",
             onClick: () => {
               setSidebarOpen(false);
               navigate("/owner/manage/wage");
@@ -42,7 +42,7 @@ function HomeSidebar({
         ]
       : [
           {
-            label: "급여관리",
+            label: "근무 기록·예상 급여",
             onClick: () => {
               setSidebarOpen(false);
               navigate("/employee/manage");
@@ -61,7 +61,7 @@ function HomeSidebar({
           setStoreList(res);
         }
       } catch (error) {
-        console.error("매장 목록 조회 실패:", error);
+        console.error("매장 목록 조회 실패:", error?.response?.status ?? "unknown");
       }
     })();
   }, []);
@@ -72,7 +72,7 @@ function HomeSidebar({
       setSidebarOpen(false);
       navigate("/");
     } catch (error) {
-      console.error("로그아웃 실패:", error);
+      console.error("로그아웃 실패:", error?.response?.status ?? "unknown");
     }
   };
 
@@ -87,7 +87,7 @@ function HomeSidebar({
       await changeActiveStore(newStore.storeId);
       setActiveStore(newStore);
     } catch (error) {
-      console.error("매장 변경 실패:", error);
+      console.error("매장 변경 실패:", error?.response?.status ?? "unknown");
     }
   };
 

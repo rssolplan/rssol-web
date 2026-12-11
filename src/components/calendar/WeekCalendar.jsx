@@ -83,7 +83,7 @@ function WeekCalendar({
           );
         }
       } catch (error) {
-        console.error("Error fetching schedules:", error);
+        console.error("Error fetching schedules:", error?.response?.status ?? "unknown");
       }
     })();
   }, [date, storeId, refreshKey, externalWorkers, externalEvents]);

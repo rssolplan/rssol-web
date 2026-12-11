@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ClockCircleOutlined,
@@ -12,11 +12,13 @@ import {
   updateOwnerProfile,
 } from "../../services/MypageService.js";
 
-import Button from "../../components/common/Button.jsx";
 import BackButton from "../../components/common/BackButton.jsx";
 import TimeRangeSelect from "../../components/common/TimeRangeSelect.jsx";
 import ToggleHeader from "../../components/common/ToggleHeader.jsx";
 import PillToggle from "../../components/common/PillToggle.jsx";
+import StoreLocationSettings from "../../components/mypage/StoreLocationSettings.jsx";
+import { getSessionVersion, SESSION_EVENT } from "../../services/session.js";
+import "../../styles/storeRegistration.css";
 import {
   getActiveStoreSettings,
   updateActiveStoreSettings,
@@ -43,12 +45,24 @@ function StoreSettings() {
 
   // 매장 정보
   const [storeName, setStoreName] = useState("");
+  const [storeId, setStoreId] = useState(null);
   const [isEditingName, setIsEditingName] = useState(false);
   const [storeAddress, setStoreAddress] = useState("");
   const [storePhone, setStorePhone] = useState("");
   const [businessNumber, setBusinessNumber] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
+  const [savedAddress, setSavedAddress] = useState("");
+  const [storeState, setStoreState] = useState("loading");
+  const [storeError, setStoreError] = useState("");
+  const [profileState, setProfileState] = useState("loading");
+  const [scheduleState, setScheduleState] = useState("loading");
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const request = useRef(0);
+  const mounted = useRef(false);
+  const saveLock = useRef(false);
+  const loadedVersion = useRef(null);
 
   // 스케줄 정보
   const [operatingHours, setOperatingHours] = useState({
@@ -67,46 +81,64 @@ function StoreSettings() {
     end: "15:00",
   });
 
-  useEffect(() => {
-    (async () => {
+  const load = useCallback(() => {
+    if (saveLock.current) return;
+    const current = ++request.current;
+    const version = getSessionVersion();
+    const valid = () => mounted.current && current === request.current && version === getSessionVersion();
+    loadedVersion.current = null;
+    setStoreId(null); setStoreName(""); setStoreAddress(""); setSavedAddress(""); setStorePhone("");
+    setBusinessNumber(""); setOwnerName(""); setOwnerEmail("");
+    setStoreState("loading"); setStoreError(""); setProfileState("loading"); setScheduleState("loading"); setSaveMessage("");
+    // A profile failure must not hide or prevent loading the store's location.
+    void (async () => {
       try {
-        const [store, profile] = await Promise.all([getOwnerStore(), getOwnerProfile()]);
-        setStoreName(store.name || "");
-        setStoreAddress(store.address || "");
-        setStorePhone(store.phoneNumber || "");
-        setBusinessNumber(profile.businessRegistrationNumber || "");
-        setOwnerName(profile.username || "");
-        setOwnerEmail(profile.email || "");
-        // 매장 스케줄 설정 로드
-        try {
-          const settings = await getActiveStoreSettings();
-          if (settings) {
-            if (settings.openTime) setOperatingHours({ start: settings.openTime.slice(0, 5), end: settings.closeTime.slice(0, 5) });
-            setPartTimeEnabled(settings.useSegments ?? true);
-            if (settings.segments && settings.segments.length > 0) {
-              setPartTimes(
-                settings.segments.map((seg, index) =>
-                  createPartTime(
-                    seg.startTime.slice(0, 5),
-                    seg.endTime.slice(0, 5),
-                    getPartTimeLabel(index),
-                  ),
-                ),
-              );
-            }
-            setBreakTimeEnabled(settings.hasBreakTime ?? false);
-            if (settings.breakStartTime && settings.breakEndTime) {
-              setBreakTime({ start: settings.breakStartTime.slice(0, 5), end: settings.breakEndTime.slice(0, 5) });
-            }
-          }
-        } catch {
-          // 매장 설정이 없는 경우 기본값 유지
-        }
+        const store = await getOwnerStore();
+        if (!valid()) return;
+        if (!Number.isSafeInteger(store?.storeId) || store.storeId <= 0)
+          throw new Error("매장 식별 정보를 확인하지 못했습니다. 현재 매장을 다시 확인해 주세요.");
+        setStoreId(store.storeId); setStoreName(store.name || "");
+        setStoreAddress(store.address || ""); setSavedAddress(store.address || ""); setStorePhone(store.phoneNumber || "");
+        loadedVersion.current = version;
+        setStoreState("ready");
       } catch (error) {
-        console.error(error);
+        if (valid()) { setStoreState("error"); setStoreError(error.message || "매장 정보를 불러오지 못했습니다."); }
       }
     })();
+    void (async () => {
+      try {
+        const profile = await getOwnerProfile();
+        if (!valid()) return;
+        if (!profile) throw new Error("프로필을 확인하지 못했습니다.");
+        setBusinessNumber(profile.businessRegistrationNumber || ""); setOwnerName(profile.username || ""); setOwnerEmail(profile.email || "");
+        setProfileState("ready");
+      } catch { if (valid()) setProfileState("error"); }
+    })();
+    void (async () => {
+      try {
+        const settings = await getActiveStoreSettings();
+        if (!valid()) return;
+        if (settings) {
+          if (settings.openTime && settings.closeTime) setOperatingHours({ start: settings.openTime.slice(0, 5), end: settings.closeTime.slice(0, 5) });
+          setPartTimeEnabled(settings.useSegments ?? true);
+          if (settings.segments?.length) setPartTimes(settings.segments.map((seg, index) => createPartTime(seg.startTime.slice(0, 5), seg.endTime.slice(0, 5), getPartTimeLabel(index))));
+          setBreakTimeEnabled(settings.hasBreakTime ?? false);
+          if (settings.breakStartTime && settings.breakEndTime) setBreakTime({ start: settings.breakStartTime.slice(0, 5), end: settings.breakEndTime.slice(0, 5) });
+        }
+        setScheduleState("ready");
+      } catch { if (valid()) setScheduleState("error"); }
+    })();
   }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    const changed = () => {
+      request.current += 1; saveLock.current = false; setSaving(false); void load();
+    };
+    load();
+    window.addEventListener(SESSION_EVENT, changed);
+    return () => { mounted.current = false; request.current += 1; window.removeEventListener(SESSION_EVENT, changed); };
+  }, [load]);
 
   const handleAddPartTime = () => {
     const lastEnd =
@@ -131,12 +163,26 @@ function StoreSettings() {
   };
 
   const handleSubmit = async () => {
+    if (saveLock.current || storeState !== "ready" || loadedVersion.current !== getSessionVersion() ||
+        (activeTab === "schedule" && scheduleState !== "ready")) return;
+    saveLock.current = true; setSaving(true); setSaveMessage("");
+    const current = request.current, version = getSessionVersion();
+    const valid = () => mounted.current && current === request.current && version === getSessionVersion();
     try {
       if (activeTab === "info") {
-        await Promise.all([
-          updateOwnerStore(storeName, storeAddress, storePhone),
-          updateOwnerProfile(ownerName, ownerEmail, businessNumber),
-        ]);
+        const result = await updateOwnerStore(storeName, storeAddress, storePhone);
+        if (!valid()) return;
+        if (result?.storeId !== storeId) throw new Error("저장한 매장 정보를 확인하지 못했습니다. 다시 조회해 주세요.");
+        setStoreAddress(result.address || ""); setSavedAddress(result.address || "");
+        // Stay on this page so a changed address can be followed by location confirmation.
+        setSaveMessage("매장 정보를 저장했습니다. 매장 위치는 아래에서 확인한 뒤 ‘매장 위치 저장’을 따로 눌러 주세요.");
+        if (profileState === "ready") {
+          try {
+            await updateOwnerProfile(ownerName, ownerEmail, businessNumber);
+          } catch {
+            if (valid()) setSaveMessage("매장 정보와 주소는 저장했지만 사업자 정보 저장에 실패했습니다. 다시 시도해 주세요. 매장 위치는 별도로 저장해야 합니다.");
+          }
+        }
       } else {
         await updateActiveStoreSettings({
           openTime: operatingHours.start,
@@ -149,10 +195,12 @@ function StoreSettings() {
           breakStartTime: breakTimeEnabled ? breakTime.start : null,
           breakEndTime: breakTimeEnabled ? breakTime.end : null,
         });
+        if (valid()) setSaveMessage("스케줄 설정을 저장했습니다. 매장 위치 저장과는 별개입니다.");
       }
-      navigate(-1);
     } catch (error) {
-      console.error(error);
+      if (valid()) setSaveMessage(error.message || "저장하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.");
+    } finally {
+      if (valid()) { saveLock.current = false; setSaving(false); }
     }
   };
 
@@ -209,23 +257,13 @@ function StoreSettings() {
                 onChange: (e) => setStoreAddress(e.target.value),
                 placeholder: "매장 주소를 입력해주세요.",
               },
-              {
-                label: "매장 전화번호",
-                value: storePhone,
-                onChange: (e) => setStorePhone(e.target.value),
-                placeholder: "매장 전화번호를 입력해주세요.",
-              },
-              {
-                label: "사업자 등록 번호",
-                value: businessNumber,
-                onChange: (e) => setBusinessNumber(e.target.value),
-                placeholder: "사업자 등록 번호를 입력해주세요.",
-              },
             ].map((item) => (
               <div key={item.label} className="flex flex-col">
                 <p className="text-sm mb-1 text-left">{item.label}</p>
                 <input
                   type="text"
+                  aria-label={item.label}
+                  disabled={storeState !== "ready" || saving}
                   value={item.value}
                   onChange={item.onChange}
                   placeholder={item.placeholder}
@@ -233,12 +271,23 @@ function StoreSettings() {
                 />
               </div>
             ))}
+            {storeState === "loading" ? <p role="status">매장 정보와 위치 설정을 불러오는 중입니다.</p> : null}
+            {storeState === "error" ? <section className="rssol-location-panel" aria-label="매장 위치 설정 조회 실패">
+              <h3>매장 위치 설정</h3><p role="alert">{storeError} 위치 설정을 표시하려면 매장 정보를 다시 조회해 주세요.</p>
+              <button type="button" className="rssol-registration-button" onClick={load}>매장 정보 다시 조회</button>
+            </section> : null}
+            {storeState === "ready" && storeId ? <StoreLocationSettings key={storeId} storeId={storeId} address={storeAddress} savedAddress={savedAddress} addressSaving={saving} /> : null}
+            <label className="flex flex-col text-sm">매장 전화번호<input aria-label="매장 전화번호" value={storePhone} onChange={e => setStorePhone(e.target.value)} disabled={storeState !== "ready" || saving} className="border h-[61px] px-6 rounded-[11px] w-full" /></label>
+            <label className="flex flex-col text-sm">사업자 등록 번호<input aria-label="사업자 등록 번호" value={businessNumber} onChange={e => setBusinessNumber(e.target.value)} disabled={profileState !== "ready" || saving} className="border h-[61px] px-6 rounded-[11px] w-full" /></label>
+            {profileState === "error" ? <div><p role="alert">사업자 정보를 불러오지 못했습니다. 매장 위치 설정과 매장 정보 저장은 사용할 수 있습니다. 사업자 정보는 저장하지 않습니다.</p><button type="button" className="rssol-registration-button" onClick={load} disabled={saving}>정보 다시 조회</button></div> : null}
           </div>
         )}
 
         {/* 스케줄 탭 */}
         {activeTab === "schedule" && (
           <div className="flex flex-col gap-6 w-full">
+            {scheduleState === "loading" ? <p role="status">스케줄 설정을 불러오는 중입니다.</p> : null}
+            {scheduleState === "error" ? <div><p role="alert">스케줄 설정을 불러오지 못했습니다. 다시 조회한 뒤 저장해 주세요.</p><button type="button" className="rssol-registration-button" onClick={load} disabled={saving}>정보 다시 조회</button></div> : null}
             {/* 매장 운영 시간 */}
             <div className="flex items-center gap-2">
               <ClockCircleOutlined
@@ -350,7 +399,7 @@ function StoreSettings() {
         )}
 
         {/* 하단 고정: 탭 + 버튼 */}
-        <div className="absolute bottom-10 w-full px-[8px] flex flex-col items-center gap-[12px]">
+        <div className="sticky bottom-0 bg-white py-3 w-full px-[8px] flex flex-col items-center gap-[12px]">
           {/* 탭 토글 */}
           <PillToggle
             tabs={[
@@ -362,12 +411,14 @@ function StoreSettings() {
           />
 
           {/* 입력 완료 버튼 */}
-          <Button
+          {saveMessage ? <p role="status" className="text-sm w-full">{saveMessage}</p> : null}
+          <button type="button"
             onClick={handleSubmit}
-            className="!w-full h-[53px] text-[16px] font-[600] rounded-[11px] !bg-[#3370FF] text-white"
+            disabled={saving || storeState !== "ready" || (activeTab === "schedule" && scheduleState !== "ready")}
+            className="rssol-registration-button rssol-registration-button--primary"
           >
-            입력 완료
-          </Button>
+            {saving ? "저장 중..." : activeTab === "info" ? "매장 정보 저장" : "스케줄 설정 저장"}
+          </button>
         </div>
       </div>
     </div>

@@ -24,6 +24,7 @@ function EmployeePage() {
   const [mydata, setMydata] = useState([]);
   const [profile, setProfile] = useState("");
   const [username, setUsername] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeStore, setActiveStore] = useState({ storeId: null, name: "" });
 
@@ -85,27 +86,15 @@ function EmployeePage() {
           buildMydata(
             my.username,
             my.currentStore.name,
-            my.bankAccount.bankId,
-            my.bankAccount.accountNumber,
+            my.bankAccount?.bankId,
+            my.bankAccount?.accountNumber || "",
             my.phoneNumber || "",
             storeStr,
           ),
         );
       } catch (error) {
-        console.error(error);
-        // API 실패 시 목업 데이터
-        setActiveStore({ storeId: 0, name: "매장 이름" });
-        setUsername("홍길동");
-        setMydata(
-          buildMydata(
-            "홍길동",
-            "알바 솔로몬 1호점",
-            7,
-            "333-3333-3333-33",
-            "010-000-0000",
-            "알바 솔로몬 1호점, 알바솔로...",
-          ),
-        );
+        console.error("요청 실패", error?.response?.status ?? "unknown");
+        setLoadFailed(true);
       }
     })();
   }, []);
@@ -166,6 +155,12 @@ function EmployeePage() {
             <p className="text-[18px] font-[600] mt-2 mb-5">{username}</p>
           </div>
 
+          {loadFailed && (
+            <p role="alert" className="p-5">
+              내 정보를 불러오지 못했어요.{" "}
+              <button className="underline" onClick={() => window.location.reload()}>다시 시도</button>
+            </p>
+          )}
           {/* 내 정보 */}
           <InfoBox
             role="employee"

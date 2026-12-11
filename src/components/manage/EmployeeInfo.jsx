@@ -3,7 +3,7 @@ import CoinIcon from "../../assets/icons/CoinIcon.jsx";
 import PhoneIcon from "../../assets/icons/PhoneIcon.jsx";
 import DollarIcon from "../../assets/icons/DollarIcon.jsx";
 import CheckOutlined from "@ant-design/icons/es/icons/CheckOutlined";
-import { useState } from "react";
+import '../../styles/scheduleWorkspace.css';
 
 function EmployeeInfo({
   tab,
@@ -12,7 +12,7 @@ function EmployeeInfo({
   role,
   lateCount,
   absenceCount,
-  monthlypay,
+  onPayroll,
   tel,
   bankName,
   accountNumber,
@@ -51,7 +51,8 @@ function EmployeeInfo({
         </div>
         <div className="flex flex-row items-center">
           <CoinIcon className="size-[18px]" />
-          <p className="text-[14px] font-[500] pl-3">{monthlypay || 0}원</p>
+          {onPayroll ? <button type="button" className="schedule-button" onClick={event => { event.stopPropagation(); onPayroll(); }}>예상 급여는 급여 화면에서 확인</button>
+            : <p className="text-[14px] font-[500] pl-3">예상 급여는 급여 화면에서 확인</p>}
         </div>
         {tab === 0 && (
           <div className="flex flex-row items-center">

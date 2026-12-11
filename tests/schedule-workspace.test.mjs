@@ -1,0 +1,223 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { createHash } from 'node:crypto';
+import { transformSync } from '../node_modules/esbuild/lib/main.js';
+import * as draft from '../src/services/schedulePlanDraft.js';
+import { createSchedulePlanClient, createSchedulePlanOutbox } from '../src/services/schedulePlanClient.js';
+
+const compile = file => transformSync(fs.readFileSync(new URL(file, import.meta.url), 'utf8'), { loader: 'jsx', format: 'cjs', jsx: 'automatic' }).code;
+const workspaceCode = compile('../src/pages/schedule/ScheduleWorkspace.jsx');
+const id = '00000000-0000-4000-8000-000000000001';
+const clone = value => JSON.parse(JSON.stringify(value));
+const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
+const notFound = () => Object.assign(Error('missing'), { response: { status: 404 } });
+
+function runtime() {
+  const hooks = [], effects = []; let cursor = 0, current, component;
+  const equal = (a, b) => a?.length === b?.length && a.every((value, index) => value === b[index]);
+  const react = {
+    useState(initial) { const at = cursor++; if (!hooks[at]) hooks[at] = { value: typeof initial === 'function' ? initial() : initial }; return [hooks[at].value, value => { hooks[at].value = typeof value === 'function' ? value(hooks[at].value) : value; }]; },
+    useRef(initial) { const at = cursor++; if (!hooks[at]) hooks[at] = { current: initial }; return hooks[at]; },
+    useCallback(callback, deps) { const at = cursor++; if (!hooks[at] || !equal(hooks[at].deps, deps)) hooks[at] = { callback, deps }; return hooks[at].callback; },
+    useEffect(setup, deps) {
+      const at = cursor++;
+      if (!hooks[at] || !equal(hooks[at].deps, deps)) { const prior = hooks[at], next = { setup, deps, effect: true }; hooks[at] = next; effects.push(() => { prior?.cleanup?.(); next.cleanup = setup(); }); }
+    },
+  };
+  const jsx = (type, props) => ({ type, props });
+  const load = (code, modules, globals = {}) => {
+    const module = { exports: {} };
+    vm.runInNewContext(code, { module, exports: module.exports, require: name => {
+      if (name === 'react') return { __esModule: true, ...react };
+      if (name === 'react/jsx-runtime') return { __esModule: true, jsx, jsxs: jsx, Fragment: 'fragment' };
+      assert.ok(Object.hasOwn(modules, name), `mock ${name}`); return { __esModule: true, ...modules[name] };
+    }, navigator: { onLine: true }, Date, ...globals }); return module.exports.default;
+  };
+  const all = node => node == null || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(all) : [node, ...all(node.props?.children)];
+  const render = () => { cursor = 0; current = component(); };
+  const find = predicate => all(current).find(predicate);
+  return {
+    load, render, start(next) { component = next; render(); },
+    async flush() { for (let step = 0; step < 12; step++) { while (effects.length) effects.shift()(); await new Promise(resolve => setImmediate(resolve)); render(); } },
+    input(label) { const node = find(node => node.props?.['aria-label'] === label); assert.ok(node, `input ${label}`); return node; },
+    button(label) { const node = find(node => node.type === 'button' && node.props.children === label); assert.ok(node, `button ${label}`); return node; },
+    hasText(value) { const text = node => node == null ? '' : typeof node === 'object' ? Array.isArray(node) ? node.map(text).join(' ') : text(node.props?.children) : String(node); return text(current).includes(value); },
+    replayEffects() { for (const hook of hooks) if (hook.effect) { hook.cleanup?.(); hook.cleanup = hook.setup(); } },
+  };
+}
+
+function planFixture() {
+  return { id: 41, storeId: 7, startDate: '2026-12-14', endDate: '2026-12-15', revision: 3, status: 'REQUESTED',
+    segments: [{ startTime: '22:00:00', endTime: '02:00:00', requiredStaff: 1 }],
+    seats: [{ seatId: 'night', startDatetime: '2026-12-14T22:00:00', endDatetime: '2026-12-15T02:00:00' }, { seatId: 'day', startDatetime: '2026-12-15T09:00:00', endDatetime: '2026-12-15T10:00:00' }],
+    roster: [{ memberId: 101, userId: 11, name: '직원 A' }, { memberId: 102, userId: 12, name: '직원 B' }],
+    myMemberId: null, submissions: [{ memberId: 101, submitted: true, revision: 1, blocks: [] }, { memberId: 102, submitted: true, revision: 1, blocks: [] }], myAvailability: null,
+    policy: null, candidate: null, confirmation: null, myConfirmedShifts: [], contextChanged: false, rosterChanged: false };
+}
+const candidate = () => ({ assignments: [{ seatId: 'night', memberId: 101, fixed: false }, { seatId: 'day', memberId: null, fixed: false }], issues: [], metrics: [{ memberId: 101, totalMinutes: 240, nightMinutes: 240 }], shortageCount: 1, hardValid: true, searchStatus: 'SEARCH_COMPLETE' });
+
+function screen({ owner = true, selected = true, empty = false, generated = false, online = true } = {}) {
+  const s = runtime(), calls = [], values = new Map(), store = { plan: planFixture(), receipt: null }, navigation = [];
+  let version = 0, query = selected ? 'plan=41' : '', currentScope = { userId: owner ? 3 : 11, storeId: 7, position: owner ? 'OWNER' : 'STAFF' };
+  if (generated) { store.plan.status = 'GENERATED'; store.plan.candidate = candidate(); store.plan.policy = { commonWeeklyCapMinutes: 1200, weeklyCapMinutesByMember: { 101: 1200, 102: 1200 } }; }
+  if (!owner) { store.plan.roster = []; store.plan.submissions = []; store.plan.myMemberId = 101; store.plan.myAvailability = null; }
+  const outbox = createSchedulePlanOutbox({ getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) });
+  const api = {
+    async get(path) { calls.push(['GET', path]); if (path.includes('/confirmations/') && store.receipt) return { data: store.receipt }; throw notFound(); },
+    async post(path, body) {
+      calls.push(['POST', path, body]);
+      if (path === 'schedule-plans') return { data: clone(store.plan) };
+      store.receipt = { requestId: body.requestId, planId: 41, scheduleId: 5, workShiftIds: [11] }; store.plan.status = 'CONFIRMED'; store.plan.confirmation = store.receipt; return { data: clone(store.receipt) };
+    },
+  };
+  const client = createSchedulePlanClient({ api, outbox, createId: () => id, hashBody: async body => createHash('sha256').update(JSON.stringify(body)).digest('hex') });
+  const services = {
+    async getSchedulePlanScope() { calls.push(['scope']); return clone(currentScope); },
+    async listSchedulePlans() { calls.push(['list']); return empty ? [] : [{ ...clone(store.plan), submitted: store.plan.myAvailability?.submitted || false }]; },
+    async getSchedulePlan(planId) { calls.push(['detail', planId]); return clone(store.plan); },
+    async putPlanAvailability(planId, body) { calls.push(['availability', planId, body]); store.plan.myAvailability = { memberId: 101, submitted: true, revision: 1, blocks: body.blocks }; return clone(store.plan); },
+    async generateSchedulePlan(planId, body) { calls.push(['generate', planId, body]); store.plan.status = 'GENERATED'; store.plan.candidate = candidate(); store.plan.policy = body.policy; return clone(store.plan); },
+    async saveSchedulePlanCandidate(planId, body) { calls.push(['candidate', planId, body]); store.plan.candidate.assignments = body.assignments; return clone(store.plan); },
+    schedulePlanClient: client,
+  };
+  const Component = s.load(workspaceCode, {
+    'react-router-dom': { useNavigate: () => route => navigation.push(route), useSearchParams: () => [new URLSearchParams(query), next => { query = new URLSearchParams(next).toString(); }] },
+    '../../components/layout/header/TopBar.jsx': { default: () => null },
+    '../../services/SchedulePlanService.js': Object.fromEntries(Object.entries(services).map(([key, value]) => [key, typeof value === 'function' ? (...args) => services[key](...args) : value])),
+    '../../services/StoreSettingService.js': { getActiveStoreSettings: async () => ({ useSegments: false, openTime: '22:00:00', closeTime: '02:00:00' }) },
+    '../../services/session.js': { getSessionVersion: () => version },
+    '../../services/schedulePlanDraft.js': draft,
+    '../../styles/scheduleWorkspace.css': {},
+  }, { navigator: { onLine: online } });
+  s.start(() => Component());
+  return { ...s, calls, values, services, api, client, outbox, store, navigation, scope: () => currentScope,
+    setVersion(value) { version = value; }, setQuery(value) { query = value; s.render(); },
+    change(label, value) { s.input(label).props.onChange({ target: { value, checked: value } }); s.render(); },
+  };
+}
+
+test('actual request handler uses settings times, requires staffing, and guards immediate double submission', async () => {
+  const s = screen({ selected: false, empty: true }); await s.flush();
+  assert.equal(s.input('시간대 1 시작').props.value, '22:00:00'); assert.equal(s.input('시간대 1 필요 인원').props.value, '');
+  s.change('요청 시작일', '2026-12-14'); s.change('요청 종료일', '2026-12-15');
+  await s.button('요청 등록').props.onClick(); await s.flush(); assert.equal(s.calls.filter(c => c[0] === 'POST').length, 0);
+  s.change('시간대 1 필요 인원', '2'); const submit = s.button('요청 등록').props.onClick;
+  await Promise.all([submit(), submit()]); await s.flush();
+  const posts = s.calls.filter(c => c[0] === 'POST'); assert.equal(posts.length, 1);
+  assert.deepEqual(clone(posts[0][2].segments), [{ startTime: '22:00:00', endTime: '02:00:00', requiredStaff: 2 }]);
+  assert.equal(posts[0][2].requestId, id); assert.equal(s.values.size, 0);
+  assert.equal(posts[0][2].expectedStoreId, 7);
+});
+
+test('actual staff submission distinguishes empty submission and preserves separated overnight blocks', async () => {
+  const s = screen({ owner: false }); await s.flush(); assert.ok(s.hasText('아직 제출하지 않았습니다.'));
+  await s.button('가능시간 없음으로 제출').props.onClick(); await s.flush();
+  assert.deepEqual(clone(s.calls.find(c => c[0] === 'availability')[2]), { expectedRevision: 0, blocks: [] });
+  assert.ok(s.hasText('제출 완료 · 가능한 시간 없음'));
+  for (const [start, end] of [['2026-12-14T09:30', '2026-12-14T10:00'], ['2026-12-14T23:30', '2026-12-15T00:30']]) {
+    s.button('가능시간 구간 추가').props.onClick(); s.render(); const count = start.includes('09:30') ? 1 : 2;
+    s.change(`가능시간 ${count} 시작`, start); s.change(`가능시간 ${count} 종료`, end);
+  }
+  await s.button('가능시간 제출').props.onClick(); await s.flush();
+  const body = s.calls.filter(c => c[0] === 'availability').at(-1)[2]; assert.equal(body.blocks.length, 2); assert.equal(body.blocks[1].endDatetime, '2026-12-15T00:30:00');
+  assert.equal(body.expectedRevision, 1); assert.equal(s.values.size, 0);
+});
+
+test('actual generation handler sends entered cap and fixed assignments without stale per-member overrides', async () => {
+  const s = screen(); await s.flush();
+  await s.button('배정안 생성').props.onClick(); await s.flush(); assert.equal(s.calls.filter(c => c[0] === 'generate').length, 0);
+  s.change('공통 주간 상한(시간)', '19.5'); s.change('배정 1 직원', '101'); s.change('배정 1 고정', true);
+  await s.button('배정안 생성').props.onClick(); await s.flush();
+  const body = s.calls.find(c => c[0] === 'generate')[2]; assert.deepEqual(clone(body.policy), { commonWeeklyCapMinutes: 1170, weeklyCapMinutesByMember: {} });
+  assert.deepEqual(clone(body.fixedAssignments), [{ seatId: 'night', memberId: 101, fixed: true }]);
+});
+
+test('actual manual edit requires save and shortages require acknowledgement before confirmation', async () => {
+  const s = screen({ generated: true }); await s.flush();
+  assert.equal(s.button('검토한 근무표 확정').props.disabled, true);
+  s.change('배정 2 직원', '102'); assert.equal(s.button('검토한 근무표 확정').props.disabled, true);
+  await s.button('수동 배정안 저장·검사').props.onClick(); await s.flush(); assert.equal(s.calls.filter(c => c[0] === 'candidate').length, 1);
+  s.change('부족 인원 확인', true); assert.equal(s.button('검토한 근무표 확정').props.disabled, false);
+  const submit = s.button('검토한 근무표 확정').props.onClick; await Promise.all([submit(), submit()]); await s.flush();
+  const posts = s.calls.filter(c => c[0] === 'POST'); assert.equal(posts.length, 1); assert.equal(posts[0][2].acceptShortages, true); assert.equal(posts[0][2].expectedRevision, 3);
+  assert.ok(s.hasText('확정된 근무표입니다.')); assert.equal(s.values.size, 0);
+});
+
+test('reload uses confirmation GET recovery only and offline confirmation sends nothing', async () => {
+  const s = screen({ generated: true });
+  s.outbox.save(s.scope(), 'confirm', 41, { requestId: id, hash: 'a'.repeat(64) });
+  s.store.plan.status = 'CONFIRMED'; s.store.receipt = { requestId: id, planId: 41, scheduleId: 5, workShiftIds: [11] };
+  await s.flush(); assert.ok(s.hasText('이전 확정 결과를 서버에서 복구했습니다.')); assert.equal(s.calls.filter(c => c[0] === 'POST').length, 0); assert.equal(s.values.size, 0);
+  const offline = screen({ generated: true, online: false }); await offline.flush(); offline.change('부족 인원 확인', true);
+  await offline.button('검토한 근무표 확정').props.onClick(); await offline.flush(); assert.equal(offline.calls.filter(c => c[0] === 'POST').length, 0); assert.ok(offline.hasText('연결 후 다시 눌러 주세요.'));
+});
+
+test('old session result cannot update the workspace or trigger follow-up reads', async () => {
+  const s = screen({ owner: false }), pending = deferred(); await s.flush();
+  s.services.putPlanAvailability = async (planId, body) => { s.calls.push(['availability', planId, body]); return pending.promise; };
+  const task = s.button('가능시간 없음으로 제출').props.onClick(); s.setVersion(1); const reads = s.calls.filter(c => c[0] === 'list').length;
+  pending.resolve({ ...s.store.plan, myAvailability: { submitted: true, revision: 1, blocks: [] } }); await task; await s.flush();
+  assert.equal(s.calls.filter(c => c[0] === 'list').length, reads); assert.equal(s.hasText('가능시간 제출을 확인했습니다.'), false);
+});
+
+test('a confirmed receipt stays terminal when a later detail refresh fails', async () => {
+  const s = screen({ generated: true }); await s.flush(); s.change('부족 인원 확인', true);
+  s.services.getSchedulePlan = async () => { throw Error('detail offline'); };
+  await s.button('검토한 근무표 확정').props.onClick(); await s.flush();
+  assert.ok(s.hasText('확정된 근무표입니다.')); assert.ok(s.hasText('확정 완료는 확인했습니다.'));
+  assert.equal(s.button('검토한 근무표 확정').props.disabled, true); assert.equal(s.calls.filter(c => c[0] === 'POST').length, 1);
+});
+
+test('navigating to another request while a mutation finishes releases busy state without applying the old result', async () => {
+  const s = screen(), pending = deferred(); await s.flush(); s.change('공통 주간 상한(시간)', '20');
+  s.services.generateSchedulePlan = async () => pending.promise;
+  const task = s.button('배정안 생성').props.onClick(); s.setQuery('plan=42'); await s.flush();
+  pending.resolve({ ...s.store.plan, status: 'GENERATED', candidate: candidate() }); await task; await s.flush();
+  assert.equal(s.button('서버 상태 다시 불러오기').props.disabled, false); assert.equal(s.hasText('배정안을 생성했습니다.'), false);
+});
+
+test('StrictMode cancelled initial lookup cannot replace the current scope', async () => {
+  const s = screen(), old = deferred(); let first = true;
+  s.services.getSchedulePlanScope = () => { if (first) { first = false; return old.promise; } return Promise.resolve(s.scope()); };
+  await s.flush(); s.replayEffects(); await s.flush(); const reads = s.calls.filter(c => c[0] === 'list').length;
+  old.resolve({ userId: 99, storeId: 99, position: 'OWNER' }); await s.flush();
+  assert.equal(s.calls.filter(c => c[0] === 'list').length, reads); assert.ok(s.hasText('직원 제출 현황'));
+});
+
+test('a remote active-store change between scope and list reads cannot populate the old workspace', async () => {
+  const s = screen({ selected: false, empty: true });
+  s.services.listSchedulePlans = async () => [{ id: 99, storeId: 8, startDate: '2026-12-14', endDate: '2026-12-14', status: 'REQUESTED' }];
+  await s.flush(); assert.ok(s.hasText('활성 매장이 변경됐습니다.')); assert.ok(s.button('매장 상태 다시 확인'));
+  assert.equal(s.calls.filter(call => call[0] === 'POST').length, 0); assert.equal(s.hasText('새 가능시간 요청'), false);
+});
+
+test('staff sees every confirmed absolute interval and empty refresh removes stale same-day and overnight work', async () => {
+  const s = screen({ owner: false }); s.store.plan.status = 'CONFIRMED';
+  s.store.plan.myConfirmedShifts = [
+    { id: 11, startDatetime: '2026-12-14T09:30:00', endDatetime: '2026-12-14T10:00:00', shiftStatus: 'SCHEDULED' },
+    { id: 12, startDatetime: '2026-12-14T14:00:00', endDatetime: '2026-12-14T15:00:00', shiftStatus: 'SCHEDULED' },
+    { id: 13, startDatetime: '2026-12-14T23:30:00', endDatetime: '2026-12-15T02:30:00', shiftStatus: 'SCHEDULED' },
+  ];
+  await s.flush();
+  for (const value of ['2026-12-14 09:30', '2026-12-14 14:00', '2026-12-14 23:30', '2026-12-15 02:30']) assert.ok(s.hasText(value), value);
+  assert.equal(s.hasText('확정 근무 캘린더 보기'), false);
+  s.store.plan.myConfirmedShifts = [];
+  await s.button('확정 근무 다시 조회').props.onClick(); await s.flush();
+  assert.ok(s.hasText('이 요청에서 확정된 내 근무가 없습니다.'));
+  assert.equal(s.hasText('2026-12-14 23:30'), false); assert.equal(s.hasText('2026-12-14 09:30'), false);
+  assert.equal(s.calls.filter(call => call[0] === 'POST').length, 0);
+});
+
+test('schedule violation details survive safe API sanitization without forwarding headers or arbitrary fields', async () => {
+  let rejectResponse; const instance = { interceptors: { request: { use() {} }, response: { use(_accept, reject) { rejectResponse = reject; } } } };
+  const module = { exports: {} }, axios = { create: () => instance, CanceledError: class extends Error {} };
+  vm.runInNewContext(compile('../src/services/Api.js'), { module, exports: module.exports, localStorage: { getItem: () => 'synthetic-token' }, require: name => ({
+    axios: { __esModule: true, default: axios }, './AuthService.js': { refreshToken: async () => '' }, './authConfig.js': { authConfig: { apiBaseUrl: 'http://local.invalid/api/' } }, './session.js': { getSessionVersion: () => 5, clearSession() {} },
+  })[name] });
+  const error = await rejectResponse({ config: { url: 'schedule-plans/41/candidate', _sessionToken: 'synthetic-token', _sessionVersion: 5, headers: { Authorization: 'do-not-expose' } },
+    response: { status: 422, data: { message: '배정 조건 위반', error: 'SCHEDULE_CONSTRAINT_VIOLATION', data: { issues: [{ code: 'OUTSIDE_AVAILABILITY', message: '가능시간 밖입니다.', seatId: 'night', memberId: 101, severity: 'ERROR', hidden: 'do-not-expose' }] } } } }).catch(value => value);
+  assert.equal(error.response.data.issues[0].code, 'OUTSIDE_AVAILABILITY'); assert.equal(error.response.data.issues[0].memberId, 101);
+  assert.equal(JSON.stringify(error).includes('do-not-expose'), false); assert.equal(error.config, undefined);
+});
