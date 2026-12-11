@@ -1,11 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import "dayjs/locale/ko";
-import DayCalendar from "../../../components/calendar/DayCalendar.jsx";
-import WeekCalendar from "../../../components/calendar/WeekCalendar.jsx";
-import DateNavigation from "../../../components/common/DateNavigation.jsx";
-import PillToggle from "../../../components/common/PillToggle.jsx";
+import WorkCalendarView from "../../../components/calendar/WorkCalendarView.jsx";
+import CalendarControls from "../../../components/calendar/CalendarControls.jsx";
+
 import RoundTag from "../../../components/common/RoundTag.jsx";
 import MessageModal from "../../../components/common/MessageModal.jsx";
 import Toast from "../../../components/common/Toast.jsx";
@@ -14,8 +13,7 @@ import HomeHeader from "../../../components/home/HomeHeader.jsx";
 import HomeSidebar from "../../../components/home/HomeSidebar.jsx";
 import BellIcon from "../../../assets/icons/BellIcon.jsx";
 import Footer from "../../../components/layout/footer/Footer.jsx";
-import { getMyScheduleByPeriod } from "../../../services/WorkShiftService.js";
-import { getActiveStore } from "../../../services/MypageService.js";
+import useCalendarStore from "../../../hooks/useCalendarStore.js";
 
 dayjs.locale("ko");
 
@@ -25,112 +23,23 @@ function EmpCalendar() {
   const [selectedKey, setSelectedKey] = useState("1");
   const [currentDate, setCurrentDate] = useState(today);
 
-  const formattedCurrentDate = currentDate.format("YYYY.MM.DD(dd)");
-  const startOfWeek = currentDate.startOf("week");
-  const formattedCurrentWeek = `${startOfWeek.format("YYYY.MM.DD")} - ${startOfWeek.add(6, "day").format("YYYY.MM.DD")}`;
 
   // 데이터 상태
-  const [activeStore, setActiveStore] = useState({ storeId: null, name: "" });
-  const [selectedCalendarEvent, setSelectedCalendarEvent] = useState(null);
+  const { activeStore, setActiveStore, error: storeError, retry } = useCalendarStore();
   const [eventData, setEventData] = useState();
-  const [dayWorkers, setDayWorkers] = useState([]);
-  const [dayEvents, setDayEvents] = useState([]);
-  const [weekWorkers, setWeekWorkers] = useState([]);
-  const [weekEvents, setWeekEvents] = useState([]);
 
   // 모달/토스트 상태
   const [isEventToastOpen, setIsEventToastOpen] = useState(false);
   const [isMsgOpen, setIsMsgOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // 활성 매장 로딩
-  useEffect(() => {
-    (async () => {
-      try {
-        const active = await getActiveStore();
-        setActiveStore(active);
-      } catch (error) {
-        console.error("활성 매장 조회 실패:", error?.response?.status ?? "unknown");
-      }
-    })();
-  }, []);
 
-  // 일간: 내 스케줄 조회 → 매장별 데이터로 변환
-  useEffect(() => {
-    if (selectedKey !== "1") return;
-    (async () => {
-      try {
-        const dateStr = currentDate.format("YYYY-MM-DD");
-        const response = await getMyScheduleByPeriod(dateStr, dateStr);
-        if (response && response.length > 0) {
-          const uniqueStores = Array.from(
-            new Map(
-              response.map((s) => [
-                s.storeId,
-                { userStoreId: s.storeId, username: s.storeName },
-              ]),
-            ).values(),
-          );
-          setDayWorkers(uniqueStores);
-          setDayEvents(
-            response.map((s) => ({
-              id: s.id,
-              userStoreId: s.storeId,
-              username: s.storeName,
-              start: s.startDatetime,
-              end: s.endDatetime,
-            })),
-          );
-        }
-      } catch (error) {
-        console.error("일간 스케줄 조회 실패:", error?.response?.status ?? "unknown");
-      }
-    })();
-  }, [currentDate, selectedKey]);
-
-  // 주간: 내 스케줄 조회 → 매장별 데이터로 변환
-  useEffect(() => {
-    if (selectedKey !== "2") return;
-    (async () => {
-      try {
-        const weekStart = currentDate.startOf("week");
-        const response = await getMyScheduleByPeriod(
-          weekStart.format("YYYY-MM-DD"),
-          weekStart.add(6, "day").format("YYYY-MM-DD"),
-        );
-        if (response && response.length > 0) {
-          const uniqueStores = Array.from(
-            new Map(
-              response.map((s) => [
-                s.storeId,
-                { userStoreId: s.storeId, username: s.storeName },
-              ]),
-            ).values(),
-          );
-          setWeekWorkers(uniqueStores);
-          setWeekEvents(
-            response.map((s) => ({
-              id: s.id,
-              userStoreId: s.storeId,
-              username: s.storeName,
-              start: s.startDatetime,
-              end: s.endDatetime,
-            })),
-          );
-        }
-      } catch (error) {
-        console.error("주간 스케줄 조회 실패:", error?.response?.status ?? "unknown");
-      }
-    })();
-  }, [currentDate, selectedKey]);
 
   const handleViewChange = (key) => {
     setSelectedKey(key);
-    setCurrentDate(today);
   };
 
   const handleEventClick = (e) => {
-    setSelectedCalendarEvent(e);
     setEventData({
       id: e.id,
       storeName: e.username,
@@ -155,47 +64,13 @@ function EmpCalendar() {
       />
 
       <main className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-hide">
+        <CalendarControls value={currentDate} onDate={setCurrentDate} mode={selectedKey} onMode={handleViewChange} owner={false} />
+        {storeError ? <p role="alert" className="ui-notice">{storeError} <button onClick={retry}>매장 다시 확인</button></p>
+          : !activeStore && <p role="status">매장을 확인하고 있어요.</p>}
         <div className="flex-1 flex flex-col">
-          {selectedKey === "1" ? (
-            <div className="w-full h-full flex flex-col py-5 px-[16px]">
-              <DateNavigation
-                label={formattedCurrentDate}
-                onPrev={() => setCurrentDate(currentDate.subtract(1, "day"))}
-                onNext={() => setCurrentDate(currentDate.add(1, "day"))}
-              />
-              <DayCalendar
-                className="flex-1"
-                key={`day-${currentDate.format("YYYY-MM-DD")}`}
-                date={currentDate}
-                onEventClick={handleEventClick}
-                selectedEventProp={selectedCalendarEvent}
-                setSelectedEventProp={setSelectedCalendarEvent}
-                externalWorkers={dayWorkers}
-                externalEvents={dayEvents}
-                hideLabels
-              />
-            </div>
-          ) : (
-            <div className="w-full h-full flex flex-col py-5 px-[16px]">
-              <DateNavigation
-                label={formattedCurrentWeek}
-                onPrev={() => setCurrentDate(currentDate.subtract(1, "week"))}
-                onNext={() => setCurrentDate(currentDate.add(1, "week"))}
-              />
-              <WeekCalendar
-                className="flex-1"
-                key={`week-${currentDate.format("YYYY-MM-DD")}`}
-                date={currentDate}
-                onEventClick={handleEventClick}
-                selectedEventProp={selectedCalendarEvent}
-                setSelectedEventProp={setSelectedCalendarEvent}
-                externalWorkers={weekWorkers}
-                externalEvents={weekEvents}
-              />
-            </div>
-          )}
+          <WorkCalendarView date={currentDate} mode={selectedKey} onDate={setCurrentDate} storeId={activeStore?.storeId} owner={false} onEventClick={handleEventClick} />
 
-          {/* 대타 요청 토스트 */}
+            {/* 대타 요청 토스트 */}
           {isEventToastOpen && (
             <Toast
               isOpen={isEventToastOpen}
@@ -232,23 +107,8 @@ function EmpCalendar() {
             onClose={() => setIsMsgOpen(false)}
           />
         </div>
+        <section className="calendar-links"><h3>근무표</h3><button className="secondary-action" onClick={() => navigate("/employee/schedule/modifying")}>확정된 내 근무</button></section>
       </main>
-
-      {/* 일간/주간 토글 + 추가 버튼 (네비바 위 플로팅) */}
-      <div className="absolute bottom-[68px] left-0 w-full flex flex-row items-center justify-center px-4 pointer-events-none z-10">
-        <div className="flex-1" />
-        <div className="pointer-events-auto">
-          <PillToggle
-            tabs={[
-              { key: "1", label: "일간" },
-              { key: "2", label: "주간" },
-            ]}
-            activeKey={selectedKey}
-            onChange={handleViewChange}
-          />
-        </div>
-        <div className="flex-1" />
-      </div>
 
       <Footer />
       <HomeSidebar

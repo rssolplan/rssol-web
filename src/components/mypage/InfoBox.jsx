@@ -7,6 +7,8 @@ import RightArrowIcon from "../../assets/icons/RightArrowIcon.jsx";
 function InfoBox({ head, myData, onDataUpdate, role }) {
   const [isEdit, setIsEdit] = useState(false);
   const [tempData, setTempData] = useState(myData);
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -27,24 +29,28 @@ function InfoBox({ head, myData, onDataUpdate, role }) {
     setTempData(updatedData);
   };
 
-  const handleSave = () => {
-    onDataUpdate(tempData);
-    setIsEdit(false);
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true); setError("");
+    try { await onDataUpdate(tempData); setIsEdit(false); }
+    catch { setError("저장 결과를 확인하지 못했어요. 내 정보를 다시 확인해 주세요."); }
+    finally { setSaving(false); }
   };
 
   if (!myData.length) return null;
 
   return (
-    <div className="flex flex-col p-5 w-full gap-4">
+    <div className="profile-section">
+      {error && <p role="alert" className="ui-notice">{error}</p>}
       <div className="flex flex-row justify-between items-center">
         <p className="text-[18px] font-[500]">{head}</p>
         {isEdit ? (
-          <p
+          <button type="button" disabled={saving}
             className="flex items-center justify-center h-[25px] rounded-full px-[9px] border border-[#3370FF] text-[14px] font-[400] bg-[#fefffe] cursor-pointer"
             onClick={handleSave}
           >
-            수정완료
-          </p>
+            {saving ? "저장 중…" : "수정완료"}
+          </button>
         ) : (
           <PencilIcon
             className="cursor-pointer"

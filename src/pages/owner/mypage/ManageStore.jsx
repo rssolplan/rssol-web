@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   getOwnerStoreList,
+  getActiveStore,
   deleteOwnerStore,
 } from "../../../services/MypageService.js";
 import TopBar from "../../../components/layout/header/TopBar.jsx";
@@ -19,7 +20,8 @@ const registrationNotice = configured => `매장 등록을 확인했습니다.${
 function ManageStore() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [storeList, setStoreList] = useState([]);
+  const [storeList, setStoreList] = useState(null);
+  const [activeId, setActiveId] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
   const [deletedStore, setDeletedStore] = useState({
@@ -51,13 +53,15 @@ function ManageStore() {
     let cancelled = false;
     (async () => {
       try {
-        const response = await getOwnerStoreList();
+        const [response, active] = await Promise.all([getOwnerStoreList(), getActiveStore()]);
         if (cancelled) return;
 
         const formattedList = response.map((store) => ({
           storeId: store.storeId,
           name: store.name,
+          address: store.address || (store.storeId === active?.storeId ? active.address : ""),
         }));
+        setActiveId(active?.storeId);
         setStoreList(formattedList);
         setLoadError('');
       } catch {
@@ -93,14 +97,19 @@ function ManageStore() {
   return (
     <div className="w-full h-full flex flex-col overflow-y-auto">
       <TopBar title="내 매장 관리" />
-      <div className="flex flex-col w-full mt-20 mb-10 px-5 gap-5">
+      <div className="store-management">
+        <h1>등록 매장</h1>
+        {!loadError && (storeList == null ? <p role="status">매장 목록을 불러오고 있어요.</p> :
+          <div className="work-summary"><span>등록 매장 {storeList.length}곳</span>
+            <strong>{storeList.find(store => store.storeId === activeId)?.name || (storeList.length ? '등록된 매장' : '등록한 매장이 없어요.')}</strong>
+          </div>)}
         {loadError && <p role="alert">{loadError}</p>}
         {registered && <p role="status">{registered}</p>}
         {registration.pending && !addToast && <button type="button" onClick={() => setAddToast(true)} className="rssol-registration-button">확인 중인 매장 등록 계속하기</button>}
-        {storeList.map((store, index) => (
+        {storeList?.map(store => (
           <StoreItem
-            key={index + 1}
-            index={index + 1}
+            key={store.storeId}
+            current={store.storeId === activeId}
             store={store}
             onClick={() => {
               setDeleteModal(true);

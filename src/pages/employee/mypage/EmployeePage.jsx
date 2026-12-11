@@ -5,7 +5,7 @@ import PhoneIcon from "../../../assets/icons/PhoneIcon.jsx";
 import FileEditIcon from "../../../assets/icons/FileEditIcon.jsx";
 import CoinIcon from "../../../assets/icons/CoinIcon.jsx";
 import StoreIcon from "../../../assets/icons/StoreIcon.jsx";
-import character2 from "../../../assets/images/character2.png";
+import RolePortrait from "../../../components/common/RolePortrait.jsx";
 import Footer from "../../../components/layout/footer/Footer.jsx";
 import HomeHeader from "../../../components/home/HomeHeader.jsx";
 import HomeSidebar from "../../../components/home/HomeSidebar.jsx";
@@ -101,13 +101,14 @@ function EmployeePage() {
 
   //내정보수정
   const handleMyDataUpdate = async (updatedData) => {
-    setMydata(updatedData);
     await updateStaffProfile(
       updatedData[0].content,
       updatedData[3].content,
       updatedData[2].id,
       updatedData[2].content,
     );
+    setMydata(updatedData);
+    setUsername(updatedData[0].content);
   };
 
   //전화번호 체크
@@ -135,25 +136,18 @@ function EmployeePage() {
   return (
     <div className="w-full h-full flex flex-col bg-white font-Pretendard">
       <HomeHeader
-        storeName="마이페이지"
+        storeName={activeStore?.name}
         onMenuClick={() => setSidebarOpen(true)}
         rightIcon={<BellIcon />}
         onRightClick={() => navigate("/employee/notification")}
       />
 
       <main className="flex-1 overflow-y-auto overflow-x-hidden">
-        <div className="flex flex-col divide-y-8 divide-[#e7eaf3]">
-          {/* 프로필 + 이름 */}
-          <div className="flex flex-col items-center justify-center">
-            <div className="flex items-center justify-center size-[142px] bg-[#3370FF]/20 border-3 border-[#fdfffe] shadow-[0_4px_8px_0_rgba(0,0,0,0.2)] overflow-hidden rounded-full mt-7">
-              <img
-                src={profile || character2}
-                alt="profile"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <p className="text-[18px] font-[600] mt-2 mb-5">{username}</p>
-          </div>
+        <div className="profile-content">
+          <h1>내 정보</h1>
+          <section className="profile-hero"><RolePortrait role="employee" photo={profile} />
+            <div><span className="role-label">알바생</span><h2>{username || "내 프로필"}</h2><p>{activeStore?.name}</p></div>
+          </section>
 
           {loadFailed && (
             <p role="alert" className="p-5">
@@ -164,7 +158,7 @@ function EmployeePage() {
           {/* 내 정보 */}
           <InfoBox
             role="employee"
-            head="내 정보"
+            head="기본 정보"
             myData={mydata}
             onDataUpdate={handleMyDataUpdate}
           />

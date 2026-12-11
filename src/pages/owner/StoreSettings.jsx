@@ -12,10 +12,10 @@ import {
   updateOwnerProfile,
 } from "../../services/MypageService.js";
 
-import BackButton from "../../components/common/BackButton.jsx";
+import PillToggle from "../../components/common/PillToggle.jsx";
+import TopBar from "../../components/layout/header/TopBar.jsx";
 import TimeRangeSelect from "../../components/common/TimeRangeSelect.jsx";
 import ToggleHeader from "../../components/common/ToggleHeader.jsx";
-import PillToggle from "../../components/common/PillToggle.jsx";
 import StoreLocationSettings from "../../components/mypage/StoreLocationSettings.jsx";
 import { getSessionVersion, SESSION_EVENT } from "../../services/session.js";
 import "../../styles/storeRegistration.css";
@@ -205,16 +205,13 @@ function StoreSettings() {
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-white flex flex-col items-center py-10 px-4 font-Pretendard overflow-x-hidden">
-      {/* 상단 이전 버튼 */}
-      <div className="absolute top-10 left-5 flex justify-start w-full">
-        <BackButton onClick={() => navigate(-1)} />
-      </div>
-
-      {/* 컨텐츠 영역 */}
-      <div className="w-full mt-8 flex flex-col items-center px-[8px] pb-[80px]">
+    <div className="store-management settings-page">
+      <TopBar title="매장 관리" onBack={() => navigate('/owner')} />
+      <div className="w-full flex flex-col items-stretch">
+        <h1>매장 설정</h1>
+        <PillToggle tabs={[{ key: "info", label: "정보" }, { key: "schedule", label: "스케줄" }]} activeKey={activeTab} onChange={setActiveTab} />
         {/* 매장 이름 + 편집 아이콘 */}
-        <div className="w-full mb-8">
+        <div className="work-summary settings-summary"><span>출퇴근 기준 매장</span>
           {isEditingName ? (
             <div className="flex items-center gap-[8px]">
               <input
@@ -400,16 +397,6 @@ function StoreSettings() {
 
         {/* 하단 고정: 탭 + 버튼 */}
         <div className="sticky bottom-0 bg-white py-3 w-full px-[8px] flex flex-col items-center gap-[12px]">
-          {/* 탭 토글 */}
-          <PillToggle
-            tabs={[
-              { key: "info", label: "정보" },
-              { key: "schedule", label: "스케줄" },
-            ]}
-            activeKey={activeTab}
-            onChange={setActiveTab}
-          />
-
           {/* 입력 완료 버튼 */}
           {saveMessage ? <p role="status" className="text-sm w-full">{saveMessage}</p> : null}
           <button type="button"

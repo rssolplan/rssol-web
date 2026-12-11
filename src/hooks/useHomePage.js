@@ -11,6 +11,7 @@ import useAttendance from "./useAttendance.js";
 
 import {
   getActiveStore,
+  getOwnerProfile, getStaffProfile,
   getOwnerStoreList,
   getStaffStoreList,
   changeActiveStore,
@@ -34,58 +35,39 @@ export default function useHomePage(role) {
   const [todos, setTodos] = useState({ STORE: [], HANDOVER: [], PERSONAL: [] });
   const attendanceState = useAttendance(activeStore.storeId);
 
-  /* ── 초기 데이터 로딩 ── */
+  const [profile, setProfile] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const date = today.format("YYYY-MM-DD");
   useEffect(() => {
-    (async () => {
+    let current = true;
+    setReady(false);
+    setLoadError("");
+    async function load() {
       try {
         const active = await getActiveStore();
-        setActiveStore({ storeId: active.storeId, name: active.name });
-
-        const stores =
-          role === "owner"
-            ? await getOwnerStoreList()
-            : await getStaffStoreList();
-        setStoreList(stores);
-
-        const todayStr = today.format("YYYY-MM-DD");
-
-        if (role === "owner") {
-          // 매장 전체 스케줄 (MiniTimeline용)
-          const storeSchedules = await getScheduleByPeriod(todayStr, todayStr);
-          if (storeSchedules && storeSchedules.length > 0) {
-            setTodaySchedules(storeSchedules);
-          }
-          // 본인 스케줄 (근무시간 표시용)
-          const mySchedules = await getMyScheduleByPeriod(todayStr, todayStr);
-          if (mySchedules && mySchedules.length > 0) {
-            setMyTodayShift(mySchedules[0]);
-          }
-        } else {
-          const mySchedules = await getMyScheduleByPeriod(todayStr, todayStr);
-          if (mySchedules && mySchedules.length > 0) {
-            setTodaySchedules(mySchedules);
-            setMyTodayShift(mySchedules[0]);
-          }
-        }
-
-        // 오늘 할 일 조회 (전체 카테고리)
-        try {
-          const todoRes = await getTodos(todayStr);
-          setTodos({
-            STORE: todoRes.storeTodos || [],
-            HANDOVER: todoRes.handoverTodos || [],
-            PERSONAL: todoRes.personalTodos || [],
-          });
-        } catch {
-          // 할 일 조회 실패 시 무시
-        }
-
-      } catch (error) {
-        console.error("홈 데이터 로딩 실패:", error?.response?.status ?? "unknown");
-        // 목업 데이터 유지
-      }
-    })();
-  }, []);
+        if (!current) return;
+        setActiveStore(active);
+        const results = await Promise.allSettled([
+          getMyScheduleByPeriod(date, date), role === "owner" ? getScheduleByPeriod(date, date) : Promise.resolve(null),
+          getTodos(date), role === "owner" ? getOwnerProfile() : getStaffProfile(),
+          role === "owner" ? getOwnerStoreList() : getStaffStoreList(),
+        ]);
+        if (!current) return;
+        const [mine, shifts, tasks, person, stores] = results.map(result => result.status === "fulfilled" ? result.value : null);
+        setMyTodayShift(mine?.[0] || null);
+        setTodaySchedules((role === "owner" ? shifts : mine) || []);
+        if (tasks) setTodos({ STORE: tasks.storeTodos || [], HANDOVER: tasks.handoverTodos || [], PERSONAL: tasks.personalTodos || [] });
+        setProfile(person); setStoreList(stores || []);
+        if (results.some(result => result.status === "rejected")) setLoadError("일부 근무 정보를 불러오지 못했어요.");
+      } catch {
+        if (current) setLoadError("매장 정보를 불러오지 못했어요.");
+      } finally { if (current) setReady(true); }
+    }
+    void load();
+    return () => { current = false; };
+  }, [date, role, revision]);
 
   const todayShift = myTodayShift;
 
@@ -126,7 +108,7 @@ export default function useHomePage(role) {
   };
 
   return {
-    today,
+    today, profile, ready, loadError, reload: () => setRevision(value => value + 1),
     activeStore,
     setActiveStore,
     storeList,

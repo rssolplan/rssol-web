@@ -1,19 +1,32 @@
-import HamburgerIcon from "../../assets/icons/HamburgerIcon.jsx";
+import { Menu } from "lucide-react";
 
-function HomeHeader({ storeName, onMenuClick, rightIcon, onRightClick }) {
+export default function HomeHeader({
+  storeName,
+  onMenuClick,
+  rightIcon,
+  onRightClick,
+}) {
   return (
-    <header className="flex items-center px-[16px] h-[52px] shrink-0 gap-[12px]">
-      <div className="cursor-pointer p-[4px]" onClick={onMenuClick}>
-        <HamburgerIcon />
-      </div>
-      <p className="text-[16px] font-[600] leading-[20px] flex-1 text-left">
-        {storeName || "현재 매장 이름"}
-      </p>
-      <div className="cursor-pointer p-[4px]" onClick={onRightClick}>
-        {rightIcon}
-      </div>
+    <header className="store-header">
+      <button
+        type="button"
+        className="circle-action"
+        onClick={onMenuClick}
+        aria-label="매장 메뉴"
+      >
+        <Menu size={17} />
+      </button>
+      <strong>{storeName || "내 매장"}</strong>
+      {rightIcon && (
+        <button
+          type="button"
+          className="circle-action"
+          onClick={onRightClick}
+          aria-label="알림 열기"
+        >
+          {rightIcon}
+        </button>
+      )}
     </header>
   );
 }
-
-export default HomeHeader;

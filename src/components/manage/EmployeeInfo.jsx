@@ -1,3 +1,4 @@
+import RolePortrait from "../common/RolePortrait.jsx";
 import RoundTag from "../common/RoundTag.jsx";
 import CoinIcon from "../../assets/icons/CoinIcon.jsx";
 import PhoneIcon from "../../assets/icons/PhoneIcon.jsx";
@@ -21,11 +22,7 @@ function EmployeeInfo({
 }) {
   return (
     <div className="flex flex-row w-full items-center">
-      <div className=" flex justify-center items-center flex-shrink-0 w-[70px] h-[70px] bg-[#68E194] rounded-full border-[3px] border-white shadow-[0_2px_4px_0_RGBA(0,0,0,0.25)] mr-[16px] overflow-hidden">
-        {profileImageUrl && (
-          <img src={profileImageUrl} className="size-[70px]" />
-        )}
-      </div>
+      <RolePortrait className="staff-avatar" role={role === "MANAGER" ? "manager" : role === "OWNER" ? "owner" : "employee"} photo={profileImageUrl} />
       <div className="flex flex-col w-full gap-1">
         <div
           className={`flex-1 flex flex-row items-center justify-between ${tab === 0 && "mb-2"}`}
@@ -34,7 +31,7 @@ function EmployeeInfo({
             <p className="text-[16px] font-[600] truncate mr-2">{username}</p>
             {tab === 0 && (
               <RoundTag className="!px-3 !py-[1px] !text-[12px] !font-[400]">
-                {role === "STAFF" ? "알바" : "매니저"}
+                {role === "MANAGER" ? "매니저" : role === "OWNER" ? "사장님" : "알바생"}
               </RoundTag>
             )}
           </div>

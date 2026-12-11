@@ -9,7 +9,7 @@ import TypeIcon from "../../../assets/icons/TypeIcon.jsx";
 import MarkerIcon from "../../../assets/icons/MarkerIcon.jsx";
 import PhoneIcon from "../../../assets/icons/PhoneIcon.jsx";
 import FileEditIcon from "../../../assets/icons/FileEditIcon.jsx";
-import character1 from "../../../assets/images/character1.png";
+import RolePortrait from "../../../components/common/RolePortrait.jsx";
 import Footer from "../../../components/layout/footer/Footer.jsx";
 import HomeHeader from "../../../components/home/HomeHeader.jsx";
 import HomeSidebar from "../../../components/home/HomeSidebar.jsx";
@@ -29,6 +29,7 @@ function OwnerPage() {
   const navigate = useNavigate();
   const [mydata, setMydata] = useState([]);
   const [storedata, setStoredata] = useState([]);
+  const [displayRole, setDisplayRole] = useState("owner");
   const [profile, setProfile] = useState("");
   const [username, setUsername] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
@@ -97,6 +98,7 @@ function OwnerPage() {
 
         const my = await getOwnerProfile();
         setProfile(my.profileImageUrl);
+        setDisplayRole(my.displayRole === 'MANAGER' ? 'manager' : 'owner');
         setUsername(my.username);
         const store = await getOwnerStore();
         const storeList = await getOwnerStoreList();
@@ -125,30 +127,24 @@ function OwnerPage() {
 
   //내정보수정
   const handleMyDataUpdate = async (updatedData) => {
-    try {
-      setMydata(updatedData);
-      await updateOwnerProfile(
+    await updateOwnerProfile(
         updatedData[0].content,
         updatedData[1].content,
         updatedData[2].content,
       );
-    } catch (error) {
-      console.error("요청 실패", error?.response?.status ?? "unknown");
-    }
+    setMydata(updatedData);
+    setUsername(updatedData[0].content);
+
   };
 
   //가게정보 수정
   const handleStoreDataUpdate = async (updatedData) => {
-    try {
-      setStoredata(updatedData);
-      await updateOwnerStore(
+    await updateOwnerStore(
         updatedData[1].content,
         updatedData[2].content,
         updatedData[3].content,
       );
-    } catch (error) {
-      console.error("요청 실패", error?.response?.status ?? "unknown");
-    }
+    setStoredata(updatedData);
   };
 
   //로그아웃
@@ -187,25 +183,18 @@ function OwnerPage() {
   return (
     <div className="w-full h-full flex flex-col bg-white font-Pretendard">
       <HomeHeader
-        storeName="마이페이지"
+        storeName={activeStore?.name}
         onMenuClick={() => setSidebarOpen(true)}
         rightIcon={<BellIcon />}
         onRightClick={() => navigate("/owner/notification/home")}
       />
 
       <main className="flex-1 overflow-y-auto overflow-x-hidden">
-        <div className="flex flex-col divide-y-8 divide-[#e7eaf3]">
-          {/* 프로필 + 이름 */}
-          <div className="flex flex-col items-center justify-center">
-            <div className="flex items-center justify-center size-[142px] bg-[#3370FF]/20 border-3 border-[#fdfffe] shadow-[0_4px_8px_0_rgba(0,0,0,0.2)] overflow-hidden rounded-full mt-7">
-              <img
-                src={profile || character1}
-                alt="profile"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <p className="text-[18px] font-[600] mt-2 mb-5">{username}</p>
-          </div>
+        <div className="profile-content">
+          <h1>내 정보</h1>
+          <section className="profile-hero"><RolePortrait role={displayRole} photo={profile} />
+            <div><span className="role-label">{displayRole === "manager" ? "매니저" : "사장님"}</span><h2>{username || "내 프로필"}</h2><p>{activeStore?.name}</p></div>
+          </section>
 
           {loadFailed && (
             <p role="alert" className="p-5">
@@ -215,7 +204,7 @@ function OwnerPage() {
           )}
           {/* 내 정보 */}
           <InfoBox
-            head="내 정보"
+            head="기본 정보"
             myData={mydata}
             onDataUpdate={handleMyDataUpdate}
           />
@@ -223,7 +212,7 @@ function OwnerPage() {
           {/* 가게 정보 */}
           <InfoBox
             role="owner"
-            head="가게 정보"
+            head="매장 정보"
             myData={storedata}
             onDataUpdate={handleStoreDataUpdate}
           />

@@ -83,6 +83,7 @@ export default function PayrollWorkspace() {
       <h1>근무 기록·예상 급여</h1>
       <p className="schedule-muted">현재 매장의 서버 기록입니다. 예정 근무와 실제 출퇴근 기록을 구분합니다. 관측한 시간은 급여 인정 시간이나 정산 확정을 뜻하지 않습니다.</p>
       <label>급여 계산월<input aria-label="급여 계산월" type="month" value={month} onChange={event => { setMonth(event.target.value); setSwitches(baseOnlySwitches()); }} /></label>
+      {report && <div className="work-summary"><EstimateSummary value={report.calculation} /></div>}
       {scope && <fieldset className="payroll-switches"><legend>예상 급여 반영 비교</legend>
         {[['breaks', '예정 휴게'], ['weekly', '주휴수당'], ['night', '야간수당'], ['overtime', '연장수당'], ['holiday', '휴일수당'], ['deductions', '공제']].map(([key, label]) => <label key={key} className="payroll-switch">
           <input type="checkbox" role="switch" aria-label={`${label} 반영`} checked={switches[key]} onChange={event => setSwitches(previous => ({ ...previous, [key]: event.target.checked }))} />
@@ -111,7 +112,6 @@ export default function PayrollWorkspace() {
           <RecordSummary value={report.summary} />
           <ReportIssues items={report.issues} />
         </section>
-        <EstimateSummary value={report.calculation} />
         {!report.people.length && <p>이 계산월에 조회할 직원·근무 기록이 없습니다.</p>}
         {report.people.map(person => <PersonRecords key={`${report.storeId}-${report.year}-${report.month}-${person.memberId}`} person={person} scope={scope} blocked={pending} calculation={report.calculation?.people?.find(value => value.memberId === person.memberId)} owner={owner && memberId == null} onSelect={() => setParams({ member: String(person.memberId) })}
           onUpdated={() => setReload(value => value + 1)} onScopeChanged={() => { resetScope(); setError('활성 매장이 변경됐습니다. 매장 상태를 다시 확인해 주세요.'); }} />)}

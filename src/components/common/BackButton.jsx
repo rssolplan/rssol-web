@@ -1,17 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import Button from "./Button";
-import LeftArrowIcon from "../../assets/icons/LeftArrowIcon.jsx";
-
-function BackButton({ onClick }) {
+import { ChevronLeft } from "lucide-react";
+export default function BackButton({ onClick }) {
   const navigate = useNavigate();
-  return (
-    <Button
-      onClick={onClick || (() => navigate(-1))}
-      className="!h-[20px] !w-[20px] !p-0 !bg-transparent"
-    >
-      <LeftArrowIcon />
-    </Button>
-  );
+  return <button type="button" className="circle-action" aria-label="뒤로 가기" onClick={onClick || (() => navigate(-1))}><ChevronLeft size={20}/></button>;
 }
-
-export default BackButton;

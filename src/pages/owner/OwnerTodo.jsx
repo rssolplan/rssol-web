@@ -182,6 +182,7 @@ function OwnerTodo() {
       />
 
       <main className="flex-1 overflow-y-auto px-[16px] pt-[16px] pb-[16px]">
+        <h1 className="todo-heading">할 일</h1>
         {/* 날짜 표시 */}
         <div className="flex items-center justify-center gap-[8px] mb-[24px]">
           <button

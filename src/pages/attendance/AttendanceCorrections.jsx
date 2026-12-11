@@ -153,9 +153,9 @@ export default function AttendanceCorrections() {
   });
   const editable = !busy && !unknown;
   const hasPendingForDate = items.some(item => item.workDate === workDate && item.status === "PENDING" && Number(item.requestedBy) === Number(scope?.userId));
-  return <div className="max-w-3xl mx-auto p-5 space-y-5 bg-white min-h-full text-left">
+  return <div className="corrections-page max-w-3xl mx-auto p-5 space-y-5 bg-white min-h-full text-left">
     <button type="button" onClick={() => navigate(-1)} className={buttonClass}>이전 화면</button>
-    <h1 className="text-2xl font-semibold">출퇴근 정정 요청·이력</h1>
+    <h1 className="text-2xl font-semibold">근태 정정</h1>
     <p className="text-sm">본인 근무표의 누락·잘못된 시각을 요청합니다. 해당 매장의 점주가 검토하며 원본·제안·사유·처리 이력이 남습니다. 본인 요청은 직접 승인할 수 없습니다.</p>
     {busy ? <p role="status">서버 정정 기록 확인 중...</p> : null}
     {error ? <p role="alert" className="text-red-700">{error} 원본이 변경됐다면 날짜의 원본을 다시 확인해 주세요.</p> : null}

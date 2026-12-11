@@ -271,14 +271,14 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="relative w-full min-h-screen bg-white flex flex-col items-center py-10 font-Pretendard overflow-x-hidden">
+    <div className="onboarding-page">
       {/* 상단 이전 버튼 */}
-      <div className="absolute top-10 left-5 flex justify-start w-full">
-        <BackButton onClick={handleBack} />
+      <div className="join-header">
+        <BackButton onClick={handleBack} /><strong>회원가입</strong>
       </div>
 
       {/* 컨텐츠 영역 */}
-      <div className="w-full mt-8 flex flex-col items-center px-[24px] pb-[80px]">
+      <div className="join-body flex flex-col items-center">
         {(error || (role === "owner" && registration.message)) && (
           <div role="status" className="w-full mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
             {error || registration.message}
@@ -293,14 +293,9 @@ export default function Onboarding() {
         {/* --- STEP 1: 역할 선택 --- */}
         {step === 1 && (
           <>
-            <h2 className="text-[30px] font-[700] mb-2 w-full text-left">
-              회원님
-            </h2>
-            <p className="text-[20px] font-[400] mb-20 w-full text-left">
-              계정 유형을 선택해주세요
-            </p>
+            <h1>어떤 역할로 시작할까요?</h1>
 
-            <div className="flex flex-col gap-7 w-full">
+            <div className="flex flex-col gap-3 w-full">
               <OnboardingBtn
                 value="owner"
                 role={role}
@@ -309,7 +304,7 @@ export default function Onboarding() {
                 <div className="flex flex-col items-start">
                   <p className="text-[20px] font-[400] text-left">사장님</p>
                   <p className="text-[14px] font-[400] text-left">
-                    매장 및 직원 관리를 할 수 있어요!
+                    매장과 직원을 관리해요.
                   </p>
                 </div>
               </OnboardingBtn>
@@ -322,7 +317,7 @@ export default function Onboarding() {
                 <div className="flex flex-col items-start">
                   <p className="text-[20px] font-[400] text-left">알바생</p>
                   <p className="text-[14px] font-[400] text-left">
-                    월급 확인과 대타 신청을 할 수 있어요!
+                    근무표와 급여를 확인해요.
                   </p>
                 </div>
               </OnboardingBtn>
@@ -333,10 +328,7 @@ export default function Onboarding() {
         {/* --- STEP 2: 사장님 매장 정보 --- */}
         {step === 2 && role === "owner" && (
           <>
-            <h2 className="text-3xl font-bold mb-2 w-full text-left">회원님</h2>
-            <p className="text-base mb-6 w-full text-left">
-              매장 정보를 입력해주세요
-            </p>
+            <h1>매장을 등록해 주세요</h1>
 
             <div className="flex flex-col gap-[17.5px] w-full">
               <StoreCandidateEditor value={storeDraft} onChange={setStoreDraft} disabled={registration.busy} />
@@ -394,10 +386,7 @@ export default function Onboarding() {
         {/* --- STEP 2: 알바생 정보 --- */}
         {step === 2 && role === "employee" && (
           <>
-            <h2 className="text-3xl font-bold mb-2 w-full text-left">회원님</h2>
-            <p className="text-base mb-6 w-full text-left">
-              매장 정보, 급여 계좌 정보를 등록해주세요
-            </p>
+            <h1>직원 정보를 등록해 주세요</h1>
 
             <div className="flex flex-col gap-4 w-full">
               <div>
@@ -497,13 +486,8 @@ export default function Onboarding() {
         {/* --- STEP 3: 사장님 매장 운영 정보 --- */}
         {step === 3 && role === "owner" && (
           <>
-            <h2 className="text-[30px] font-[700] mb-2 w-full text-left">
-              {storeDraft.name}
-            </h2>
-            <p className="text-[20px] font-[400] mb-8 w-full text-left">
-              매장 정보를 입력해주세요.
-            </p>
-
+            <h1>운영 시간을 설정해 주세요</h1>
+            <p className="ui-hint">{storeDraft.name}</p>
             <div className="flex flex-col gap-6 w-full">
               {/* 매장 운영 시간 */}
               <div className="flex items-center gap-2">
@@ -626,14 +610,14 @@ export default function Onboarding() {
         )}
 
         {/* --- Bottom Fixed Button --- */}
-        <div className="w-full mt-8">
+        <div className="join-submit">
           <button
             type="button"
             onClick={handleNext}
             disabled={!isStepComplete() || isLoading || registration.busy || (role === "owner" && step === 3 && !registration.ready)}
             className="rssol-registration-button rssol-registration-button--primary"
           >
-            {isLoading || registration.busy ? "등록 확인 중..." : getButtonText()}
+            {isLoading || registration.busy ? "등록 확인 중..." : step === 1 ? (role ? (role === "owner" ? "사장님으로 계속하기" : "알바생으로 계속하기") : "역할을 선택해 주세요") : getButtonText()}
           </button>
         </div>
       </div>
