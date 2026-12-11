@@ -13,13 +13,9 @@ import {
 } from "../../services/TodoService.js";
 
 import BellIcon from "../../assets/icons/BellIcon.jsx";
-import CalendarIcon from "../../assets/icons/CalendarIcon.jsx";
-import EditIcon from "../../assets/icons/EditIcon.jsx";
-import FileEditIcon from "../../assets/icons/FileEditIcon.jsx";
 import TodoAllIcon from "../../assets/icons/TodoAllIcon.jsx";
 import TodoPartnerIcon from "../../assets/icons/TodoPartnerIcon.jsx";
 import TodoUserIcon from "../../assets/icons/TodoUserIcon.jsx";
-import TodoSelectIcon from "../../assets/icons/TodoSelectIcon.jsx";
 import Footer from "../../components/layout/footer/Footer.jsx";
 import HomeHeader from "../../components/home/HomeHeader.jsx";
 import HomeSidebar from "../../components/home/HomeSidebar.jsx";
@@ -109,7 +105,7 @@ function OwnerTodo() {
     const dueDate = currentDate.format("YYYY-MM-DD");
 
     try {
-      const response = await addTodo(todoText, category, dueDate);
+      await addTodo(todoText, category, dueDate);
 
       setNewTodoText("");
       setEditingCategory(null);

@@ -1,4 +1,4 @@
-function SaveIcon({ className }) {
+function SaveIcon() {
   return (
     <svg
       width="24"

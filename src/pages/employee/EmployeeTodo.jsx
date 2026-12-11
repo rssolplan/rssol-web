@@ -111,7 +111,7 @@ function EmployeeTodo() {
     const dueDate = currentDate.format("YYYY-MM-DD");
 
     try {
-      const response = await addTodo(todoText, category, dueDate);
+      await addTodo(todoText, category, dueDate);
 
       setNewTodoText("");
       setEditingCategory(null);
