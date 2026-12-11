@@ -33,7 +33,7 @@ function HomeSidebar({
             },
           },
           {
-            label: "급여관리",
+            label: "근무 기록·예상 급여",
             onClick: () => {
               setSidebarOpen(false);
               navigate("/owner/manage/wage");
@@ -42,7 +42,7 @@ function HomeSidebar({
         ]
       : [
           {
-            label: "급여관리",
+            label: "근무 기록·예상 급여",
             onClick: () => {
               setSidebarOpen(false);
               navigate("/employee/manage");

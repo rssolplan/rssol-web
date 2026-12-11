@@ -1,15 +1,15 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  onboardingOwner,
-  onboardingStaff,
-} from "../../services/OnboardingService.js";
+import { logout } from "../../services/AuthService.js";
+import { onboardingStaff } from "../../services/OnboardingService.js";
 import {
   CaretDownFilled,
   ClockCircleOutlined,
   PlusCircleOutlined,
 } from "@ant-design/icons";
-import Button from "../../components/common/Button.jsx";
+import StoreCandidateEditor from "../../components/mypage/StoreCandidateEditor.jsx";
+import useOwnerRegistration from "../../hooks/useOwnerRegistration.js";
+import { buildOwnerRegistration, emptyStoreCandidateDraft } from "../../services/storeCandidateDraft.js";
 import BackButton from "../../components/common/BackButton.jsx";
 import OnboardingBtn from "../../components/login/OnboardingBtn.jsx";
 import TimeRangeSelect from "../../components/common/TimeRangeSelect.jsx";
@@ -34,20 +34,14 @@ const bankItems = [
   { label: "토스은행", key: 8 },
 ];
 
-// 파트 타임 라벨
-const getPartTimeLabel = (index) => {
-  if (index === 0) return "오픈조";
-  return `구간 ${index + 1}`;
-};
-
 export default function Onboarding() {
   const [step, setStep] = useState(1);
   const [role, setRole] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [storeDraft, setStoreDraft] = useState(emptyStoreCandidateDraft);
+  const staffLocked = useRef(false);
   const [formData, setFormData] = useState({
-    storeName: "",
-    storeAddress: "",
     storePhone: "",
     businessNumber: "",
     storeCode: "",
@@ -79,6 +73,7 @@ export default function Onboarding() {
   });
 
   const navigate = useNavigate();
+  const registration = useOwnerRegistration(() => navigate("/owner", { replace: true }));
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -117,6 +112,7 @@ export default function Onboarding() {
   };
 
   const handleNext = async () => {
+    if (isLoading || registration.busy || staffLocked.current) return;
     if (step === 1 && !role) {
       alert("역할을 선택해주세요!");
       return;
@@ -124,23 +120,8 @@ export default function Onboarding() {
 
     if (step === 2) {
       if (role === "owner") {
-        const {
-          storeName,
-          storeAddress,
-          storePhone,
-          businessNumber,
-          hireDate,
-        } = formData;
-        if (
-          !storeName ||
-          !storeAddress ||
-          !storePhone ||
-          !businessNumber ||
-          !hireDate
-        ) {
-          alert("모든 정보를 입력해주세요.");
-          return;
-        }
+        try { buildOwnerRegistration(storeDraft, { phoneNumber: formData.storePhone, businessRegistrationNumber: formData.businessNumber, hireDate: formData.hireDate }); }
+        catch (validation) { setError(validation.message); return; }
 
         // Step 3 매장 운영 정보 입력으로 이동
         setStep(3);
@@ -158,6 +139,7 @@ export default function Onboarding() {
           return;
         }
 
+        staffLocked.current = true;
         setIsLoading(true);
         setError("");
         try {
@@ -167,6 +149,7 @@ export default function Onboarding() {
           console.error("온보딩(알바생) 실패:", err);
           setError(err.response?.data?.message || "온보딩 등록에 실패했습니다.");
         } finally {
+          staffLocked.current = false;
           setIsLoading(false);
         }
         return;
@@ -174,7 +157,6 @@ export default function Onboarding() {
     }
 
     if (step === 3) {
-      setIsLoading(true);
       setError("");
       try {
         const storeSetting = {
@@ -191,20 +173,12 @@ export default function Onboarding() {
           breakStartTime: breakTimeEnabled ? breakTime.start : null,
           breakEndTime: breakTimeEnabled ? breakTime.end : null,
         };
-        await onboardingOwner(
-          formData.storeName,
-          formData.storeAddress,
-          formData.storePhone,
-          formData.businessNumber,
-          formData.hireDate,
-          storeSetting,
-        );
-        navigate("/owner");
+        const body = buildOwnerRegistration(storeDraft, { phoneNumber: formData.storePhone,
+          businessRegistrationNumber: formData.businessNumber, hireDate: formData.hireDate, storeSetting });
+        await registration.submit(body);
       } catch (err) {
         console.error("온보딩(사장님) 실패:", err);
-        setError(err.response?.data?.message || "온보딩 등록에 실패했습니다.");
-      } finally {
-        setIsLoading(false);
+        setError(err.response?.data?.message || err.message || "온보딩 등록에 실패했습니다.");
       }
       return;
     }
@@ -212,9 +186,11 @@ export default function Onboarding() {
     if (step < 2) setStep(step + 1);
   };
 
-  const handleBack = () => {
+  const handleBack = async () => {
+    if (isLoading || registration.busy) return;
     if (step === 1) {
-      navigate("/login");
+      await logout();
+      navigate("/login", { replace: true });
       return;
     }
     setStep(step - 1);
@@ -251,19 +227,18 @@ export default function Onboarding() {
     } else if (step === 2) {
       if (role === "owner") {
         const {
-          storeName,
-          storeAddress,
           storePhone,
           businessNumber,
           hireDate,
         } = formData;
         return (
-          storeName &&
-          storeAddress &&
+          storeDraft.name.trim() &&
+          storeDraft.address.trim() &&
           storePhone &&
           storePhone.length >= 8 &&
           businessNumber &&
-          businessNumber.length === 10 &&
+          /^\d{10}$/.test(businessNumber) &&
+          (!(storeDraft.latitude || storeDraft.longitude) || storeDraft.confirmed) &&
           hireDate
         );
       } else if (role === "employee") {
@@ -281,8 +256,8 @@ export default function Onboarding() {
       return (
         operatingHours.start &&
         operatingHours.end &&
-        partTimes.length > 0 &&
-        partTimes.every((pt) => pt.start && pt.end)
+        (!partTimeEnabled || (partTimes.length > 0 && partTimes.every((pt) => pt.start && pt.end))) &&
+        (!breakTimeEnabled || (breakTime.start && breakTime.end))
       );
     }
     return false;
@@ -304,11 +279,16 @@ export default function Onboarding() {
 
       {/* 컨텐츠 영역 */}
       <div className="w-full mt-8 flex flex-col items-center px-[24px] pb-[80px]">
-        {error && (
-          <div className="w-full mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
-            {error}
+        {(error || (role === "owner" && registration.message)) && (
+          <div role="status" className="w-full mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
+            {error || registration.message}
+            {role === "owner" && !registration.ready && registration.message && <button type="button" onClick={registration.initialize} className="rssol-registration-button mt-2">등록 상태 다시 확인</button>}
           </div>
         )}
+        {role === "owner" && registration.pending && <div className="w-full border rounded-lg p-3 mb-4 text-sm">
+          <p>확인 중인 매장 등록이 있습니다. 새 요청을 만들기 전에 같은 등록의 결과를 확인합니다. 입력 내용은 기기에 저장하지 않아 새로고침 후에는 동일하게 다시 입력해야 합니다.</p>
+          <button type="button" disabled={registration.busy} onClick={registration.check} className="rssol-registration-button mt-2">매장 등록 처리 결과 다시 확인</button>
+        </div>}
 
         {/* --- STEP 1: 역할 선택 --- */}
         {step === 1 && (
@@ -359,17 +339,8 @@ export default function Onboarding() {
             </p>
 
             <div className="flex flex-col gap-[17.5px] w-full">
+              <StoreCandidateEditor value={storeDraft} onChange={setStoreDraft} disabled={registration.busy} />
               {[
-                {
-                  label: "매장 이름",
-                  name: "storeName",
-                  placeholder: "매장 이름을 입력해주세요.",
-                },
-                {
-                  label: "매장 주소",
-                  name: "storeAddress",
-                  placeholder: "매장 주소를 입력해주세요.",
-                },
                 {
                   label: "매장 전화번호",
                   name: "storePhone",
@@ -384,9 +355,11 @@ export default function Onboarding() {
                 <div key={item.name} className="flex flex-col">
                   <p className="text-sm mb-1 text-left">{item.label}</p>
                   <input
+                    aria-label={item.label}
                     name={item.name}
                     type="text"
                     value={formData[item.name]}
+                    disabled={registration.busy}
                     onChange={handleChange}
                     placeholder={item.placeholder}
                     className="border h-[61px] py-[17.5px] px-[26.25px] rounded-[11px] w-full text-sm"
@@ -406,6 +379,7 @@ export default function Onboarding() {
               <div className="flex flex-col">
                 <p className="text-sm mb-1 text-left">입사 날짜</p>
                 <input
+                  aria-label="입사 날짜"
                   name="hireDate"
                   type="date"
                   value={formData.hireDate}
@@ -524,7 +498,7 @@ export default function Onboarding() {
         {step === 3 && role === "owner" && (
           <>
             <h2 className="text-[30px] font-[700] mb-2 w-full text-left">
-              {formData.storeName}
+              {storeDraft.name}
             </h2>
             <p className="text-[20px] font-[400] mb-8 w-full text-left">
               매장 정보를 입력해주세요.
@@ -574,7 +548,7 @@ export default function Onboarding() {
                     </p>
 
                     <div className="flex flex-col gap-3">
-                      {partTimes.map((pt, idx) => (
+                      {partTimes.map((pt) => (
                         <div
                           key={pt.id}
                           className="flex items-center gap-3 ml-7"
@@ -652,13 +626,15 @@ export default function Onboarding() {
         )}
 
         {/* --- Bottom Fixed Button --- */}
-        <div className="absolute bottom-10 w-full px-[24px]">
-          <Button
+        <div className="w-full mt-8">
+          <button
+            type="button"
             onClick={handleNext}
-            className={`!w-full h-[53px] text-[16px] font-[600] rounded-[11px] ${isStepComplete() ? "!bg-[#3370FF] text-white" : "!bg-[#E7EAF3] !text-[#87888c] !cursor-not-allowed hover:!opacity-100"}`}
+            disabled={!isStepComplete() || isLoading || registration.busy || (role === "owner" && step === 3 && !registration.ready)}
+            className="rssol-registration-button rssol-registration-button--primary"
           >
-            {getButtonText()}
-          </Button>
+            {isLoading || registration.busy ? "등록 확인 중..." : getButtonText()}
+          </button>
         </div>
       </div>
     </div>

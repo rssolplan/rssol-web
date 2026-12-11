@@ -121,7 +121,7 @@ function OwnerPage() {
         setActiveStore({ storeId: 0, name: "매장 이름" });
         setUsername("홍길동");
         setMydata(
-          buildMydata("홍길동", "alssol8888@gmail.com", "254-16-20568"),
+          buildMydata("홍길동", "user@example.com", "254-16-20568"),
         );
         setStoredata(
           buildStoredata(

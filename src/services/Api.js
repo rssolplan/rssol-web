@@ -1,121 +1,82 @@
 import axios from "axios";
-import { refreshToken } from "./AuthService";
+import { refreshToken } from "./AuthService.js";
+import { authConfig } from "./authConfig.js";
+import { clearSession, getSessionVersion } from "./session.js";
 
-//axios 인스턴스. 이후 주소 쓸 때는 api/ 이후 부터 쓰면 됨
 const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL || "https://api.rssolplan.com"}/api/`,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: authConfig.apiBaseUrl,
+  headers: { "Content-Type": "application/json" },
 });
 
-// 토큰 갱신 중인지 추적 (무한 루프 방지)
-let isRefreshing = false;
-let failedQueue = [];
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("accessToken");
+  config._sessionToken = token;
+  config._sessionVersion = getSessionVersion();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
-const processQueue = (error, token = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
-
-//요청 인터셉터
-api.interceptors.request.use(
-  (config) => {
-    const accessToken = localStorage.getItem("accessToken");
-    if (accessToken) {
-      config.headers.Authorization = `Bearer ${accessToken}`;
-      console.log("✅ Authorization 헤더 추가됨:", config.url);
-    } else {
-      console.warn("⚠️ accessToken 없음:", config.url);
-    }
-    // accessToken이 없어도 일단 요청은 보냄 (응답 인터셉터에서 처리)
-    return config;
-  },
-  (error) => {
-    console.log("요청 인터셉터 에러: ", error);
-    return Promise.reject(error);
-  },
-);
-
-//응답 인터셉터
 api.interceptors.response.use(
   (response) => {
+    if (
+      response.config._sessionToken !== localStorage.getItem("accessToken") ||
+      response.config._sessionVersion !== getSessionVersion()
+    ) {
+      return Promise.reject(
+        new axios.CanceledError("로그인 상태가 변경되었습니다."),
+      );
+    }
     return response;
   },
   async (error) => {
-    const originalRequest = error.config;
-
-    // 401 에러이고, 아직 재시도하지 않은 요청인 경우 (403은 권한 부족이므로 토큰 갱신 불필요)
+    const request = error.config;
     if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      !originalRequest._skipAuthRefresh // refresh-token API는 제외
+      !request ||
+      request._sessionToken !== localStorage.getItem("accessToken") ||
+      request._sessionVersion !== getSessionVersion()
     ) {
-      console.warn("⚠️ 401 에러 발생:", originalRequest.url);
-      if (isRefreshing) {
-        // 이미 토큰 갱신 중이면 대기
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return api(originalRequest);
-          })
-          .catch((err) => {
-            return Promise.reject(err);
-          });
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      const refreshTokenValue = localStorage.getItem("refreshToken");
-
-      if (!refreshTokenValue) {
-        // refreshToken도 없으면 로그인 페이지로
-        processQueue(error, null);
-        isRefreshing = false;
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        if (window.location.pathname !== "/login") {
-          window.location.href = "/login";
-        }
-        return Promise.reject(error);
-      }
-
+      return Promise.reject(
+        new axios.CanceledError("로그인 상태가 변경되었습니다."),
+      );
+    }
+    if (error.response?.status === 401 && !request._retry) {
+      request._retry = true;
       try {
-        // 토큰 갱신 시도
-        await refreshToken();
-        const newAccessToken = localStorage.getItem("accessToken");
-
-        if (newAccessToken) {
-          processQueue(null, newAccessToken);
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-          isRefreshing = false;
-          return api(originalRequest);
-        } else {
-          throw new Error("토큰 갱신 실패");
+        const token = await refreshToken();
+        if (request._sessionVersion !== getSessionVersion()) {
+          return Promise.reject(new axios.CanceledError("매장 또는 로그인 상태가 변경되었습니다."));
         }
-      } catch (refreshError) {
-        // 토큰 갱신 실패
-        processQueue(refreshError, null);
-        isRefreshing = false;
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        if (window.location.pathname !== "/login") {
-          window.location.href = "/login";
-        }
-        return Promise.reject(refreshError);
+        request.headers.Authorization = `Bearer ${token}`;
+        return api(request);
+      } catch {
+        if (request._sessionVersion === getSessionVersion() &&
+            request._sessionToken === localStorage.getItem("accessToken"))
+          clearSession();
+        return Promise.reject(
+          new Error("로그인이 만료되었습니다. 다시 로그인해주세요."),
+        );
       }
     }
-
-    return Promise.reject(error);
+    // Do not forward Axios config/headers to UI error logs.
+    const safeError = new Error(
+      error.response?.data?.message || "요청을 완료하지 못했습니다.",
+    );
+    safeError.response = error.response
+      ? {
+          status: error.response.status,
+          data: { message: safeError.message, code: error.response.data?.code || error.response.data?.error },
+        }
+      : undefined;
+    if (safeError.response && /^(schedule-plans|shift-changes)(\/|$)/.test(request.url || '') && Array.isArray(error.response?.data?.data?.issues)) {
+      safeError.response.data.issues = error.response.data.data.issues.slice(0, 200).map(issue => ({
+        code: typeof issue.code === 'string' ? issue.code.slice(0, 100) : '',
+        message: typeof issue.message === 'string' ? issue.message.slice(0, 1000) : '',
+        seatId: typeof issue.seatId === 'string' ? issue.seatId.slice(0, 100) : null,
+        memberId: Number.isSafeInteger(issue.memberId) ? issue.memberId : null,
+        severity: ['ERROR', 'WARNING'].includes(issue.severity) ? issue.severity : 'ERROR',
+      }));
+    }
+    return Promise.reject(safeError);
   },
 );
 

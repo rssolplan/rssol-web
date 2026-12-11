@@ -6,10 +6,6 @@ import { TimePicker, ConfigProvider, DatePicker } from "antd";
 import DayCalendar from "../../../components/calendar/DayCalendar.jsx";
 import WeekCalendar from "../../../components/calendar/WeekCalendar.jsx";
 import CalendarIcon from "../../../assets/icons/CalendarIcon.jsx";
-import UserAddIcon from "../../../assets/icons/UserAddIcon.jsx";
-import TrashIcon from "../../../assets/icons/TrashIcon.jsx";
-import AddIcon from "../../../assets/icons/AddIcon.jsx";
-import DeleteIcon from "../../../assets/icons/DeleteIcon.jsx";
 import DateNavigation from "../../../components/common/DateNavigation.jsx";
 import RoundTag from "../../../components/common/RoundTag.jsx";
 import MessageModal from "../../../components/common/MessageModal.jsx";
@@ -21,8 +17,6 @@ import {
   addWorkShift,
   deleteWorkShift,
 } from "../../../services/WorkShiftService.js";
-import { createShiftSwapRequest } from "../../../services/ShiftSwapService.js";
-import { createExtraShiftRequest } from "../../../services/ExtraShiftService.js";
 import { getAllWorker } from "../../../services/StoreService.js";
 import HomeHeader from "../../../components/home/HomeHeader.jsx";
 import HomeSidebar from "../../../components/home/HomeSidebar.jsx";
@@ -118,7 +112,6 @@ function OwnerCalendar() {
   // 데이터 상태
   const [eventData, setEventData] = useState();
   const [selectedCalendarEvent, setSelectedCalendarEvent] = useState(null);
-  const [needWorkers, setNeedWorkers] = useState(1);
   const [activeStore, setActiveStore] = useState({ storeId: null, name: "" });
   const [newTime, setNewTime] = useState({
     userStoreId: "",
@@ -159,27 +152,14 @@ function OwnerCalendar() {
     setCurrentDate(today);
   };
 
-  const handleRequestSub = async () => {
-    try {
-      await createShiftSwapRequest(eventData.id);
-      setIsSubToastOpen(false);
-      SetIsMsgOpen1(true);
-    } catch (error) {
-      console.error("대타 요청 실패:", error);
-      alert(error.response?.data?.message || "대타 요청에 실패했습니다.");
-    }
+  const handleRequestSub = () => {
+    setIsSubToastOpen(false);
+    navigate('/owner/shift-changes');
   };
 
-  const handleRequestWork = async () => {
-    try {
-      await createExtraShiftRequest(eventData.id, needWorkers);
-      setAddShiftToastOpen(false);
-      setIsMsgOpen2(true);
-      setNeedWorkers(1);
-    } catch (error) {
-      console.error("추가 근무 요청 실패:", error);
-      alert(error.response?.data?.message || "추가 근무 요청에 실패했습니다.");
-    }
+  const handleRequestWork = () => {
+    setAddShiftToastOpen(false);
+    navigate(`/owner/shift-changes?shift=${encodeURIComponent(eventData.id)}&kind=EXTRA`);
   };
 
   const handleAddWorkshift = async () => {
@@ -418,9 +398,9 @@ function OwnerCalendar() {
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col justify-center items-center gap-2">
-                    <p className="text-[16px] font-[600]">대타 요청하기</p>
+                    <p className="text-[16px] font-[600]">대타·추가 인력 요청 조회</p>
                     <p className="text-[12px] font-[400]">
-                      선택한 일정으로 대타를 요청할까요?
+                      직원의 대타 요청과 수락 상태를 확인하고 최종 승인합니다.
                     </p>
                   </div>
                   <div className="flex flex-row items-center justify-center w-full gap-5">
@@ -450,7 +430,7 @@ function OwnerCalendar() {
                   <div className="flex flex-col justify-center items-center gap-2">
                     <p className="text-[16px] font-[600]">추가 근무 요청하기</p>
                     <p className="text-[12px] font-[400]">
-                      선택한 일정에 {needWorkers}명으로 추가 근무를 요청할까요?
+                      서버에서 대상 근무를 확인하고 필요한 인원을 직접 입력합니다.
                     </p>
                   </div>
                   <div className="flex flex-row items-center justify-center w-full gap-3">
@@ -461,21 +441,6 @@ function OwnerCalendar() {
                       {eventData.start.format("dd(DD) HH:mm-")}
                       {eventData.end.format("HH:mm")}
                     </span>
-                    <div className="flex flex-row items-center gap-3">
-                      <DeleteIcon
-                        className="size-[20px] cursor-pointer"
-                        onClick={() =>
-                          setNeedWorkers(Math.max(needWorkers - 1, 1))
-                        }
-                      />
-                      <p className="flex w-[20px] text-[14px] font-[500] justify-center">
-                        {needWorkers}
-                      </p>
-                      <AddIcon
-                        className="size-[20px] cursor-pointer"
-                        onClick={() => setNeedWorkers(needWorkers + 1)}
-                      />
-                    </div>
                   </div>
                   <Button
                     className="w-full h-[48px] text-[16px] font-[600] items-center"

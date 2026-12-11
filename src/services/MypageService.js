@@ -1,5 +1,6 @@
 //https://connecti.store/swagger-ui/index.html#/
 import api from "./Api.js";
+import { invalidateStoreSession } from "./session.js";
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -68,6 +69,7 @@ export const addStaffStore = async (storeCode, hireDate) => {
 export const deleteStaffStore = async (storeId) => {
   try {
     const response = await api.delete(`mypage/staff/stores/${storeId}`);
+    invalidateStoreSession();
     return response.data;
   } catch (error) {
     console.error("알바생 가게 삭제 실패:", error);
@@ -175,6 +177,7 @@ export const addOwnerStore = async (
 export const deleteOwnerStore = async (storeId) => {
   try {
     const response = await api.delete(`mypage/owner/stores/${storeId}`);
+    invalidateStoreSession();
     return response.data;
   } catch (error) {
     console.error("사장님 가게 삭제 실패:", error);
@@ -203,6 +206,7 @@ export const getActiveStore = async () => {
 export const changeActiveStore = async (storeId) => {
   try {
     const response = await api.patch(`mypage/active-store/${storeId}`);
+    invalidateStoreSession();
     return response.data;
   } catch (error) {
     console.error("활성 매장 변경 실패:", error);

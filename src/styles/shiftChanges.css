@@ -1,0 +1,13 @@
+.shift-change-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; }
+.shift-change-list { list-style: none; padding: 0; margin: 0; }
+.shift-change-list > li { padding: 12px 0; border-bottom: 1px solid #d7dfed; }
+.shift-change-badge { display: inline-block; padding: 4px 8px; margin-right: 8px; border-radius: 6px; background: #edf3ff; color: #1d4ed8; font-size: 13px; }
+.shift-change-badge--cancelled { background: #fef2f2; color: #b91c1c; }
+.shift-change-detail:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.shift-change-muted { color: #526078; font-size: 13px; }
+.shift-change-note { width: 100%; box-sizing: border-box; min-height: 88px; padding: 10px; margin-top: 4px; border: 1px solid #aebbd0; border-radius: 8px; font: inherit; color: #172554; background: #fff; }
+.shift-change-note:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.shift-change-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+.shift-change-links button { flex: 1 1 180px; }
+.shift-change-workspace p { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .shift-change-workspace { padding-left: 12px; padding-right: 12px; } .shift-change-workspace .schedule-panel { padding: 12px; } }

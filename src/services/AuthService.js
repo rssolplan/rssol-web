@@ -1,47 +1,65 @@
-//https://connecti.store/swagger-ui/index.html#/
-import api from "./Api.js";
 import axios from "axios";
+import { authConfig } from "./authConfig.js";
+import { clearSession, getSessionVersion, saveSession } from "./session.js";
 
-//토큰갱신
-export const refreshToken = async () => {
-  try {
-    const refreshTokenValue = localStorage.getItem("refreshToken");
-    if (!refreshTokenValue) {
-      throw new Error("Refresh token이 없습니다.");
-    }
+const authApi = axios.create({ baseURL: authConfig.apiBaseUrl });
+let pendingRefresh = null;
+let pendingToken = null;
 
-    // refresh-token API는 특별히 Authorization 헤더를 직접 설정해야 함
-    const response = await axios.post(
-      "https://api.rssolplan.com/api/auth/refresh-token",
+export const refreshToken = () => {
+  const token = localStorage.getItem("refreshToken");
+  if (pendingRefresh && pendingToken === token) return pendingRefresh;
+  const version = getSessionVersion();
+  if (!token) return Promise.reject(new Error("다시 로그인해주세요."));
+  pendingToken = token;
+  const task = authApi
+    .post(
+      "auth/refresh-token",
       {},
       {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${refreshTokenValue}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    )
+    .then(({ data }) => {
+      if (
+        version !== getSessionVersion() ||
+        token !== localStorage.getItem("refreshToken")
+      ) {
+        throw new Error("로그인 계정이 변경되었습니다.");
       }
-    );
-
-    if (response.data?.accessToken) {
-      localStorage.setItem("accessToken", response.data.accessToken);
-      return response.data.accessToken;
-    } else {
-      throw new Error("토큰 응답에 accessToken이 없습니다.");
-    }
-  } catch (error) {
-    console.error("토큰갱신 실패:", error);
-    throw error;
-  }
+      if (!data?.accessToken)
+        throw new Error("인증 응답을 확인할 수 없습니다.");
+      saveSession({ accessToken: data.accessToken }, false);
+      return data.accessToken;
+    })
+    .catch(() => {
+      throw new Error("로그인을 갱신하지 못했습니다. 다시 로그인해주세요.");
+    })
+    .finally(() => {
+      if (pendingRefresh === task) {
+        pendingRefresh = null;
+        pendingToken = null;
+      }
+    });
+  pendingRefresh = task;
+  return task;
 };
 
-//로그아웃
 export const logout = async () => {
-  try {
-    await api.post("auth/logout");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-  } catch (error) {
-    console.error("로그아웃 실패:", error);
-    throw error;
+  const accessToken = localStorage.getItem("accessToken");
+  clearSession();
+  if (accessToken) {
+    try {
+      await authApi.post(
+        "auth/logout",
+        {},
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      );
+    } catch {
+      return { serverRevoked: false };
+    }
   }
+  return { serverRevoked: true };
 };

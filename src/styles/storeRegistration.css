@@ -1,0 +1,100 @@
+/* These native controls must override the legacy unlayered button reset. */
+button.rssol-registration-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #c9d1e0;
+  border-radius: 9px;
+  background-color: #ffffff;
+  color: #172554;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+}
+
+button.rssol-registration-button--primary {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-color: #3370ff;
+  border-radius: 11px;
+  background-color: #3370ff;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+button.rssol-registration-button--candidate {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+}
+
+button.rssol-registration-button--add {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+button.rssol-registration-button:hover:not(:disabled) {
+  border-color: #3370ff;
+}
+
+button.rssol-registration-button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+button.rssol-registration-button:disabled {
+  border-color: #d1d7e6;
+  background-color: #e7eaf3;
+  color: #606979;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.rssol-location-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 16px;
+  border: 2px solid #3370ff;
+  border-radius: 12px;
+  background: #f6f9ff;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.rssol-location-panel h3 { font-size: 20px; font-weight: 700; color: #173a8a; }
+.rssol-location-status { font-weight: 600; }
+.rssol-location-panel [role="alert"] { color: #a61b1b; }
+button.rssol-location-current { width: 100%; }
+.rssol-location-coordinates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rssol-location-coordinates input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid #abb8d1;
+  border-radius: 6px;
+  background: white;
+}
+.rssol-location-confirm { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.rssol-location-confirm input { flex-shrink: 0; width: 20px; height: 20px; accent-color: #3370ff; }
+.rssol-location-policy { color: #4b5563; font-size: 12px; }
