@@ -1,3 +1,5 @@
+import { DEMO_TAB_KEY, getAuthStorage, isDemoTab } from './authStorage.js';
+
 export const SESSION_EVENT = "rssol-session-changed";
 const AUTH_KEYS = ["accessToken", "refreshToken", "userId"];
 const CACHE_KEYS = [
@@ -22,11 +24,12 @@ export function clearAccountCache(storage) {
 }
 
 function notifyNative(message) {
+  if (isDemoTab()) return;
   window.ReactNativeWebView?.postMessage(JSON.stringify(message));
 }
 
 export function getSessionVersion() {
-  const revision = localStorage.getItem(STORE_CHANGE_KEY);
+  const revision = getAuthStorage().getItem(STORE_CHANGE_KEY);
   if (observedStoreRevision !== undefined && observedStoreRevision !== revision) {
     sessionVersion += 1;
   }
@@ -36,20 +39,23 @@ export function getSessionVersion() {
 
 export function invalidateStoreSession() {
   observedStoreRevision = Array.from(crypto.getRandomValues(new Uint32Array(2))).join("-");
-  localStorage.setItem(STORE_CHANGE_KEY, observedStoreRevision);
+  getAuthStorage().setItem(STORE_CHANGE_KEY, observedStoreRevision);
   sessionVersion += 1;
-  clearAccountCache(localStorage);
+  clearAccountCache(getAuthStorage());
   window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
 export function clearSession() {
+  const demoTab = isDemoTab();
+  const storage = getAuthStorage();
   sessionVersion += 1;
-  AUTH_KEYS.forEach((key) => localStorage.removeItem(key));
-  clearAccountCache(localStorage);
-  // Keep only the native WebView's non-credential bootstrap marker. Without it,
-  // a later OAuth navigation could re-inject the original native account.
+  AUTH_KEYS.forEach((key) => storage.removeItem(key));
+  clearAccountCache(storage);
+  // Retain only session-mode markers, never old credentials or account drafts.
+  // Native bootstrap prevents reinjection; the demo marker prevents owner fallback.
   const nativeBootstrap = sessionStorage.getItem("rssol.native.bootstrap");
   sessionStorage.clear();
+  if (demoTab) sessionStorage.setItem(DEMO_TAB_KEY, 'true');
   if (nativeBootstrap) sessionStorage.setItem("rssol.native.bootstrap", nativeBootstrap);
   notifyNative({ type: "RSSOL_AUTH", action: "logout" });
   window.dispatchEvent(new Event(SESSION_EVENT));
@@ -59,22 +65,23 @@ export function saveSession(
   { accessToken, refreshToken, userId },
   replace = true,
 ) {
+  const storage = getAuthStorage();
   if (typeof accessToken !== "string" || !accessToken)
     throw new Error("인증 응답을 확인할 수 없습니다.");
   if (replace) {
     sessionVersion += 1;
-    AUTH_KEYS.forEach((key) => localStorage.removeItem(key));
-    clearAccountCache(localStorage);
+    AUTH_KEYS.forEach((key) => storage.removeItem(key));
+    clearAccountCache(storage);
   }
-  localStorage.setItem("accessToken", accessToken);
-  if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
-  if (userId) localStorage.setItem("userId", String(userId));
+  storage.setItem("accessToken", accessToken);
+  if (refreshToken) storage.setItem("refreshToken", refreshToken);
+  if (userId) storage.setItem("userId", String(userId));
   const savedVersion = sessionVersion;
   notifyNative({
     type: "RSSOL_AUTH",
     action: "session",
     accessToken,
-    refreshToken: localStorage.getItem("refreshToken") || undefined,
+    refreshToken: storage.getItem("refreshToken") || undefined,
   });
   window.dispatchEvent(new Event(SESSION_EVENT));
   return savedVersion;

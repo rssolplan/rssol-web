@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "owner panel and data counts",
+    "typed confirmation",
+    "360px dialog without horizontal overflow",
+    "one reset POST",
+    "separate employee tab and private sessionStorage",
+    "fragment erased",
+    "no owner Authorization on exchange",
+    "reset invalidates employee session without owner fallback",
+    "ordinary-store panel hidden",
+    "native WebView exchange blocked"
+  ],
+  "browserErrors": [],
+  "resetPosts": 1,
+  "exchanges": 1,
+  "scope": "Synthetic HTTP fixtures only; this check does not establish live AWS deployment or data reset."
+}

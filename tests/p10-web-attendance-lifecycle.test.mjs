@@ -33,6 +33,7 @@ function harness() {
     axios: { default: axios }, './AuthService.js': { refreshToken: async () => { calls.push({ method: 'REFRESH' }); if (control.refresh) await control.refresh.promise; return 'synthetic-renewed'; } },
     './authConfig.js': { authConfig: { apiBaseUrl: 'https://synthetic.invalid/api/' } },
     './session.js': { getSessionVersion: () => version, clearSession: () => { throw Error('unexpected logout'); } },
+    './authStorage.js': { getAuthStorage: () => storage },
   }, globals);
   const response = (config, data) => ({ config, data, status: 200, statusText: 'OK', headers: {} });
   const rejected = (config, status) => new axios.AxiosError('synthetic rejection', 'ERR_BAD_RESPONSE', config, null, { config, status, data: { message: 'synthetic rejection' }, headers: {} });

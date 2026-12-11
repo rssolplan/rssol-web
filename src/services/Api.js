@@ -2,6 +2,7 @@ import axios from "axios";
 import { refreshToken } from "./AuthService.js";
 import { authConfig } from "./authConfig.js";
 import { clearSession, getSessionVersion } from "./session.js";
+import { getAuthStorage } from './authStorage.js';
 
 const api = axios.create({
   baseURL: authConfig.apiBaseUrl,
@@ -9,7 +10,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken");
+  const token = getAuthStorage().getItem("accessToken");
   config._sessionToken = token;
   config._sessionVersion = getSessionVersion();
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -19,7 +20,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => {
     if (
-      response.config._sessionToken !== localStorage.getItem("accessToken") ||
+      response.config._sessionToken !== getAuthStorage().getItem("accessToken") ||
       response.config._sessionVersion !== getSessionVersion()
     ) {
       return Promise.reject(
@@ -32,7 +33,7 @@ api.interceptors.response.use(
     const request = error.config;
     if (
       !request ||
-      request._sessionToken !== localStorage.getItem("accessToken") ||
+      request._sessionToken !== getAuthStorage().getItem("accessToken") ||
       request._sessionVersion !== getSessionVersion()
     ) {
       return Promise.reject(
@@ -51,7 +52,7 @@ api.interceptors.response.use(
       } catch (error) {
         if ([401, 403].includes(error.response?.status) &&
             request._sessionVersion === getSessionVersion() &&
-            request._sessionToken === localStorage.getItem("accessToken"))
+            request._sessionToken === getAuthStorage().getItem("accessToken"))
           clearSession();
         return Promise.reject(error);
       }

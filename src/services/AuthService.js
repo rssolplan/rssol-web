@@ -1,6 +1,7 @@
 import axios from "axios";
 import { authConfig } from "./authConfig.js";
 import { clearSession, getSessionVersion, saveSession } from "./session.js";
+import { getAuthStorage } from './authStorage.js';
 
 const authApi = axios.create({ baseURL: authConfig.apiBaseUrl });
 let pendingRefresh = null;
@@ -8,7 +9,7 @@ let pendingToken = null;
 let pendingVersion;
 
 export const refreshToken = () => {
-  const token = localStorage.getItem("refreshToken");
+  const token = getAuthStorage().getItem("refreshToken");
   const version = getSessionVersion();
   if (pendingRefresh && pendingToken === token && pendingVersion === version) return pendingRefresh;
   if (!token) {
@@ -29,7 +30,7 @@ export const refreshToken = () => {
     .then(({ data }) => {
       if (
         version !== getSessionVersion() ||
-        token !== localStorage.getItem("refreshToken")
+        token !== getAuthStorage().getItem("refreshToken")
       ) {
         throw new Error("로그인 계정이 변경되었습니다.");
       }
@@ -58,7 +59,7 @@ export const refreshToken = () => {
 };
 
 export const logout = async () => {
-  const accessToken = localStorage.getItem("accessToken");
+  const accessToken = getAuthStorage().getItem("accessToken");
   clearSession();
   if (accessToken) {
     try {

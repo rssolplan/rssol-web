@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import "./App.css";
 import "./index.css";
 
@@ -36,14 +36,20 @@ import EmployeeTodo from "./pages/employee/EmployeeTodo.jsx";
 import SessionBoundary from "./components/login/SessionBoundary.jsx";
 import AttendanceCorrections from "./pages/attendance/AttendanceCorrections.jsx";
 import ShiftChangesWorkspace from "./pages/shiftChanges/ShiftChangesWorkspace.jsx";
+import DemoSession from './pages/auth/DemoSession.jsx';
+import { isDemoTab } from './services/authStorage.js';
+import { clearSession } from './services/session.js';
 
 function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const demoTab = isDemoTab();
   const hideLayoutPages = [
     "/",
     "/login",
     "/onboarding",
     "/auth/kakao/callback",
+    "/demo/session",
     "/owner/schedule/add",
     "/calAdd",
     "/owner/schedule/gen",
@@ -81,7 +87,11 @@ function App() {
 
   return (
     <SessionBoundary>
-    <div className="app-shell" data-route={location.pathname}>
+    <div className="app-shell" data-route={location.pathname} data-demo-session={demoTab}>
+      {demoTab && location.pathname !== '/demo/session' && <aside className="demo-session-bar">
+        <span>직원 시연 · 가상 계정</span>
+        <button type="button" onClick={() => { clearSession(); navigate('/demo/session', { replace: true }); }}>시연 종료</button>
+      </aside>}
       {!hideLayout && <Header />}
 
       <div className="route-view" key={location.pathname}>
@@ -90,6 +100,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/auth/kakao/callback" element={<KakaoCallback />} />
+          <Route path="/demo/session" element={<DemoSession />} />
 
           {/* 홈화면 */}
           <Route path="/owner" element={<OwnerHome />} />

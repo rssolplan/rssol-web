@@ -216,6 +216,7 @@ test('schedule violation details survive safe API sanitization without forwardin
   const module = { exports: {} }, axios = { create: () => instance, CanceledError: class extends Error {} };
   vm.runInNewContext(compile('../src/services/Api.js'), { module, exports: module.exports, localStorage: { getItem: () => 'synthetic-token' }, require: name => ({
     axios: { __esModule: true, default: axios }, './AuthService.js': { refreshToken: async () => '' }, './authConfig.js': { authConfig: { apiBaseUrl: 'http://local.invalid/api/' } }, './session.js': { getSessionVersion: () => 5, clearSession() {} },
+    './authStorage.js': { getAuthStorage: () => ({ getItem: () => 'synthetic-token' }) },
   })[name] });
   const error = await rejectResponse({ config: { url: 'schedule-plans/41/candidate', _sessionToken: 'synthetic-token', _sessionVersion: 5, headers: { Authorization: 'do-not-expose' } },
     response: { status: 422, data: { message: '배정 조건 위반', error: 'SCHEDULE_CONSTRAINT_VIOLATION', data: { issues: [{ code: 'OUTSIDE_AVAILABILITY', message: '가능시간 밖입니다.', seatId: 'night', memberId: 101, severity: 'ERROR', hidden: 'do-not-expose' }] } } } }).catch(value => value);

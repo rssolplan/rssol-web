@@ -395,3 +395,54 @@ test("a store switch from a second tab invalidates even an already resolving res
   finish();
   await assert.rejects(pending, (e) => axios.isCancel(e));
 });
+
+test('employee demo token stays in this tab and never overwrites the owner or native session', async () => {
+  const { beginDemoTab, getAuthStorage } = await import('../src/services/authStorage.js');
+  session.saveSession({ accessToken: 'owner-access', refreshToken: 'owner-refresh', userId: 12 });
+  const ownerMessages = native.length;
+  localStorage.setItem('scheduleConfig', 'owner-working-copy');
+  beginDemoTab(); session.clearSession();
+  session.saveSession({ accessToken: 'synthetic-staff-access', userId: 101 });
+  assert.equal(localStorage.getItem('accessToken'), 'owner-access');
+  assert.equal(localStorage.getItem('refreshToken'), 'owner-refresh');
+  assert.equal(localStorage.getItem('userId'), '12');
+  assert.equal(localStorage.getItem('scheduleConfig'), 'owner-working-copy');
+  assert.equal(getAuthStorage(), sessionStorage);
+  assert.equal(sessionStorage.getItem('accessToken'), 'synthetic-staff-access');
+  assert.equal(sessionStorage.getItem('refreshToken'), null);
+  assert.equal(native.length, ownerMessages);
+  adapter = async config => {
+    assert.equal(config.headers.Authorization, 'Bearer synthetic-staff-access');
+    return ok(config, { safe: true });
+  };
+  await api.get('auth/me');
+  session.clearSession();
+  assert.equal(getAuthStorage(), sessionStorage);
+  assert.equal(getAuthStorage().getItem('accessToken'), null);
+  assert.equal(localStorage.getItem('accessToken'), 'owner-access');
+  assert.equal(native.length, ownerMessages);
+});
+
+test('expired employee demo never refreshes with owner credentials or clears owner login', async () => {
+  const { beginDemoTab } = await import('../src/services/authStorage.js');
+  session.saveSession({ accessToken: 'owner-access', refreshToken: 'owner-refresh', userId: 12 });
+  beginDemoTab(); session.clearSession();
+  session.saveSession({ accessToken: 'expired-demo', userId: 101 });
+  const requests = [];
+  adapter = config => { requests.push(config.url); return reject(config, 401); };
+  await assert.rejects(api.get('auth/me'));
+  assert.deepEqual(requests, ['auth/me']);
+  assert.equal(sessionStorage.getItem('accessToken'), null);
+  assert.equal(localStorage.getItem('accessToken'), 'owner-access');
+  assert.equal(localStorage.getItem('refreshToken'), 'owner-refresh');
+});
+
+test('store invalidation in employee demo remains tab-local', async () => {
+  const { beginDemoTab } = await import('../src/services/authStorage.js');
+  localStorage.setItem(session.STORE_CHANGE_KEY, 'owner-revision');
+  beginDemoTab(); session.clearSession();
+  session.saveSession({ accessToken: 'demo-access', userId: 101 });
+  session.invalidateStoreSession();
+  assert.equal(localStorage.getItem(session.STORE_CHANGE_KEY), 'owner-revision');
+  assert.ok(sessionStorage.getItem(session.STORE_CHANGE_KEY));
+});
