@@ -66,9 +66,19 @@ def run():
         elif p=='auth/me':body={'userId':12,'activeStoreId':None if flags['enroll'] else 7,'position':store['position'],'employmentStatus':'HIRED'}
         elif p=='mypage/active-store' or p=='mypage/owner/store':body=store
         elif p.endswith('stores'):body=[store]
-        elif p.endswith('profile'):body={'displayRole':'MANAGER' if flags['manager'] else None,'username':'박매니저' if flags['manager'] else '김하늘' if flags['staff'] else '이사장','email':'demo@example.invalid','profileImageUrl':None,'businessRegistrationNumber':'','bankId':1,'accountNumber':'','phoneNumber':''}
+        elif p=='banks':body=[{'id':1,'name':'시험 은행'}]
+        elif p.endswith('profile'):
+            body = {'userId':12, 'username':'김하늘' if flags['staff'] else '이사장',
+                    'email':'demo@example.invalid', 'profileImageUrl':None,
+                    'position':store['position'], 'employmentStatus':'HIRED'}
+            if flags['staff']:
+                body.update(phoneNumber='', currentStore=store, bankAccount=None)
+            else:
+                body['businessRegistrationNumber']=''
+            if flags['manager']:  # FE-01 design preview only; scoped API role remains OWNER.
+                body.update(displayRole='MANAGER', username='박매니저')
         elif p.startswith('schedules/'):body=[shift] if query.get('start',[''])[0]<='2026-12-11'<=query.get('end',['9999'])[0] else []
-        elif p=='todos':body={'storeTodos':[{'id':1,'content':'오픈 준비와 재고 확인','completed':False}],'handoverTodos':[],'personalTodos':[]}
+        elif p=='todos':body={'storeId':7,'date':query['date'][0],'userId':12,'position':store['position'],'storeTodos':[{'id':1,'authorId':12,'content':'오픈 준비와 재고 확인','completed':False}],'handoverTodos':[],'personalTodos':[]}
         elif p=='store-settings':body={'openTime':'09:00','closeTime':'20:00','useSegments':False}
         elif p=='attendance/today':body={'storeId':7,'attendanceId':None,'workDate':'2026-12-11','status':'SCHEDULED','isCheckedIn':False,'isCheckedOut':False,'checkInTime':None,'checkOutTime':None}
         elif p.startswith('attendance/requests/'):status=404;body={}

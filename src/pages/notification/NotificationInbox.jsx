@@ -39,7 +39,7 @@ export default function NotificationInbox() {
     void (async () => {
       try {
         const [notifications, unread] = await Promise.all([
-          getNotification({ expectedStoreId: scope.storeId, page, size: PAGE_SIZE }), getNotificationUnreadCount(),
+          getNotification({ expectedStoreId: scope.storeId, page, size: PAGE_SIZE }), getNotificationUnreadCount(scope.storeId),
         ]);
         if (!valid()) return;
         if (!Array.isArray(notifications) || !Number.isSafeInteger(unread?.count) || unread.count < 0) throw new Error('알림 목록을 확인할 수 없습니다.');

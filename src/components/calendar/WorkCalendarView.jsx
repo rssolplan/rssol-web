@@ -4,15 +4,17 @@ import {
   getScheduleByPeriod,
   getMyScheduleByPeriod,
 } from "../../services/WorkShiftService.js";
+import { shiftsByCalendarDay } from "../../services/calendarShifts.js";
+import { invalidateStoreSession } from "../../services/session.js";
 import { DaysGrid } from "./CalendarControls.jsx";
 
-function timeSpan(shift) {
+function timeSpan(shift, selectedDate) {
   const start = dayjs(shift.startDatetime),
     end = dayjs(shift.endDatetime);
   return (
-    start.format("HH:mm") +
+    (start.isBefore(selectedDate, "day") ? start.format("M월 D일 ") : "") + start.format("HH:mm") +
     " – " +
-    (end.isSame(start, "day") ? "" : "다음 날 ") +
+    (end.isSame(selectedDate, "day") ? "" : end.format("M월 D일 ")) +
     end.format("HH:mm")
   );
 }
@@ -36,19 +38,15 @@ export default function WorkCalendarView({
     if (!storeId) return;
     let active = true;
     const get = owner ? getScheduleByPeriod : getMyScheduleByPeriod;
-    get(first, last)
+    get(first, last, storeId)
       .then((items) => {
-        if (!active) return;
-        const shifts = {};
-        for (const shift of items
-          .slice()
-          .sort((a, b) => a.startDatetime.localeCompare(b.startDatetime))) {
-          (shifts[shift.startDatetime.slice(0, 10)] ||= []).push(shift);
-        }
-        setData({ key, shifts });
+        if (active) setData({ key, shifts: shiftsByCalendarDay(items, first, last) });
       })
-      .catch(() => {
-        if (active) setData({ key, error: true });
+      .catch((failure) => {
+        if (active) setData({
+          key, error: true,
+          storeChanged: failure.response?.data?.code === "CALENDAR_STORE_CHANGED",
+        });
       });
     return () => {
       active = false;
@@ -102,8 +100,10 @@ export default function WorkCalendarView({
         <p role="status">근무를 불러오는 중이에요.</p>
       ) : live.error ? (
         <p role="alert" className="ui-notice">
-          근무를 불러오지 못했어요.{" "}
-          <button onClick={() => setRevision((v) => v + 1)}>다시 확인</button>
+          {live.storeChanged ? "활성 매장이 변경됐어요." : "근무를 불러오지 못했어요."}{" "}
+          <button onClick={live.storeChanged ? invalidateStoreSession : () => setRevision((v) => v + 1)}>
+            {live.storeChanged ? "현재 매장 다시 확인" : "다시 확인"}
+          </button>
         </p>
       ) : selected.length ? (
         <div className={mode === "1" ? "day-shifts" : "link-list"}>
@@ -118,7 +118,7 @@ export default function WorkCalendarView({
                     ? shift.username || "근무자"
                     : shift.storeName || "내 근무"}
                 </strong>
-                <small>{timeSpan(shift)}</small>
+                <small>{timeSpan(shift, date)}</small>
               </span>
             </button>
           ))}

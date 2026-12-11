@@ -26,6 +26,7 @@ function HomeSidebar({
   const [storeList, setStoreList] = useState(null);
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState("");
+  const [switching, setSwitching] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const portraitRole = profile?.displayRole === "MANAGER" ? "manager" : role === "OWNER" ? "owner" : "employee";
   const menuItems =
@@ -92,13 +93,17 @@ function HomeSidebar({
   };
 
   const handleStoreChange = async (newStore) => {
+    if (switching) return;
+    if (activeStore?.storeId === newStore.storeId) { onClose(); return; }
+    setSwitching(true);
     try {
-      if (activeStore?.storeId === newStore.storeId) { onClose(); return; }
-      await changeActiveStore(newStore.storeId);
+      const active = await changeActiveStore(newStore.storeId);
       setSidebarOpen(false);
-      setActiveStore(newStore);
+      setActiveStore(active);
     } catch {
       setError("매장을 전환하지 못했어요. 연결 상태를 확인한 뒤 다시 선택해 주세요.");
+    } finally {
+      setSwitching(false);
     }
   };
 
@@ -133,7 +138,7 @@ function HomeSidebar({
             </div></div>
             {error && <p role="alert" className="ui-notice">{error} <button onClick={() => setAttempt(n => n + 1)}>다시 확인</button></p>}
             <h3>등록 매장 {storeList && storeList.length + "곳"}</h3><div className="link-list">{storeList?.map(store =>
-              <button type="button" key={store.storeId} onClick={() => handleStoreChange(store)}>{store.name}
+              <button type="button" key={store.storeId} disabled={switching} onClick={() => handleStoreChange(store)}>{store.name}
                 {Number(store.storeId) === Number(activeStore?.storeId) ? <small>현재 매장</small> : <ChevronRight size={16}/>}</button>)}</div>
             <h3>관리 메뉴</h3><div className="link-list">
               {menuItems.map(item => <button type="button" key={item.label} onClick={item.onClick}>{item.label}<ChevronRight size={16}/></button>)}

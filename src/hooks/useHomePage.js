@@ -20,7 +20,7 @@ import {
   getScheduleByPeriod,
   getMyScheduleByPeriod,
 } from "../services/WorkShiftService.js";
-import { getTodos, toggleTodoComplete } from "../services/TodoService.js";
+import useTodoList from "./useTodoList.js";
 
 export default function useHomePage(role) {
   const navigate = useNavigate();
@@ -32,7 +32,6 @@ export default function useHomePage(role) {
   const [myTodayShift, setMyTodayShift] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isAppModalOpen, setIsAppModalOpen] = useState(false);
-  const [todos, setTodos] = useState({ STORE: [], HANDOVER: [], PERSONAL: [] });
   const attendanceState = useAttendance(activeStore.storeId);
 
   const [profile, setProfile] = useState(null);
@@ -40,6 +39,7 @@ export default function useHomePage(role) {
   const [loadError, setLoadError] = useState("");
   const [revision, setRevision] = useState(0);
   const date = today.format("YYYY-MM-DD");
+  const tasks = useTodoList(date, activeStore?.storeId);
   useEffect(() => {
     let current = true;
     setReady(false);
@@ -50,15 +50,14 @@ export default function useHomePage(role) {
         if (!current) return;
         setActiveStore(active);
         const results = await Promise.allSettled([
-          getMyScheduleByPeriod(date, date), role === "owner" ? getScheduleByPeriod(date, date) : Promise.resolve(null),
-          getTodos(date), role === "owner" ? getOwnerProfile() : getStaffProfile(),
+          getMyScheduleByPeriod(date, date, active.storeId), role === "owner" ? getScheduleByPeriod(date, date, active.storeId) : Promise.resolve(null),
+          role === "owner" ? getOwnerProfile() : getStaffProfile(),
           role === "owner" ? getOwnerStoreList() : getStaffStoreList(),
         ]);
         if (!current) return;
-        const [mine, shifts, tasks, person, stores] = results.map(result => result.status === "fulfilled" ? result.value : null);
+        const [mine, shifts, person, stores] = results.map(result => result.status === "fulfilled" ? result.value : null);
         setMyTodayShift(mine?.[0] || null);
         setTodaySchedules((role === "owner" ? shifts : mine) || []);
-        if (tasks) setTodos({ STORE: tasks.storeTodos || [], HANDOVER: tasks.handoverTodos || [], PERSONAL: tasks.personalTodos || [] });
         setProfile(person); setStoreList(stores || []);
         if (results.some(result => result.status === "rejected")) setLoadError("일부 근무 정보를 불러오지 못했어요.");
       } catch {
@@ -70,25 +69,6 @@ export default function useHomePage(role) {
   }, [date, role, revision]);
 
   const todayShift = myTodayShift;
-
-  /* ── 할 일 토글 ── */
-  const toggleTodo = async (id) => {
-    try {
-      await toggleTodoComplete(id);
-      setTodos((prev) => {
-        const updated = {};
-        for (const key of Object.keys(prev)) {
-          updated[key] = prev[key].map((t) =>
-            t.id === id ? { ...t, completed: !t.completed } : t,
-          );
-        }
-        return updated;
-      });
-    } catch (error) {
-      console.error("할 일 토글 실패:", error?.response?.status ?? "unknown");
-    }
-  };
-
 
   /* ── 매장 전환 ── */
   const handleStoreChange = async (storeId) => {
@@ -114,8 +94,7 @@ export default function useHomePage(role) {
     storeList,
     todaySchedules,
     todayShift,
-    todos,
-    toggleTodo,
+    tasks,
     attendance: attendanceState.attendance,
     attendanceState,
     sidebarOpen,

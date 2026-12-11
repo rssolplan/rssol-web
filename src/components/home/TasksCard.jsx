@@ -1,15 +1,15 @@
 import { useState } from "react";
 
 const TABS = [
-  { key: "STORE", label: "매장전체" },
-  { key: "HANDOVER", label: "인수인계" },
-  { key: "PERSONAL", label: "내 할일" },
+  { key: "STORE", field: "storeTodos", label: "매장전체" },
+  { key: "HANDOVER", field: "handoverTodos", label: "인수인계" },
+  { key: "PERSONAL", field: "personalTodos", label: "내 할일" },
 ];
 
-function TasksCard({ todos, onToggle, onCardClick }) {
+function TasksCard({ tasks, onCardClick }) {
   const [tabIndex, setTabIndex] = useState(0);
   const currentTab = TABS[tabIndex];
-  const currentTodos = todos[currentTab.key] || [];
+  const currentTodos = tasks.list?.[currentTab.field] || [];
 
   const handleTabClick = (e) => {
     e.stopPropagation();
@@ -32,16 +32,21 @@ function TasksCard({ todos, onToggle, onCardClick }) {
           </span>
         </div>
         <div className="flex flex-col gap-[8px]">
-          {currentTodos.length === 0 && (
+          {tasks.error && <p role="alert" className="ui-notice">{tasks.error}{' '}
+            <button type="button" disabled={tasks.busy} onClick={event => { event.stopPropagation(); tasks.reload(); }}>다시 확인</button></p>}
+          {tasks.loading && <p role="status">할 일을 불러오는 중…</p>}
+          {tasks.list && currentTodos.length === 0 && (
             <p className="text-[13px] text-[#87888c] text-center py-[8px]">등록된 할 일이 없습니다.</p>
           )}
           {currentTodos.map((todo) => (
-            <div
-              key={todo.id}
-              className="flex items-center gap-[8px] cursor-pointer"
+            <button
+              type="button" key={todo.id} role="checkbox" aria-checked={todo.completed}
+              aria-label={todo.content + " 완료"}
+              disabled={tasks.busy || !tasks.allowed(currentTab.key, todo)}
+              className="flex items-center gap-[8px] text-left"
               onClick={(e) => {
                 e.stopPropagation();
-                onToggle(todo.id);
+                tasks.toggle(currentTab.key, todo);
               }}
             >
               <div
@@ -64,7 +69,7 @@ function TasksCard({ todos, onToggle, onCardClick }) {
                 )}
               </div>
               <span className="text-[14px]">{todo.content}</span>
-            </div>
+            </button>
           ))}
         </div>
       </div>

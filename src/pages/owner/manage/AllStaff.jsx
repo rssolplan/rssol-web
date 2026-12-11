@@ -17,7 +17,10 @@ function AllStaff() {
     let current = true;
     setError(false);
     getAllWorkerSummary(today.format("YYYY"), today.format("M"))
-      .then(result => { if (current) setEmployees(result.staffList); })
+      .then(result => {
+        if (!Array.isArray(result?.staffList)) throw new Error("직원 목록 형식을 확인할 수 없습니다.");
+        if (current) setEmployees(result.staffList);
+      })
       .catch(() => { if (current) setError(true); });
     return () => { current = false; };
   }, [retry]);
@@ -43,6 +46,7 @@ function AllStaff() {
                     profileImageUrl={emp.profileImageUrl}
                     username={emp.username}
                     role={emp.role}
+                    employmentStatus={emp.employmentStatus}
                     lateCount={emp.lateCount}
                     absenceCount={emp.absenceCount}
                     onPayroll={() => navigate(`/owner/manage/wage?member=${emp.userStoreId}`)}

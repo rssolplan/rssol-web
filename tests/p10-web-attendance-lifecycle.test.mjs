@@ -85,6 +85,7 @@ function harness() {
     hide() { document.visibilityState = 'hidden'; document.dispatchEvent(new Event('visibilitychange')); },
     show() { document.visibilityState = 'visible'; document.dispatchEvent(new Event('visibilitychange')); },
     pagehide() { window.dispatchEvent(new Event('pagehide')); }, focus() { window.dispatchEvent(new Event('focus')); },
+    window,
     blur() { window.dispatchEvent(new Event('blur')); },
     changeStore() { storeId = 22; s.render(); }, changeSession() { version++; window.dispatchEvent(new Event('rssol-session-changed')); },
     unmount() { s.unmount(); mounted = false; }, timerCount: () => timers.size,
@@ -166,4 +167,18 @@ test('cancelled explicit requestNow keeps the previous unconfirmed command witho
   h.advance(30000); await h.flush(); await action; h.control.observe = null; gate.resolve(); await h.flush();
   assert.equal(h.storage.getItem(key), original); assert.equal(h.posts().length, 0);
   assert.equal([...h.storage.values.keys()].some(name => name.includes(':unconfirmed:')), false);
+});
+
+test('embedded attendance opens native GPS and rereads the server without a web mutation on return', async () => {
+  const h = harness(); await h.flush();
+  const messages = [];
+  h.window.ReactNativeWebView = { postMessage: raw => messages.push(JSON.parse(raw)) };
+  const start = h.calls.length;
+  await h.value().checkOut();
+  assert.deepEqual(messages, [{ type: 'RSSOL_NAVIGATE', action: 'goToGPS' }]);
+  assert.equal(h.calls.length, start);
+  h.window.dispatchEvent(new Event('rssol-native-attendance-return')); await h.flush();
+  const reads = h.calls.slice(start);
+  assert.ok(reads.some(call => call.url === 'attendance/today'));
+  assert.ok(reads.every(call => call.method === 'GET'));
 });

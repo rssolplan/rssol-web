@@ -13,16 +13,7 @@ export const getEmployeeProfile = async (userStoreId) => {
   }
 };
 
-/*
-{
-  "username": "string",
-  "status": "string",
-  "position": "string",
-  "storeName": "string",
-  "bankName": "string",
-  "accountNumber": "string",
-  "email": "string",
-  "hireDate": "2026-02-26",
-  "daysWorked": 0
+// The membership and its historical records remain queryable after resignation.
+export async function endEmployeeEmployment(userStoreId) {
+  await api.delete(`administration-staff/employees/${userStoreId}/employment`);
 }
-*/

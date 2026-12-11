@@ -11,6 +11,7 @@ function EmployeeInfo({
   profileImageUrl,
   username,
   role,
+  employmentStatus,
   lateCount,
   absenceCount,
   onPayroll,
@@ -34,6 +35,8 @@ function EmployeeInfo({
                 {role === "MANAGER" ? "매니저" : role === "OWNER" ? "사장님" : "알바생"}
               </RoundTag>
             )}
+            {tab === 0 && employmentStatus === "RESIGNED" && <span className="ml-2">퇴사</span>}
+            {tab === 0 && employmentStatus === "ON_LEAVE" && <span className="ml-2">휴직</span>}
           </div>
           {tab === 0 && (
             <div className="flex-shrink-0 flex flex-row items-center gap-2">

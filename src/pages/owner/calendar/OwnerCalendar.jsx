@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import "dayjs/locale/ko";
@@ -33,20 +33,24 @@ const globalStyles = `
 
 /* ── 근무자 드롭다운 (컴포넌트 외부 정의) ── */
 function WorkersDropDown({ selected, onSelect }) {
-  const [workers, setWorkers] = useState([]);
+  const [workers, setWorkers] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const response = await getAllWorker();
-        setWorkers(response);
-      } catch (error) {
-        console.error("근무자 목록 조회 실패:", error?.response?.status ?? "unknown");
-      }
-    })();
-  }, []);
+    let active = true;
+    setFailed(false);
+    getAllWorker().then(items => {
+      if (!Array.isArray(items)) throw new Error();
+      if (active) setWorkers(items);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
 
+  if (failed) return <button type="button" onClick={() => setAttempt(value => value + 1)}>근무자 목록 재조회</button>;
+  if (!workers) return <span role="status">근무자 조회 중</span>;
+  if (!workers.length) return <span>등록된 근무자 없음</span>;
   return (
     <div className="relative">
       <div
@@ -104,6 +108,9 @@ function OwnerCalendar() {
   const [isDeleteShift, setIsDeleteShift] = useState(false);
   const [isMsgOpen3, setIsMsgOpen3] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const pendingShift = useRef(false);
+  const [savingShift, setSavingShift] = useState(false);
+  const [shiftError, setShiftError] = useState("");
 
   // 데이터 상태
   const [eventData, setEventData] = useState();
@@ -145,17 +152,20 @@ function OwnerCalendar() {
     navigate(`/owner/shift-changes?shift=${encodeURIComponent(eventData.id)}&kind=EXTRA`);
   };
 
+  const canAddShift = newTime.userStoreId && newTime.date?.isValid?.() &&
+    newTime.start?.isValid?.() && newTime.end?.isValid?.() &&
+    newTime.start.format("HH:mm") !== newTime.end.format("HH:mm");
   const handleAddWorkshift = async () => {
+    if (pendingShift.current || !canAddShift) return;
+    pendingShift.current = true; setSavingShift(true); setShiftError("");
     try {
-      const startDatetime =
-        newTime.date.format("YYYY-MM-DD") +
-        "T" +
-        newTime.start.format("HH:mm:ss");
-      const endDatetime =
-        newTime.date.format("YYYY-MM-DD") +
-        "T" +
-        newTime.end.format("HH:mm:ss");
+      const start = newTime.start.format("HH:mm");
+      const end = newTime.end.format("HH:mm");
+      const startDatetime = newTime.date.format("YYYY-MM-DD") + "T" + start + ":00";
+      const endDate = end < start ? newTime.date.add(1, "day") : newTime.date;
+      const endDatetime = endDate.format("YYYY-MM-DD") + "T" + end + ":00";
       await addWorkShift(newTime.userStoreId, startDatetime, endDatetime);
+      setCurrentDate(newTime.date);
       setNewTime({
         userStoreId: "",
         username: "",
@@ -168,11 +178,17 @@ function OwnerCalendar() {
       setRefreshKey((prev) => prev + 1);
     } catch (error) {
       console.error("근무 블록 추가 실패:", error?.response?.status ?? "unknown");
-      alert(error.response?.data?.message || "근무 일정 추가에 실패했습니다.");
-    }
+      const uncertain = !error.response || error.response.status >= 500;
+      setShiftError(uncertain ? "저장 결과를 확인하지 못했어요. 캘린더에서 해당 근무를 다시 확인해 주세요." : error.message);
+      if (uncertain) {
+        setCurrentDate(newTime.date); setIsModalOpen(false); setRefreshKey(value => value + 1);
+      }
+    } finally { pendingShift.current = false; setSavingShift(false); }
   };
 
   const handleDeleteWorkshift = async () => {
+    if (pendingShift.current) return;
+    pendingShift.current = true; setSavingShift(true); setShiftError("");
     try {
       await deleteWorkShift(eventData.id);
       setIsDeleteShift(false);
@@ -180,8 +196,10 @@ function OwnerCalendar() {
       setRefreshKey((prev) => prev + 1);
     } catch (error) {
       console.error("근무 블록 삭제 실패:", error?.response?.status ?? "unknown");
-      alert(error.response?.data?.message || "근무 일정 삭제에 실패했습니다.");
-    }
+      const uncertain = !error.response || error.response.status >= 500;
+      setShiftError(uncertain ? "삭제 결과를 확인하지 못했어요. 캘린더에서 해당 근무를 다시 확인해 주세요." : error.message);
+      setIsDeleteShift(false); setRefreshKey(value => value + 1);
+    } finally { pendingShift.current = false; setSavingShift(false); }
   };
 
   return (
@@ -197,6 +215,7 @@ function OwnerCalendar() {
         <CalendarControls value={currentDate} onDate={setCurrentDate} mode={selectedKey} onMode={handleViewChange} owner={true} />
         {storeError ? <p role="alert" className="ui-notice">{storeError} <button onClick={retry}>매장 다시 확인</button></p>
           : !activeStore && <p role="status">매장을 확인하고 있어요.</p>}
+        {shiftError && !isModalOpen && <p role="alert" className="ui-notice">{shiftError}</p>}
         <ConfigProvider
           theme={{
             components: {
@@ -255,10 +274,6 @@ function OwnerCalendar() {
                         placeholder=""
                         suffixIcon=""
                         needConfirm={false}
-                        disabledTime={() => ({
-                          disabledHours: () => [...Array(8).keys()],
-                        })}
-                        hideDisabledOptions
                         onChange={(e) =>
                           setNewTime({ ...newTime, start: dayjs(e) })
                         }
@@ -272,10 +287,6 @@ function OwnerCalendar() {
                         placeholder=""
                         suffixIcon=""
                         needConfirm={false}
-                        disabledTime={() => ({
-                          disabledHours: () => [...Array(8).keys()],
-                        })}
-                        hideDisabledOptions
                         onChange={(e) =>
                           setNewTime({ ...newTime, end: dayjs(e) })
                         }
@@ -295,7 +306,9 @@ function OwnerCalendar() {
                       />
                     </div>
                   </div>
+                  {shiftError && <p role="alert">{shiftError}</p>}
                   <Button
+                    disabled={savingShift || !canAddShift}
                     className="w-full h-[32px] text-[14px] font-[500]"
                     onClick={handleAddWorkshift}
                   >
@@ -429,6 +442,7 @@ function OwnerCalendar() {
                     </Button>
                     <Button
                       className="h-[33px] flex-1/2 text-[14px] font-[400]"
+                      disabled={savingShift}
                       onClick={handleDeleteWorkshift}
                     >
                       예
@@ -460,7 +474,7 @@ function OwnerCalendar() {
             />
           </div>
         </ConfigProvider>
-        <section className="calendar-links"><h3>근무표</h3><button className="secondary-action" onClick={() => navigate("/owner/schedule/list")}>근무표 요청 보기</button><button className="secondary-action" type="button" onClick={() => setIsModalOpen(true)}>개별 근무 추가</button></section>
+        <section className="calendar-links"><h3>근무표</h3><button className="secondary-action" onClick={() => navigate("/owner/schedule/list")}>근무표 요청 보기</button><button className="secondary-action" type="button" onClick={() => { setShiftError(""); setIsModalOpen(true); }}>개별 근무 추가</button></section>
       </main>
 
       <Footer />

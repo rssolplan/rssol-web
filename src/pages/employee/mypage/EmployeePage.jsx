@@ -31,8 +31,7 @@ function EmployeePage() {
   const buildMydata = (
     name,
     storeName,
-    bankId,
-    accountNumber,
+    bank,
     phone,
     storeStr,
   ) => [
@@ -49,9 +48,10 @@ function EmployeePage() {
     {
       icon: <CoinIcon className="size-[20px]" />,
       title: "은행 계좌번호",
-      id: bankId,
-      content: accountNumber,
-      msg: "최소 10자리부터 입력 가능합니다.",
+      id: bank?.bankId,
+      bankName: bank?.bankName,
+      content: bank?.accountNumber || "",
+      msg: "계좌번호는 숫자만 입력해주세요.",
       check: checkBank,
     },
     {
@@ -85,9 +85,8 @@ function EmployeePage() {
         setMydata(
           buildMydata(
             my.username,
-            my.currentStore.name,
-            my.bankAccount?.bankId,
-            my.bankAccount?.accountNumber || "",
+            my.currentStore?.name || active.name,
+            my.bankAccount,
             my.phoneNumber || "",
             storeStr,
           ),
@@ -101,24 +100,27 @@ function EmployeePage() {
 
   //내정보수정
   const handleMyDataUpdate = async (updatedData) => {
-    await updateStaffProfile(
-      updatedData[0].content,
-      updatedData[3].content,
-      updatedData[2].id,
-      updatedData[2].content,
+    const bank = updatedData[2];
+    if ((bank.content || bank.id) && (!bank.id || !/^\d+$/.test(bank.content))) {
+      throw new Error("은행과 숫자로 된 계좌번호를 모두 입력해주세요.");
+    }
+    const saved = await updateStaffProfile(
+      updatedData[0].content, updatedData[3].content,
+      bank.id, bank.id ? bank.content : undefined, activeStore.storeId,
     );
-    setMydata(updatedData);
-    setUsername(updatedData[0].content);
+    setMydata(buildMydata(saved.username, saved.currentStore.name, saved.bankAccount,
+      saved.phoneNumber || "", updatedData[4].content));
+    setUsername(saved.username);
   };
 
   //전화번호 체크
   const checkPhone = (phone) => {
-    return phone.length >= 10;
+    return !phone || /^[+0-9() -]{8,24}$/.test(phone);
   };
 
   //은행계좌번호 체크
   const checkBank = (bank) => {
-    return bank.length > 10;
+    return !bank || /^\d+$/.test(bank);
   };
 
   //로그아웃

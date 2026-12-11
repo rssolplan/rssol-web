@@ -1,5 +1,6 @@
 //https://connecti.store/swagger-ui/index.html#/
 import api from "./Api.js";
+import { getSessionVersion } from "./session.js";
 
 //온보딩 알바생
 export const onboardingStaff = async (
@@ -8,6 +9,7 @@ export const onboardingStaff = async (
   accountNumber,
   hireDate,
 ) => {
+  const version = getSessionVersion();
   try {
     const response = await api.post("auth/onboarding", {
       role: "STAFF",
@@ -18,7 +20,11 @@ export const onboardingStaff = async (
     });
     return response.data;
   } catch (error) {
-    console.error("온보딩 알바생 실패:", error?.response?.status ?? "unknown");
+    if (!error.__CANCEL__ && version === getSessionVersion() &&
+        (!error.response || error.response.status >= 500)) {
+      const { data } = await api.get("mypage/active-store");
+      if (data.storeCode === storeCode && data.position === "STAFF") return data;
+    }
     throw error;
   }
 };

@@ -101,8 +101,7 @@ export default function RoleHome({ role }) {
                 </div>
               </section>
               <TasksCard
-                todos={home.todos}
-                onToggle={home.toggleTodo}
+                tasks={home.tasks}
                 onCardClick={() => home.navigate(`/${role}/todo`)}
               />
               <MiniTimeline schedules={home.todaySchedules} />

@@ -5,7 +5,9 @@ const CACHE_KEYS = [
   "hasScheduleRequest",
   "scheduleGenerationCompleted",
 ];
+export const STORE_CHANGE_KEY = 'rssol.store.revision';
 let sessionVersion = 0;
+let observedStoreRevision;
 
 export function clearAccountCache(storage) {
   const keys = [];
@@ -24,10 +26,17 @@ function notifyNative(message) {
 }
 
 export function getSessionVersion() {
+  const revision = localStorage.getItem(STORE_CHANGE_KEY);
+  if (observedStoreRevision !== undefined && observedStoreRevision !== revision) {
+    sessionVersion += 1;
+  }
+  observedStoreRevision = revision;
   return sessionVersion;
 }
 
 export function invalidateStoreSession() {
+  observedStoreRevision = Array.from(crypto.getRandomValues(new Uint32Array(2))).join("-");
+  localStorage.setItem(STORE_CHANGE_KEY, observedStoreRevision);
   sessionVersion += 1;
   clearAccountCache(localStorage);
   window.dispatchEvent(new Event(SESSION_EVENT));

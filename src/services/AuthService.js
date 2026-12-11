@@ -5,12 +5,18 @@ import { clearSession, getSessionVersion, saveSession } from "./session.js";
 const authApi = axios.create({ baseURL: authConfig.apiBaseUrl });
 let pendingRefresh = null;
 let pendingToken = null;
+let pendingVersion;
 
 export const refreshToken = () => {
   const token = localStorage.getItem("refreshToken");
-  if (pendingRefresh && pendingToken === token) return pendingRefresh;
   const version = getSessionVersion();
-  if (!token) return Promise.reject(new Error("다시 로그인해주세요."));
+  if (pendingRefresh && pendingToken === token && pendingVersion === version) return pendingRefresh;
+  if (!token) {
+    const error = new Error("다시 로그인해주세요.");
+    error.response = { status: 401 };
+    return Promise.reject(error);
+  }
+  pendingVersion = version;
   pendingToken = token;
   const task = authApi
     .post(
@@ -32,8 +38,14 @@ export const refreshToken = () => {
       saveSession({ accessToken: data.accessToken }, false);
       return data.accessToken;
     })
-    .catch(() => {
-      throw new Error("로그인을 갱신하지 못했습니다. 다시 로그인해주세요.");
+    .catch((cause) => {
+      const status = cause.response?.status;
+      const expired = status === 401 || status === 403;
+      const error = new Error(expired
+        ? "로그인이 만료되었습니다. 다시 로그인해주세요."
+        : "로그인을 갱신하지 못했습니다. 연결 상태를 확인하고 다시 시도해주세요.");
+      if (status) error.response = { status };
+      throw error;
     })
     .finally(() => {
       if (pendingRefresh === task) {

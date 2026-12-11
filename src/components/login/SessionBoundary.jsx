@@ -7,6 +7,7 @@ import {
   getHomePath,
   getSessionVersion,
   SESSION_EVENT,
+  STORE_CHANGE_KEY,
 } from "../../services/session.js";
 
 export default function SessionBoundary({ children }) {
@@ -23,7 +24,7 @@ export default function SessionBoundary({ children }) {
       setRevision((value) => value + 1);
     };
     const storageChanged = (event) => {
-      if (["accessToken", "refreshToken", "userId", null].includes(event.key))
+      if (["accessToken", "refreshToken", "userId", STORE_CHANGE_KEY, null].includes(event.key))
         changed();
     };
     window.addEventListener(SESSION_EVENT, changed);
@@ -59,7 +60,7 @@ export default function SessionBoundary({ children }) {
       } catch (error) {
         if (!active) return;
         if (
-          !localStorage.getItem("accessToken") ||
+          (!localStorage.getItem("accessToken") && !localStorage.getItem("refreshToken")) ||
           [401, 403].includes(error.response?.status)
         ) {
           clearSession();

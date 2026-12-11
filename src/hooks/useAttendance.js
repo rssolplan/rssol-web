@@ -100,23 +100,36 @@ export default function useAttendance(storeId) {
     const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
     window.addEventListener("focus", onFocus);
     window.addEventListener("online", onFocus);
+    window.addEventListener("rssol-native-attendance-return", onFocus);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       generation.current += 1;
       cancelAction.current?.();
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("online", onFocus);
+      window.removeEventListener("rssol-native-attendance-return", onFocus);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [storeId, refresh]);
+
+  function startAttendance(action) {
+    const bridge = window.ReactNativeWebView;
+    if (typeof bridge?.postMessage === "function") {
+      if (expectedStore.current && !running.current) {
+        bridge.postMessage(JSON.stringify({ type: "RSSOL_NAVIGATE", action: "goToGPS" }));
+      }
+      return;
+    }
+    return run((current, assertActive) => attendanceSync.submit(current, action, assertActive), true);
+  }
 
   return {
     ...data,
     busy,
     error,
     refresh,
-    checkIn: () => run((current, assertActive) => attendanceSync.submit(current, "CHECK_IN", assertActive), true),
-    checkOut: () => run((current, assertActive) => attendanceSync.submit(current, "CHECK_OUT", assertActive), true),
+    checkIn: () => startAttendance("CHECK_IN"),
+    checkOut: () => startAttendance("CHECK_OUT"),
     requestNow: () => run((current, assertActive) => attendanceSync.requestNow(current, assertActive), true),
   };
 }
