@@ -56,6 +56,7 @@ function App() {
     "/owner/notification/check",
     "/employee/notification",
     "/owner/store-settings",
+    "/owner/manage/employee",
     "/owner/attendance-corrections",
     "/employee/attendance-corrections",
     "/owner/shift-changes",
@@ -80,10 +81,10 @@ function App() {
 
   return (
     <SessionBoundary>
-    <div className="w-full bg-[#F8FBFE] h-screen flex flex-col font-Pretendard overflow-x-hidden">
+    <div className="app-shell" data-route={location.pathname}>
       {!hideLayout && <Header />}
 
-      <main className="flex-1 overflow-y-auto">
+      <div className="route-view" key={location.pathname}>
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
@@ -156,7 +157,7 @@ function App() {
           <Route path="/owner/manage/wage" element={<ManageWage />} />
           <Route path="/employee/manage" element={<ManageSalary />} />
         </Routes>
-      </main>
+      </div>
 
       {!hideLayout && <Footer />}
     </div>

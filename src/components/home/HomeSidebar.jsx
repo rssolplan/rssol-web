@@ -2,13 +2,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Settings } from "lucide-react";
 import { useEffect, useState } from "react";
-import LeftArrowIcon from "../../assets/icons/LeftArrowIcon.jsx";
-import RightArrowIcon from "../../assets/icons/RightArrowIcon.jsx";
-import logoImg from "../../assets/images/logo-default.svg";
+import { X, ChevronRight } from "lucide-react";
+import RolePortrait from "../common/RolePortrait.jsx";
+
 import { logout } from "../../services/AuthService.js";
 import {
   changeActiveStore,
   getOwnerStoreList,
+  getOwnerProfile,
+  getStaffProfile,
   getStaffStoreList,
 } from "../../services/MypageService.js";
 
@@ -21,7 +23,11 @@ function HomeSidebar({
   setSidebarOpen,
 }) {
   const navigate = useNavigate();
-  const [storeList, setStoreList] = useState([]);
+  const [storeList, setStoreList] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const portraitRole = profile?.displayRole === "MANAGER" ? "manager" : role === "OWNER" ? "owner" : "employee";
   const menuItems =
     role === "OWNER"
       ? [
@@ -51,20 +57,24 @@ function HomeSidebar({
         ];
 
   useEffect(() => {
-    (async () => {
-      try {
-        if (role === "OWNER") {
-          const res = await getOwnerStoreList();
-          setStoreList(res);
-        } else {
-          const res = await getStaffStoreList();
-          setStoreList(res);
-        }
-      } catch (error) {
-        console.error("매장 목록 조회 실패:", error?.response?.status ?? "unknown");
-      }
-    })();
-  }, []);
+    if (!isOpen) return;
+    let current = true;
+    const owner = role === "OWNER";
+    setError("");
+    setStoreList(null);
+    setProfile(null);
+    Promise.allSettled([
+      owner ? getOwnerStoreList() : getStaffStoreList(),
+      owner ? getOwnerProfile() : getStaffProfile(),
+    ]).then(([stores, person]) => {
+      if (!current) return;
+      if (stores.status === "fulfilled") setStoreList(stores.value);
+      if (person.status === "fulfilled") setProfile(person.value);
+      if (stores.status === "rejected" || person.status === "rejected")
+        setError("매장 또는 프로필 정보를 불러오지 못했어요.");
+    });
+    return () => { current = false; };
+  }, [isOpen, role, attempt]);
 
   const handleLogout = async () => {
     try {
@@ -83,13 +93,21 @@ function HomeSidebar({
 
   const handleStoreChange = async (newStore) => {
     try {
-      setSidebarOpen(false);
+      if (activeStore?.storeId === newStore.storeId) { onClose(); return; }
       await changeActiveStore(newStore.storeId);
+      setSidebarOpen(false);
       setActiveStore(newStore);
-    } catch (error) {
-      console.error("매장 변경 실패:", error?.response?.status ?? "unknown");
+    } catch {
+      setError("매장을 전환하지 못했어요. 연결 상태를 확인한 뒤 다시 선택해 주세요.");
     }
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = e => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown",close);
+  }, [isOpen,onClose]);
 
   return (
     <AnimatePresence>
@@ -107,86 +125,22 @@ function HomeSidebar({
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "tween", duration: 0.25 }}
-            className="fixed top-0 left-0 w-[280px] h-full bg-white z-50 flex flex-col"
-          >
-            <div className="flex-1 flex flex-col px-[16px] pt-[40px] pb-[24px]">
-              {role === "OWNER" ? (
-                <div className="flex items-center justify-between mb-[24px]">
-                  <h2 className="text-[22px] font-[700] text-left">
-                    {activeStore?.name || "매장 이름"}
-                  </h2>
-                  <div
-                    className="cursor-pointer p-[4px]"
-                    onClick={() => {
-                      setSidebarOpen(false);
-                      navigate("/owner/store-settings");
-                    }}
-                  >
-                    <Settings size={20} strokeWidth={1.5} color="black" />
-                  </div>
-                </div>
-              ) : (
-                <h2 className="text-[22px] font-[700] mb-[24px] text-left">
-                  {activeStore?.name || "매장 이름"}
-                </h2>
-              )}
-
-              {menuItems.map((item, i) => (
-                <p
-                  key={i}
-                  onClick={item.onClick}
-                  className="text-[16px] py-[8px] cursor-pointer text-left"
-                >
-                  {item.label}
-                </p>
-              ))}
-
-              <hr className="my-[16px] border-[#E7EAF3]" />
-
-              <p className="text-[18px] font-[700] mb-[12px] text-left">
-                매장전환
-              </p>
-              <div className="flex flex-col gap-[8px]">
-                {storeList.map((store) => (
-                  <p
-                    key={store.storeId}
-                    onClick={() => handleStoreChange(store)}
-                    className={`text-[16px] py-[4px] cursor-pointer text-left ${
-                      Number(store.storeId) === Number(activeStore?.storeId)
-                        ? "font-[600]"
-                        : "font-[400]"
-                    }`}
-                  >
-                    {store.name}
-                  </p>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-center gap-[16px] mt-[20px] text-[16px] text-[#87888c]">
-                <LeftArrowIcon color="#87888c" className="cursor-pointer" />
-                <span>1 / {Math.max(1, Math.ceil(storeList.length / 5))}</span>
-                <RightArrowIcon className="cursor-pointer" />
-              </div>
-
-              <div className="mt-auto flex flex-col items-center gap-[16px]">
-                <div className="w-full flex items-center justify-center">
-                  <img
-                    src={logoImg}
-                    alt="알쏠 로고"
-                    className="h-[40px] object-contain"
-                  />
-                </div>
-                <div className="flex items-center gap-[8px] text-[13px] text-[#87888c]">
-                  <span className="cursor-pointer" onClick={handleMypage}>
-                    내 정보 수정
-                  </span>
-                  <span>|</span>
-                  <span className="cursor-pointer" onClick={handleLogout}>
-                    로그아웃
-                  </span>
-                </div>
-              </div>
-            </div>
+            aria-label="매장 전환 메뉴" className="store-drawer">
+            <div className="drawer-heading"><h2>내 매장</h2><button className="circle-action" type="button" aria-label="닫기" onClick={onClose}><X size={19}/></button></div>
+            <div className="drawer-hero"><RolePortrait role={portraitRole} photo={profile?.profileImageUrl}/><div>
+              <small>{{ owner: "사장님", manager: "매니저", employee: "알바생" }[portraitRole]}</small>
+              <strong>{profile?.username}</strong><span>{activeStore?.name}</span>
+            </div></div>
+            {error && <p role="alert" className="ui-notice">{error} <button onClick={() => setAttempt(n => n + 1)}>다시 확인</button></p>}
+            <h3>등록 매장 {storeList && storeList.length + "곳"}</h3><div className="link-list">{storeList?.map(store =>
+              <button type="button" key={store.storeId} onClick={() => handleStoreChange(store)}>{store.name}
+                {Number(store.storeId) === Number(activeStore?.storeId) ? <small>현재 매장</small> : <ChevronRight size={16}/>}</button>)}</div>
+            <h3>관리 메뉴</h3><div className="link-list">
+              {menuItems.map(item => <button type="button" key={item.label} onClick={item.onClick}>{item.label}<ChevronRight size={16}/></button>)}
+              {role === "OWNER" && <button type="button" onClick={() => navigate("/owner/store-settings")}>매장 설정<Settings size={16}/></button>}
+              <button type="button" onClick={() => navigate(role === "OWNER" ? "/owner/mypage/managestore" : "/employee/mypage/managestore")}>등록 매장 관리<ChevronRight size={16}/></button>
+              <button type="button" onClick={handleMypage}>내 정보 수정<ChevronRight size={16}/></button>
+              <button type="button" onClick={handleLogout}>로그아웃</button></div>
           </motion.aside>
         </>
       )}

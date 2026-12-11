@@ -12,12 +12,14 @@ import AddItem from "../../../components/mypage/AddItem.jsx";
 import Footer from "../../../components/layout/footer/Footer.jsx";
 import {
   getStaffStoreList,
+  getActiveStore,
   deleteStaffStore,
   addStaffStore,
 } from "../../../services/MypageService.js";
 
 function ManageStore() {
-  const [storeList, setStoreList] = useState([]);
+  const [storeList, setStoreList] = useState(null);
+  const [activeId, setActiveId] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
   const [deletedStore, setDeletedStore] = useState({
@@ -42,22 +44,28 @@ function ManageStore() {
   ]);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
-        const response = await getStaffStoreList();
+        const [response, active] = await Promise.all([getStaffStoreList(), getActiveStore()]);
 
+        if (cancelled) return;
         const formattedList = response.map((store) => ({
           storeId: store.storeId,
           name: store.name,
+          address: store.address || (store.storeId === active?.storeId ? active.address : ""),
         }));
+        setActiveId(active?.storeId);
         setStoreList(formattedList);
         setLoadError('');
       } catch (error) {
+        if (cancelled) return;
         console.error("요청 실패", error?.response?.status ?? "unknown");
         setStoreList([]);
         setLoadError('매장 목록을 불러오지 못했습니다. 권한과 연결 상태를 확인해주세요.');
       }
     })();
+    return () => { cancelled = true; };
   }, [addToast, deleteModal]);
 
   //매장 삭제
@@ -106,12 +114,17 @@ function ManageStore() {
     <div className="flex flex-col w-full h-full">
       <TopBar title="등록 매장 관리" />
       <main className="flex-1 overflow-y-auto">
-      <div className="flex flex-col w-full my-10 px-[16px] gap-4">
+      <div className="store-management">
+        <h1>등록 매장</h1>
+        {!loadError && (storeList == null ? <p role="status">매장 목록을 불러오고 있어요.</p> :
+          <div className="work-summary"><span>등록 매장 {storeList.length}곳</span>
+            <strong>{storeList.find(store => store.storeId === activeId)?.name || (storeList.length ? '등록된 매장' : '등록한 매장이 없어요.')}</strong>
+          </div>)}
         {loadError && <p role="alert">{loadError}</p>}
-        {storeList.map((store, index) => (
+        {storeList?.map(store => (
           <StoreItem
-            key={index + 1}
-            index={index + 1}
+            key={store.storeId}
+            current={store.storeId === activeId}
             store={store}
             onClick={() => {
               setDeleteModal(true);

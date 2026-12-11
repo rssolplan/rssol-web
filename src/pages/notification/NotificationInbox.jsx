@@ -86,7 +86,7 @@ export default function NotificationInbox() {
   const owner = scope ? scope.position === 'OWNER' : location.pathname.startsWith('/owner');
   return <>
     <TopBar title="알림함" onBack={() => navigate(owner ? '/owner' : '/employee')} />
-    <div className="schedule-workspace shift-change-workspace">
+    <div className="schedule-workspace shift-change-workspace inbox-workspace">
       <h1>알림함</h1>
       <p className="schedule-muted">현재 매장의 본인 알림입니다. 알림을 읽거나 수신했다고 근무 변경이 확정되지는 않습니다. 요청 화면에서 최신 상태를 확인해 주세요.</p>
       {error && <p role="alert" className="schedule-error">{error}</p>}
@@ -94,7 +94,7 @@ export default function NotificationInbox() {
       {loading && <p role="status">알림을 불러오고 있습니다...</p>}
       {!scope && !loading && <button type="button" className="schedule-button" onClick={() => setInitialRetry(value => value + 1)}>매장 상태 다시 확인</button>}
       {scope && <>
-        {count != null && <p>읽지 않은 알림 {count}개</p>}
+        {count != null && <div className="work-summary inbox-count"><span>읽지 않은 알림</span><strong>{count}개</strong></div>}
         <div className="shift-change-toolbar">
           <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => setReload(value => value + 1)}>알림 목록 새로고침</button>
           <button type="button" className="schedule-button" disabled={busy || loading || count == null || count === 0} onClick={readAll}>이 매장의 내 알림 모두 읽음</button>
@@ -103,7 +103,7 @@ export default function NotificationInbox() {
         </div>
         {items && <section className="schedule-panel" aria-label="알림 목록">
           {!items.length && <p>{page ? '이 페이지에 알림이 없습니다.' : '알림이 없습니다.'}</p>}
-          <ul className="shift-change-list">{items.map(item => { const route = notificationRoute(item, scope); return <li key={item.id}>
+          <h2>근무 변경 알림</h2><ul className="shift-change-list">{items.map(item => { const route = notificationRoute(item, scope); return <li key={item.id}>
             <span className="shift-change-badge">{item.isRead ? '읽음' : '읽지 않음'}</span>
             <span className="shift-change-muted">{planDateTimeLabel(item.createdAt)}</span>
             <p>{item.message}</p>

@@ -9,21 +9,23 @@ import TopBar from "../../../components/layout/header/TopBar";
 function AllStaff() {
   const today = dayjs();
   const navigate = useNavigate();
-  const [employees, setEmployees] = useState();
+  const [employees, setEmployees] = useState(null);
+  const [error,setError] = useState(false);
+  const [retry,setRetry] = useState(0);
 
   useEffect(() => {
-    (async () => {
-      const response = await getAllWorkerSummary(
-        today.format("YYYY"),
-        today.format("M"),
-      );
-      setEmployees(response.staffList);
-    })();
-  }, []);
+    let current = true;
+    setError(false);
+    getAllWorkerSummary(today.format("YYYY"), today.format("M"))
+      .then(result => { if (current) setEmployees(result.staffList); })
+      .catch(() => { if (current) setError(true); });
+    return () => { current = false; };
+  }, [retry]);
 
   return (
-    <div className="w-full scrollbar-hide">
-      <TopBar title="직원관리" />
+    <div className="staff-directory">
+      <TopBar title="매장 운영" /><h1>직원 관리</h1>
+      {error ? <p role="alert" className="ui-notice">직원 목록을 불러오지 못했어요. <button onClick={()=>setRetry(n=>n+1)}>다시 확인</button></p> : employees === null ? <p role="status">직원 목록 확인 중…</p> : null}
       {employees?.some(emp => emp.role !== 'OWNER') ? (
         <div className="flex flex-col w-full h-full items-center mt-5 pb-5 px-3 gap-5 overflow-y-auto">
           {employees.map(
@@ -52,7 +54,7 @@ function AllStaff() {
               ),
           )}
         </div>
-      ) : (
+      ) : employees && !error && (
         <div className="w-full h-full flex items-center justify-center mt-20">
           <p className="text-[16px] text-gray-500 font-[400]">
             등록된 직원이 없습니다

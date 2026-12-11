@@ -22,7 +22,7 @@ test('actual component display uses server total and marks unselected amounts ra
 
 test('actual legacy employee card hides old calculated money and opens the current payroll view without opening profile', () => {
   const s = screenRuntime(), source = compile('../src/components/manage/EmployeeInfo.jsx'); let selected = 0, stopped = 0;
-  const component = s.load(source, { '../common/RoundTag.jsx': { default: () => null }, '../../assets/icons/CoinIcon.jsx': { default: () => null }, '../../assets/icons/PhoneIcon.jsx': { default: () => null },
+  const component = s.load(source, { '../common/RolePortrait.jsx': { default: () => null }, '../common/RoundTag.jsx': { default: () => null }, '../../assets/icons/CoinIcon.jsx': { default: () => null }, '../../assets/icons/PhoneIcon.jsx': { default: () => null },
     '../../assets/icons/DollarIcon.jsx': { default: () => null }, '@ant-design/icons/es/icons/CheckOutlined': { default: () => null }, '../../styles/scheduleWorkspace.css': {} });
   s.start(() => component({ tab: 0, username: '직원 A', monthlypay: 987654321, onPayroll: () => { selected++; } }));
   assert.equal(s.hasText('987654321'), false); assert.equal(s.hasText('0원'), false);

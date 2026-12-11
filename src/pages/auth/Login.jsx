@@ -16,7 +16,7 @@ import KakaoIcon from "../../assets/icons/KakaoIcon.jsx";
 import NaverIcon from "../../assets/icons/NaverIcon.jsx";
 import GoogleIcon from "../../assets/icons/GoogleIcon.jsx";
 import LoginButton from "../../components/login/LoginButton.jsx";
-import logoWhite from "../../assets/images/logo-white.svg";
+import RolePortrait from "../../components/common/RolePortrait.jsx";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -76,48 +76,24 @@ export default function Login() {
   };
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-b from-[#004DFF] to-[#001E66] flex flex-col items-center z-40">
-      {isLoading && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Splash />
+    <div className="login-page">
+      <header className="auth-header">알솔</header>
+      <main className="login-body">
+        {isLoading && <Splash />}
+        <div className="login-hero"><RolePortrait role="manager"/><h1>알솔</h1><p>매장과 근무를 한곳에서 관리해요.</p></div>
+        {error && <p role="alert" className="ui-notice">{error}</p>}
+        <div className="login-actions">
+          <LoginButton className="oauth-kakao" onClick={goToKakaoLogin} icon={<KakaoIcon />}>카카오 로그인</LoginButton>
+          <LoginButton className="oauth-naver" disabled icon={<NaverIcon />}>네이버 로그인</LoginButton>
+          <LoginButton className="oauth-google" disabled icon={<GoogleIcon />}>구글 로그인</LoginButton>
+          <p className="ui-hint">네이버·구글 로그인은 준비 중이에요.</p>
         </div>
-      )}
-      <div className="flex-1 flex items-center justify-center">
-        <img src={logoWhite} alt="알솔 로고" className="w-[200px] h-[200px]" />
-      </div>
-      {error && (
-        <p
-          role="alert"
-          className="w-[80%] max-w-[360px] mb-4 p-3 bg-red-50 text-red-600 rounded-lg"
-        >
-          {error}
-        </p>
-      )}
-      <div className="flex flex-col gap-[10px] w-full px-[40px] pb-[30px]">
-        <LoginButton
-          className="!bg-[#fee500]"
-          onClick={goToKakaoLogin}
-          icon={<KakaoIcon />}
-        >
-          카카오 로그인
-        </LoginButton>
-        <LoginButton
-          className="!bg-[#03C75A]"
-          icon={<NaverIcon />}
-          color="text-white"
-        >
-          네이버 로그인
-        </LoginButton>
-        <LoginButton className="!bg-white" icon={<GoogleIcon />}>
-          구글 로그인
-        </LoginButton>
-      </div>
       {authConfig.devLoginEnabled && (
         <form
           onSubmit={devLogin}
           className="flex flex-col gap-2 px-10 pb-6 w-full"
         >
-          <label htmlFor="dev-email" className="text-white text-sm">
+          <label htmlFor="dev-email" className="text-sm">
             개발 시험 계정 이메일
           </label>
           <input
@@ -138,6 +114,7 @@ export default function Login() {
           </button>
         </form>
       )}
+      </main>
     </div>
   );
 }

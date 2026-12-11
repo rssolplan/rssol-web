@@ -153,7 +153,7 @@ function onboardingScreen({ saved = new Map(), initialUser, manage = false, rout
   const change = (label, value) => { const input = s.input(label); input.props.onChange({ target: { name: input.props.name, value } }); s.render(); };
   const fillOwner = async ({ confirmed = true } = {}) => {
     s.find(node => node.type === "RoleButton" && node.props.value === "owner").props.onClick("owner"); s.render();
-    await s.button("선택 완료").props.onClick(); s.render();
+    await s.button("사장님으로 계속하기").props.onClick(); s.render();
     s.find(node => node.type === "StoreCandidateEditor").props.onChange({ ...drafts.draftFromStoreCandidate({ name: "매장", address: "서울 중구", latitude: 37.5, longitude: 127 }), confirmed }); s.render();
     change("매장 전화번호", "0212345678"); change("사업자 등록 번호", "1234567890"); change("입사 날짜", "2026-12-09");
     await s.button("다음").props.onClick(); s.render();

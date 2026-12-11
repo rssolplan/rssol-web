@@ -3,16 +3,16 @@ import { useLocation, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import "dayjs/locale/ko";
 import { TimePicker, ConfigProvider, DatePicker } from "antd";
-import DayCalendar from "../../../components/calendar/DayCalendar.jsx";
-import WeekCalendar from "../../../components/calendar/WeekCalendar.jsx";
+import MonthCalendar from "../../../components/calendar/MonthCalendar.jsx";
+import WorkCalendarView from "../../../components/calendar/WorkCalendarView.jsx";
 import CalendarIcon from "../../../assets/icons/CalendarIcon.jsx";
-import DateNavigation from "../../../components/common/DateNavigation.jsx";
+import CalendarControls from "../../../components/calendar/CalendarControls.jsx";
 import RoundTag from "../../../components/common/RoundTag.jsx";
 import MessageModal from "../../../components/common/MessageModal.jsx";
 import Button from "../../../components/common/Button.jsx";
 import Modal from "../../../components/common/Modal.jsx";
 import Toast from "../../../components/common/Toast.jsx";
-import { getActiveStore } from "../../../services/MypageService.js";
+import useCalendarStore from "../../../hooks/useCalendarStore.js";
 import {
   addWorkShift,
   deleteWorkShift,
@@ -22,7 +22,6 @@ import HomeHeader from "../../../components/home/HomeHeader.jsx";
 import HomeSidebar from "../../../components/home/HomeSidebar.jsx";
 import BellIcon from "../../../assets/icons/BellIcon.jsx";
 import Footer from "../../../components/layout/footer/Footer.jsx";
-import PillToggle from "../../../components/common/PillToggle.jsx";
 
 dayjs.locale("ko");
 
@@ -85,9 +84,6 @@ function OwnerCalendar() {
   const [currentDate, setCurrentDate] = useState(today);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const formattedCurrentDate = currentDate.format("YYYY.MM.DD(dd)");
-  const startOfWeek = currentDate.startOf("week");
-  const formattedCurrentWeek = `${startOfWeek.format("YYYY.MM.DD")} - ${startOfWeek.add(6, "day").format("YYYY.MM.DD")}`;
 
   // 근무표 확정 후 캘린더로 이동 시 데이터 새로고침
   useEffect(() => {
@@ -111,8 +107,7 @@ function OwnerCalendar() {
 
   // 데이터 상태
   const [eventData, setEventData] = useState();
-  const [selectedCalendarEvent, setSelectedCalendarEvent] = useState(null);
-  const [activeStore, setActiveStore] = useState({ storeId: null, name: "" });
+  const { activeStore, setActiveStore, error: storeError, retry } = useCalendarStore();
   const [newTime, setNewTime] = useState({
     userStoreId: "",
     username: "",
@@ -121,22 +116,11 @@ function OwnerCalendar() {
     end: "",
   });
 
-  // 활성 매장 로딩
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await getActiveStore();
-        setActiveStore(response);
-      } catch (error) {
-        console.error("활성 매장 조회 실패:", error?.response?.status ?? "unknown");
-      }
-    })();
-  }, []);
+
 
   /* ── 이벤트 핸들러 ── */
 
   const handleEventClick = (e) => {
-    setSelectedCalendarEvent(e);
     setEventData({
       id: e.id,
       userStoreId: e.userStoreId,
@@ -149,7 +133,6 @@ function OwnerCalendar() {
 
   const handleViewChange = (key) => {
     setSelectedKey(key);
-    setCurrentDate(today);
   };
 
   const handleRequestSub = () => {
@@ -211,6 +194,9 @@ function OwnerCalendar() {
       />
 
       <main className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-hide">
+        <CalendarControls value={currentDate} onDate={setCurrentDate} mode={selectedKey} onMode={handleViewChange} owner={true} />
+        {storeError ? <p role="alert" className="ui-notice">{storeError} <button onClick={retry}>매장 다시 확인</button></p>
+          : !activeStore && <p role="status">매장을 확인하고 있어요.</p>}
         <ConfigProvider
           theme={{
             components: {
@@ -222,43 +208,8 @@ function OwnerCalendar() {
         >
           <div className="flex-1 flex flex-col">
             <style>{globalStyles}</style>
-            {selectedKey === "1" ? (
-              <div className="w-full h-full flex flex-col py-5 px-[16px]">
-                <DateNavigation
-                  label={formattedCurrentDate}
-                  onPrev={() => setCurrentDate(currentDate.subtract(1, "day"))}
-                  onNext={() => setCurrentDate(currentDate.add(1, "day"))}
-                />
-                <DayCalendar
-                  className="flex-1"
-                  key={`day-${refreshKey}-${currentDate.format("YYYY-MM-DD")}`}
-                  date={currentDate}
-                  onEventClick={handleEventClick}
-                  selectedEventProp={selectedCalendarEvent}
-                  setSelectedEventProp={setSelectedCalendarEvent}
-                  storeId={activeStore?.storeId}
-                  refreshKey={refreshKey}
-                />
-              </div>
-            ) : (
-              <div className="w-full h-full flex flex-col py-5 px-[16px]">
-                <DateNavigation
-                  label={formattedCurrentWeek}
-                  onPrev={() => setCurrentDate(currentDate.subtract(1, "week"))}
-                  onNext={() => setCurrentDate(currentDate.add(1, "week"))}
-                />
-                <WeekCalendar
-                  className="flex-1"
-                  key={`week-${refreshKey}-${currentDate.format("YYYY-MM-DD")}`}
-                  date={currentDate}
-                  onEventClick={handleEventClick}
-                  selectedEventProp={selectedCalendarEvent}
-                  setSelectedEventProp={setSelectedCalendarEvent}
-                  storeId={activeStore.storeId}
-                  refreshKey={refreshKey}
-                />
-              </div>
-            )}
+            {selectedKey === "3" ? <MonthCalendar date={currentDate} onDate={setCurrentDate} storeId={activeStore?.storeId} refreshKey={refreshKey} onEventClick={handleEventClick}/> :
+              <WorkCalendarView date={currentDate} mode={selectedKey} onDate={setCurrentDate} storeId={activeStore?.storeId} owner refreshKey={refreshKey} onEventClick={handleEventClick} />}
 
             {/* 근무일정 추가 모달 */}
             {isModalOpen && (
@@ -509,43 +460,8 @@ function OwnerCalendar() {
             />
           </div>
         </ConfigProvider>
+        <section className="calendar-links"><h3>근무표</h3><button className="secondary-action" onClick={() => navigate("/owner/schedule/list")}>근무표 요청 보기</button><button className="secondary-action" type="button" onClick={() => setIsModalOpen(true)}>개별 근무 추가</button></section>
       </main>
-
-      {/* 일간/주간 토글 + 추가 버튼 (네비바 위 플로팅) */}
-      <div className="absolute bottom-[68px] left-0 w-full flex flex-row items-center justify-center px-4 pointer-events-none z-10">
-        <div className="flex-1" />
-        <div className="pointer-events-auto">
-          <PillToggle
-            tabs={[
-              { key: "1", label: "일간" },
-              { key: "2", label: "주간" },
-            ]}
-            activeKey={selectedKey}
-            onChange={handleViewChange}
-          />
-        </div>
-        <div className="flex-1 flex justify-end pointer-events-auto">
-          <div
-            className="w-[50px] h-[50px] rounded-full border-[1px] border-[#B3B3B3] bg-white flex items-center justify-center cursor-pointer shadow-[0_2px_8px_0_rgba(0,0,0,0.15)]"
-            onClick={() => setIsModalOpen(true)}
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M10 4V16M4 10H16"
-                stroke="#87888C"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-        </div>
-      </div>
 
       <Footer />
       <HomeSidebar

@@ -180,9 +180,9 @@ export default function ShiftChangesWorkspace() {
   const blocked = busy || loading;
 
   return <>
-    <TopBar title="대타·추가 인력" onBack={() => navigate(owner ? '/owner' : '/employee')} />
-    <div className="schedule-workspace shift-change-workspace">
-      <h1>대타·추가 인력</h1>
+    <TopBar title={selectedId ? '대타 요청' : '근무 변경'} onBack={() => selectedId ? paramsRef.current({}) : navigate(owner ? '/owner' : '/employee')} />
+    <div className="schedule-workspace shift-change-workspace" data-detail={Boolean(selectedId)}>
+      <h1>{selectedId ? owner ? '대타 근무 검토' : '대타 요청에 응답' : owner ? '대타·추가 인력' : '대타·추가 근무'}</h1>
       <p className="schedule-muted">현재 매장의 확정된 미래 근무를 대상으로 합니다. 직원의 수락은 점주 승인 대기이며, 최종 승인 후 근무가 바뀝니다. 모든 근무 날짜·시각은 한국시간입니다.</p>
       {error && <p role="alert" className="schedule-error">{error}</p>}
       {message && <p role="status" className="schedule-success">{message}</p>}
@@ -224,23 +224,26 @@ export default function ShiftChangesWorkspace() {
         {detail && <section ref={detailRegion} tabIndex={-1} style={{ scrollMarginTop: 76 }} className="schedule-panel shift-change-detail" aria-label="변경 요청 상세">
           <h2>{kindLabel(detail.kind)} {detail.id}</h2>
           <p className={`shift-change-badge${detail.state === 'CANCELLED' ? ' shift-change-badge--cancelled' : ''}`}>{shiftChangeStateLabel(detail.state)}</p>
-          <p>{shiftRangeLabel(detail)}</p><p>요청자 {detail.requesterName}{detail.kind === 'EXTRA' ? ` · 승인 ${detail.approvedCount}/${detail.headcount}명` : ''}</p>
+          <div className="work-summary"><span>요청된 근무</span><strong>{shiftRangeLabel(detail)}</strong><p>요청자 {detail.requesterName}{detail.kind === 'EXTRA' ? ` · 승인 ${detail.approvedCount}/${detail.headcount}명` : ''}</p></div>
           {detail.reason && <p>사유: {detail.reason}</p>}
           {detail.kind === 'EXTRA' && ['CANCELLED', 'EXPIRED', 'STALE'].includes(detail.state) && detail.approvedCount > 0 && <p className="schedule-warning">이미 승인된 추가 근무는 유지됩니다. 남은 모집만 종료됐습니다.</p>}
           <p>내 응답: {shiftResponseLabel(detail.myResponse?.status)}</p>
           {detail.myResponse?.status === 'ACCEPTED' && <p className="schedule-warning">수락했으며 점주 승인 대기 중입니다. 아직 내 확정 근무에 반영되지 않았습니다.</p>}
-          {detail.actions?.canRespond && <div className="shift-change-toolbar">
-            <button type="button" className="schedule-button schedule-button--primary" disabled={blocked} onClick={() => mutate('respond', { decision: 'ACCEPT' })}>수락하고 점주 승인 요청</button>
-            <button type="button" className="schedule-button" disabled={blocked} onClick={() => mutate('respond', { decision: 'REJECT' })}>참여 거절</button>
-          </div>}
+          {detail.actions?.canRespond && <>
+            <p className="schedule-warning">수락한 뒤 점주가 승인하면 내 근무표에 반영돼요.</p>
+            <div className="action-pair decision-actions">
+              <button type="button" className="schedule-button" disabled={blocked} onClick={() => mutate('respond', { decision: 'REJECT' })}>참여 거절</button>
+              <button type="button" className="schedule-button schedule-button--primary" disabled={blocked} onClick={() => mutate('respond', { decision: 'ACCEPT' })}>수락하고 점주 승인 요청</button>
+            </div>
+          </>}
           {detail.actions?.canWithdraw && <button type="button" className="schedule-button" disabled={blocked} onClick={() => mutate('respond', { decision: 'WITHDRAW' })}>수락 철회</button>}
           {detail.myResponse && ['REJECTED', 'WITHDRAWN', 'DECLINED', 'CLOSED'].includes(detail.myResponse.status) && <p className="schedule-muted">이 요청에는 다시 수락할 수 없습니다. 필요하면 새 요청을 등록해 주세요.</p>}
           {owner && <><h3>직원 응답·최종 승인</h3><p className="schedule-muted">승인하면 실제 근무가 바뀝니다. 승인 시 가능시간·근무 겹침·주간 상한을 서버에서 다시 검사합니다.</p>
             {!detail.responses?.length && <p>직원 응답이 없습니다.</p>}
             <ul className="shift-change-list">{(detail.responses || []).map(response => <li key={response.memberId}><p>{response.name} · {shiftResponseLabel(response.status)}</p>
-              <div className="shift-change-toolbar">
-                {detail.actions?.canReview && response.canApprove && <button type="button" className="schedule-button schedule-button--primary" disabled={blocked} onClick={() => mutate('review', { memberId: response.memberId, decision: 'APPROVE' })}>{response.name} 최종 승인</button>}
+              <div className="action-pair decision-actions">
                 {detail.actions?.canReview && response.canReject && <button type="button" className="schedule-button" disabled={blocked} onClick={() => mutate('review', { memberId: response.memberId, decision: 'REJECT' })}>{response.name} 승인 거절</button>}
+                {detail.actions?.canReview && response.canApprove && <button type="button" className="schedule-button schedule-button--primary" disabled={blocked} onClick={() => mutate('review', { memberId: response.memberId, decision: 'APPROVE' })}>{response.name} 최종 승인</button>}
               </div></li>)}</ul></>}
           {detail.actions?.canCancel && <><label>취소 사유(선택)<textarea className="shift-change-note" aria-label="취소 사유" maxLength={500} value={cancelReason} disabled={blocked} onChange={event => setCancelReason(event.target.value)} /></label>
             <p className="schedule-muted">요청을 취소해도 이미 승인된 추가 근무는 유지됩니다.</p><button type="button" className="schedule-button" disabled={blocked} onClick={() => mutate('cancel', { reason: cancelReason.trim() })}>요청 취소</button></>}

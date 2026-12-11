@@ -34,7 +34,7 @@ function storeScreen(overrides = {}) {
     '../../services/StoreSettingService.js': Object.fromEntries(['getActiveStoreSettings', 'updateActiveStoreSettings'].map(name => [name, (...args) => service[name](...args)])),
     '../../services/session.js': { getSessionVersion: () => version, SESSION_EVENT: 'session-changed' },
     '../../styles/storeRegistration.css': {},
-    '../../components/common/BackButton.jsx': { default: 'BackButton' },
+    '../../components/layout/header/TopBar.jsx': { default: 'TopBar' },
     '../../components/common/TimeRangeSelect.jsx': { default: 'TimeRangeSelect' },
     '../../components/common/ToggleHeader.jsx': { default: 'ToggleHeader' },
     '../../components/common/PillToggle.jsx': { default: PillToggle },
