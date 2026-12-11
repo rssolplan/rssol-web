@@ -46,6 +46,7 @@ function StoreSettings() {
   // 매장 정보
   const [storeName, setStoreName] = useState("");
   const [storeId, setStoreId] = useState(null);
+  const editNameButton = useRef(null);
   const [isEditingName, setIsEditingName] = useState(false);
   const [storeAddress, setStoreAddress] = useState("");
   const [storePhone, setStorePhone] = useState("");
@@ -66,6 +67,7 @@ function StoreSettings() {
 
   // 스케줄 정보
   const [operatingHours, setOperatingHours] = useState({ start: "", end: "" });
+  const addPartTimeButton = useRef(null);
   const [partTimeEnabled, setPartTimeEnabled] = useState(false);
   const [partTimes, setPartTimes] = useState([]);
   const [breakTimeEnabled, setBreakTimeEnabled] = useState(false);
@@ -151,6 +153,7 @@ function StoreSettings() {
   const handleRemovePartTime = (partTimeId) => {
     if (partTimes.length <= 1) return;
     setPartTimes((prev) => prev.filter((pt) => pt.id !== partTimeId));
+    addPartTimeButton.current?.focus();
   };
 
   const handlePartTimeChange = (partTimeId, field, value) => {
@@ -219,23 +222,31 @@ function StoreSettings() {
           {isEditingName ? (
             <div className="flex items-center gap-[8px]">
               <input
+                aria-label="매장 이름"
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
                 onBlur={() => setIsEditingName(false)}
-                onKeyDown={(e) => e.key === "Enter" && setIsEditingName(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    setIsEditingName(false);
+                    requestAnimationFrame(() => editNameButton.current?.focus());
+                  }
+                }}
                 autoFocus
                 className="text-[30px] font-[700] border-b border-black outline-none w-full text-left"
               />
             </div>
           ) : (
-            <div
-              className="flex items-center gap-[8px] cursor-pointer"
-              onClick={() => setIsEditingName(true)}
-            >
-              <h2 className="text-[30px] font-[700] text-left">
+            <h2>
+              <button
+                type="button"
+                ref={editNameButton}
+                aria-label={`${storeName || "매장 이름"} 매장 이름 수정`}
+                className="inline-flex items-center gap-2 text-left text-[30px] font-[700]"
+                onClick={() => setIsEditingName(true)}
+              >
                 {storeName || "매장 이름"}
-              </h2>
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none">
                 <path
                   d="M13.5 1.5L16.5 4.5M1.5 16.5L2.25 13.5L13.5 2.25L15.75 4.5L4.5 15.75L1.5 16.5Z"
                   stroke="#87888c"
@@ -243,8 +254,9 @@ function StoreSettings() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-              </svg>
-            </div>
+                </svg>
+              </button>
+            </h2>
           )}
         </div>
 
@@ -301,6 +313,7 @@ function StoreSettings() {
               </p>
               <div className="ml-auto">
                 <TimeRangeSelect
+                  label="매장 운영"
                   start={operatingHours.start}
                   end={operatingHours.end}
                   onStartChange={(val) =>
@@ -342,6 +355,7 @@ function StoreSettings() {
                           {pt.label || getPartTimeLabel(idx)}
                         </span>
                         <TimeRangeSelect
+                          label={`구간 ${idx + 1}`}
                           start={pt.start}
                           end={pt.end}
                           onStartChange={(val) =>
@@ -351,22 +365,27 @@ function StoreSettings() {
                               handlePartTimeChange(pt.id, "end", val)
                           }
                         />
-                        <div
+                        <button
+                          type="button"
+                          aria-label={`구간 ${idx + 1} 삭제`}
+                          disabled={partTimes.length <= 1}
                           onClick={() => handleRemovePartTime(pt.id)}
-                          className={`w-[22px] h-[22px] rounded-full bg-[#555] text-white flex items-center justify-center text-[10px] shrink-0 ${partTimes.length <= 1 ? "opacity-30 cursor-not-allowed" : "cursor-pointer"}`}
+                          className={`w-8 h-8 rounded-full bg-[#555] text-white flex items-center justify-center text-[10px] shrink-0 ${partTimes.length <= 1 ? "opacity-30 cursor-not-allowed" : "cursor-pointer"}`}
                         >
                           ✕
-                        </div>
+                        </button>
                       </div>
                     ))}
                   </div>
 
-                  <div
+                  <button
+                    type="button"
+                    ref={addPartTimeButton}
                     onClick={handleAddPartTime}
                     className="flex items-center justify-center gap-1 w-full mt-4 py-2 text-[14px] text-[#87888c] cursor-pointer"
                   >
-                    <PlusCircleOutlined /> 추가하기
-                  </div>
+                    <PlusCircleOutlined aria-hidden="true" /> 추가하기
+                  </button>
                 </>
               )}
             </div>
@@ -381,6 +400,7 @@ function StoreSettings() {
                 {breakTimeEnabled && (
                   <div className="ml-auto shrink-0">
                     <TimeRangeSelect
+                      label="브레이크타임"
                       start={breakTime.start}
                       end={breakTime.end}
                       onStartChange={(val) =>

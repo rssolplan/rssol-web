@@ -1,0 +1,114 @@
+{
+  "environment": "fresh isolated Spring/MySQL/Redis + local Vite Chromium (390x844, Asia/Seoul, synthetic authenticated members)",
+  "scope": [
+    "calendar and scheduling",
+    "shift changes",
+    "attendance corrections",
+    "payroll",
+    "notifications",
+    "todo"
+  ],
+  "logs": {
+    "calendar.log": [
+      "HTTP staff 403, stale active store 409, reversed dates and missing staffing 400; no plan added",
+      "Browser month/date dialogs, 1→8→1, date/overnight form, lost actual POST → GET receipt → detail, exactly one plan",
+      "Before confirmation candidate not published to staff; after confirmation visible. Browser employee submission + page reload, owner generate → candidate edit → confirm, staff re-entry matches database-backed receipt",
+      "Owner month and staff day render leap-day overnight shift on March 1, scoped GETs match persisted shift, stale scope 409 (each)",
+      "Manual calendar write HTTP 200, duplicate interval 409, employee delete 403, owner delete 204 + calendar GET verified",
+      "Year boundary December 31 and January 1 return same overnight shift to both roles"
+    ],
+    "ops.log": [
+      "PASS correction context/base revision → pending, identical UUID replay, owner review, staff re-read approved",
+      "PASS self review and peer review 403, stale correction 409, second proposal rejected and previous approved ledger retained",
+      "PASS parsed CSV row agrees on shift, approved correction, observed seconds and scheduled seconds; unset rate explicitly yields 미산정",
+      "PASS payroll personal/store/member/CSV, corrected actual time 10,200 seconds, staff store and CSV rights",
+      "PASS staff directory → profile and monthly attendance includes approved staff attendance; staff role denied",
+      "PASS wage effective dates/UUID recovery, saved monthly rules, recalculation source",
+      "PASS recipient acceptance and stale-version owner approval do not transfer assigned work; conflicting approval HTTP 409",
+      "PASS confirmed plan → staff swap → another staff response → owner approval; receipt and applied shift re-read",
+      "PASS persisted shift notifications, linked request, individual and all-read, retry"
+    ],
+    "shift-ui.log": [
+      "PASS staff creates swap via mobile, unread notice count decreases on read, deep link opens matching request, accept remains pending, owner approval changes assigned shift",
+      "PASS injected inbox fetch failure, refresh restored stored notices, retry action reports separately from actual device receipt"
+    ],
+    "corrections-ui.log": [
+      "PASS 390px staff submission/self review hidden → owner 승인됨 → staff reload, retained original/proposed/review, matching ledger",
+      "PASS 390px staff submission/self review hidden → owner 거절됨 → staff reload, retained original/proposed/review, matching ledger",
+      "PASS simultaneous approve/reject from two HTTP clients: statuses 200 and 409; staff history and ledger agree with winner REJECTED"
+    ],
+    "payroll-ui.log": [
+      "PASS 390px owner payroll 2h50, corrected row, CSV downloaded by actual UI: 10,200s and KRW 35,700",
+      "PASS injected network failure: error visible, CSV disabled, manual refresh restored report/download",
+      "PASS empty payroll month shows explicit empty state",
+      "PASS 390px employee month with scheduled work and no historic rate displays 미산정; personal report has no store export"
+    ],
+    "todo-ui.log": [
+      "PASS todo store/date and author authorization 403/409",
+      "PASS double click + real committed POST with dropped reply; one task in independent GET, explicit uncertainty and no resubmit",
+      "PASS real mobile UI todo create → desired completion → edit → date back → delete and home rights; persisted via independent server reads"
+    ]
+  },
+  "captures": [
+    {
+      "file": "correction-approved.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "1b73f75af73fdca18ee38258f5e1f1a7330bf2f89afebbf27fa3342ba642a7b0"
+    },
+    {
+      "file": "correction-rejected.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "75c17a28d976df91a033667b721c8697465f07c6571da16cb23912344ce5eee9"
+    },
+    {
+      "file": "employee-confirmed.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "f96a1c3813b5b902132bb61a44e836c3f8ddbc14f9ec3aca4afefc73c17c3632"
+    },
+    {
+      "file": "employee-swap-pending.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "e90f2ba48b3d47af3ae893003bf981149b9bed11f883c84a4410308890c8b1cd"
+    },
+    {
+      "file": "owner-schedule-candidate.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "644cf4d5760b16ac780a603500f7a3c5afc47b7b7ec9c993a8ec8f918f5ef6c8"
+    },
+    {
+      "file": "owner-swap-applied.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "e5f6791169235d47c4e8150810ef51192c9d13d75e501ddc840831e97cd1d021"
+    },
+    {
+      "file": "payroll-corrected.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "0855bc11d7d56b5418936497d2fee70759d38a669b6cf66e7b45850ff6bfd511"
+    }
+  ],
+  "limitations": [
+    "Simulated mobile browser. Device push delivery and native OS actions are outside these tests.",
+    "Network-failure checks intentionally aborted server responses. Successful paths use the live service."
+  ]
+}

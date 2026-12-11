@@ -8,12 +8,13 @@ for (let h = 0; h < 24; h++) {
   }
 }
 
-function TimeSelect({ value, onChange }) {
+function TimeSelect({ label, value, onChange }) {
   return (
     <select
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="bg-transparent border-0 py-1 text-[14px] cursor-pointer outline-none"
+      className="min-h-8 bg-transparent border-0 py-1 text-[14px] cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-700"
     >
       <option value="" disabled>시간 선택</option>
       {value && !timeOptions.includes(value) && <option value={value}>{value}</option>}
