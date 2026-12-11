@@ -43,6 +43,7 @@ function runtime() {
     async flush() { for (let step = 0; step < 12; step++) { while (effects.length) effects.shift()(); await new Promise(resolve => setImmediate(resolve)); render(); } },
     input(label) { const node = find(node => node.props?.['aria-label'] === label); assert.ok(node, `input ${label}`); return node; },
     button(label) { const node = find(node => node.type === 'button' && node.props.children === label); assert.ok(node, `button ${label}`); return node; },
+    form() { return find(node => node.type === 'form'); },
     hasText(value) { const text = node => node == null ? '' : typeof node === 'object' ? Array.isArray(node) ? node.map(text).join(' ') : text(node.props?.children) : String(node); return text(current).includes(value); },
     replayEffects() { for (const hook of hooks) if (hook.effect) { hook.cleanup?.(); hook.cleanup = hook.setup(); } },
   };
@@ -58,7 +59,7 @@ function planFixture() {
 }
 const candidate = () => ({ assignments: [{ seatId: 'night', memberId: 101, fixed: false }, { seatId: 'day', memberId: null, fixed: false }], issues: [], metrics: [{ memberId: 101, totalMinutes: 240, nightMinutes: 240 }], shortageCount: 1, hardValid: true, searchStatus: 'SEARCH_COMPLETE' });
 
-function screen({ owner = true, selected = true, empty = false, generated = false, online = true } = {}) {
+function screen({ owner = true, selected = true, empty = false, generated = false, online = true, creationScreen = false } = {}) {
   const s = runtime(), calls = [], values = new Map(), store = { plan: planFixture(), receipt: null }, navigation = [];
   let version = 0, query = selected ? 'plan=41' : '', currentScope = { userId: owner ? 3 : 11, storeId: 7, position: owner ? 'OWNER' : 'STAFF' };
   if (generated) { store.plan.status = 'GENERATED'; store.plan.candidate = candidate(); store.plan.policy = { commonWeeklyCapMinutes: 1200, weeklyCapMinutesByMember: { 101: 1200, 102: 1200 } }; }
@@ -91,7 +92,7 @@ function screen({ owner = true, selected = true, empty = false, generated = fals
     '../../services/schedulePlanDraft.js': draft,
     '../../styles/scheduleWorkspace.css': {},
   }, { navigator: { onLine: online } });
-  s.start(() => Component());
+  s.start(() => Component({ creationScreen }));
   return { ...s, calls, values, services, api, client, outbox, store, navigation, scope: () => currentScope,
     setVersion(value) { version = value; }, setQuery(value) { query = value; s.render(); },
     change(label, value) { s.input(label).props.onChange({ target: { value, checked: value } }); s.render(); },
@@ -220,4 +221,32 @@ test('schedule violation details survive safe API sanitization without forwardin
     response: { status: 422, data: { message: '배정 조건 위반', error: 'SCHEDULE_CONSTRAINT_VIOLATION', data: { issues: [{ code: 'OUTSIDE_AVAILABILITY', message: '가능시간 밖입니다.', seatId: 'night', memberId: 101, severity: 'ERROR', hidden: 'do-not-expose' }] } } } }).catch(value => value);
   assert.equal(error.response.data.issues[0].code, 'OUTSIDE_AVAILABILITY'); assert.equal(error.response.data.issues[0].memberId, 101);
   assert.equal(JSON.stringify(error).includes('do-not-expose'), false); assert.equal(error.config, undefined);
+});
+
+test('dedicated create screen keeps the same request ID available after an unrecorded POST', async () => {
+  const s = screen({ selected: false, empty: true, creationScreen: true });
+  await s.flush();
+  s.change('요청 시작일', '2026-12-14');
+  s.change('요청 종료일', '2026-12-15');
+  s.change('시간대 1 필요 인원', '2');
+  const post = s.api.post;
+  const ids = [];
+  s.api.post = async (path, body) => {
+    ids.push(body.requestId);
+    if (ids.length === 1) throw Error('offline before save');
+    return post(path, body);
+  };
+  const submit = async () => {
+    assert.equal(s.button('시간표 생성').props.disabled, false);
+    s.form().props.onSubmit({ preventDefault() {} });
+    await s.flush();
+  };
+  await submit();
+  assert.equal(s.values.size, 1);
+  await s.button('요청 등록 결과 확인').props.onClick();
+  await s.flush();
+  assert.equal(ids.length, 1);
+  await submit();
+  assert.deepEqual(ids, [id, id]);
+  assert.equal(s.values.size, 0);
 });

@@ -1,63 +1,30 @@
-//https://connecti.store/swagger-ui/index.html#/
-import api from "./Api.js";
+import api from './Api.js';
 
-//할 일 목록 조회 (날짜별)
-export const getTodos = async (date) => {
-  try {
-    const response = await api.get("todos", { params: { date } });
-    return response.data;
-  } catch (error) {
-    console.error("할 일 목록 조회 실패:", error?.response?.status ?? "unknown");
-    throw error;
+export async function getTodos(date, expectedStoreId) {
+  const { data } = await api.get('todos', { params: { date, expectedStoreId } });
+  if (data?.date !== date || data.storeId !== expectedStoreId ||
+      !Number.isSafeInteger(data.userId) || !['OWNER', 'STAFF'].includes(data.position) ||
+      ![data.storeTodos, data.handoverTodos, data.personalTodos].every(Array.isArray)) {
+    throw new Error('선택한 매장과 날짜의 할 일을 확인하지 못했어요.');
   }
-};
+  return data;
+}
 
-//할 일 추가
-export const addTodo = async (content, todoType, date) => {
-  try {
-    const response = await api.post("todos", {
-      date,
-      todoType,
-      content,
-    });
-    return response.data;
-  } catch (error) {
-    console.error("할 일 추가 실패:", error?.response?.status ?? "unknown");
-    throw error;
-  }
-};
+export async function addTodo(content, todoType, date, expectedStoreId) {
+  return (await api.post('todos', { date, todoType, content }, { params: { expectedStoreId } })).data;
+}
 
-//할 일 수정
-export const updateTodo = async (todoId, content) => {
-  try {
-    const response = await api.put(`todos/${todoId}`, {
-      content,
-    });
-    return response.data;
-  } catch (error) {
-    console.error("할 일 수정 실패:", error?.response?.status ?? "unknown");
-    throw error;
-  }
-};
+export async function updateTodo(id, changes) {
+  return (await api.put(`todos/${id}`, changes)).data;
+}
 
-//할 일 삭제
-export const deleteTodo = async (todoId) => {
-  try {
-    const response = await api.delete(`todos/${todoId}`);
-    return response.data;
-  } catch (error) {
-    console.error("할 일 삭제 실패:", error?.response?.status ?? "unknown");
-    throw error;
-  }
-};
+export async function deleteTodo(id) {
+  await api.delete(`todos/${id}`);
+}
 
-//할 일 완료/미완료 토글
-export const toggleTodoComplete = async (todoId) => {
-  try {
-    const response = await api.patch(`todos/${todoId}/toggle`);
-    return response.data;
-  } catch (error) {
-    console.error("할 일 완료 상태 변경 실패:", error?.response?.status ?? "unknown");
-    throw error;
-  }
-};
+export function canManageTodo(list, type, todo) {
+  if (!list) return false;
+  if (type === 'STORE') return list.position === 'OWNER';
+  if (type === 'HANDOVER' && list.position === 'OWNER') return true;
+  return ['HANDOVER', 'PERSONAL'].includes(type) && (todo == null || todo.authorId === list.userId);
+}

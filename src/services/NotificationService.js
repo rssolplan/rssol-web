@@ -6,7 +6,8 @@ export async function getNotificationScope() {
   return { userId: data.userId, storeId: data.activeStoreId, position: data.position };
 }
 export const getNotification = async params => (await api.get('notifications', { params })).data;
-export const getNotificationUnreadCount = async () => (await api.get('notifications/unread-count')).data;
+export const getNotificationUnreadCount = async expectedStoreId =>
+  (await api.get('notifications/unread-count', { params: { expectedStoreId } })).data;
 export const markNotificationRead = async id => (await api.patch(`notifications/${id}/read`)).data;
 export const markAllNotificationsRead = async expectedStoreId => (await api.post('notifications/read-all', { expectedStoreId })).data;
 export const retryNotificationInbox = async expectedStoreId => (await api.post('notifications/retry', { expectedStoreId })).data;

@@ -48,13 +48,12 @@ api.interceptors.response.use(
         }
         request.headers.Authorization = `Bearer ${token}`;
         return api(request);
-      } catch {
-        if (request._sessionVersion === getSessionVersion() &&
+      } catch (error) {
+        if ([401, 403].includes(error.response?.status) &&
+            request._sessionVersion === getSessionVersion() &&
             request._sessionToken === localStorage.getItem("accessToken"))
           clearSession();
-        return Promise.reject(
-          new Error("로그인이 만료되었습니다. 다시 로그인해주세요."),
-        );
+        return Promise.reject(error);
       }
     }
     // Do not forward Axios config/headers to UI error logs.

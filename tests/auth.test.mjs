@@ -372,3 +372,26 @@ test("late development-login rejection is cancelled without clearing the replace
     assert.equal(localStorage.getItem("refreshToken"), "replacement-refresh");
   } finally { authConfig.devLoginEnabled = enabled; }
 });
+
+test("refresh service failure preserves the session and does not replay the mutation", async () => {
+  session.saveSession({ accessToken: "expired", refreshToken: "valid-refresh" });
+  const sent = [];
+  adapter = (config) => {
+    sent.push(config.url);
+    return reject(config, config.url === "auth/refresh-token" ? 503 : 401);
+  };
+  await assert.rejects(api.post("todos", { content: "test" }), (e) => e.response.status === 503 && !e.config);
+  assert.deepEqual(sent, ["todos", "auth/refresh-token"]);
+  assert.equal(localStorage.getItem("refreshToken"), "valid-refresh");
+});
+
+test("a store switch from a second tab invalidates even an already resolving response", async () => {
+  session.saveSession({ accessToken: "same-account" });
+  let finish;
+  adapter = (config) => new Promise((resolve) => { finish = () => resolve(ok(config, {})); });
+  const pending = api.get("probe");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  localStorage.setItem(session.STORE_CHANGE_KEY, "new-tab-selection");
+  finish();
+  await assert.rejects(pending, (e) => axios.isCancel(e));
+});

@@ -106,3 +106,14 @@ test('creation binds expected store before POST and legacy pending creation is G
   s.api.get = async () => ({ data: { id: 41, storeId: 7 } });
   assert.equal((await s.client.recover(scope, 'create', null)).id, 41); assert.equal(s.values.size, 0);
 });
+
+test('calendar includes overlapping overnight shifts on both dates, clips to displayed month and omits midnight ends and cancellations', async () => {
+  const { shiftsByCalendarDay } = await import('../src/services/calendarShifts.js');
+  const night = { id: 1, startDatetime: '2028-02-29T22:00:00', endDatetime: '2028-03-01T02:00:00' };
+  const midnight = { id: 2, startDatetime: '2028-02-28T21:00:00', endDatetime: '2028-02-29T00:00:00' };
+  const canceled = { ...night, id: 3, shiftStatus: 'CANCELED' };
+  assert.deepEqual(shiftsByCalendarDay([night, midnight, canceled], '2028-02-01', '2028-02-29'), {
+    '2028-02-28': [midnight], '2028-02-29': [night],
+  });
+  assert.deepEqual(shiftsByCalendarDay([night, canceled], '2028-03-01', '2028-03-31'), { '2028-03-01': [night] });
+});

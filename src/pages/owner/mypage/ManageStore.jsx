@@ -23,6 +23,8 @@ function ManageStore() {
   const [storeList, setStoreList] = useState(null);
   const [activeId, setActiveId] = useState(null);
   const [loadError, setLoadError] = useState('');
+  const [mutating, setMutating] = useState(false);
+  const [actionError, setActionError] = useState("");
   const [deleteModal, setDeleteModal] = useState(false);
   const [deletedStore, setDeletedStore] = useState({
     storeId: "",
@@ -74,12 +76,17 @@ function ManageStore() {
   }, [addToast, deleteModal, reload]);
 
   const handleDeleteStore = async () => {
+    if (mutating) return;
+    setMutating(true);
+    setActionError("");
     try {
       await deleteOwnerStore(deletedStore.storeId);
       setDeleteModal(false);
       setDeletedStore("");
     } catch (error) {
-      console.error("요청 실패", error?.response?.status ?? "unknown");
+      setActionError(error.response?.data?.message || "소속 해제 결과를 확인하지 못했어요. 매장 목록에서 다시 확인해주세요.");
+    } finally {
+      setMutating(false);
     }
   };
 
@@ -112,6 +119,7 @@ function ManageStore() {
             current={store.storeId === activeId}
             store={store}
             onClick={() => {
+              setActionError("");
               setDeleteModal(true);
               setDeletedStore(store);
             }}
@@ -137,6 +145,7 @@ function ManageStore() {
                 <p>&apos;{deletedStore.name}&apos;을 내 매장에서</p>
                 <p>삭제할까요?</p>
               </div>
+              {actionError && <p role="alert">{actionError}</p>}
               <div className="flex flex-row w-full items-center gap-2">
                 <Button
                   className="flex flex-1/2 w-[136px] h-[33px] bg-[#fdfffe] border-[1px] border-black"
@@ -149,7 +158,7 @@ function ManageStore() {
                 </Button>
                 <Button
                   className="flex flex-1/2 w-[136px] h-[33px]"
-                  onClick={handleDeleteStore}
+                  disabled={mutating} onClick={handleDeleteStore}
                 >
                   예
                 </Button>

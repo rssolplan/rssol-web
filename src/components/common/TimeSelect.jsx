@@ -15,6 +15,8 @@ function TimeSelect({ value, onChange }) {
       onChange={(e) => onChange(e.target.value)}
       className="bg-transparent border-0 py-1 text-[14px] cursor-pointer outline-none"
     >
+      <option value="" disabled>시간 선택</option>
+      {value && !timeOptions.includes(value) && <option value={value}>{value}</option>}
       {timeOptions.map((t) => (
         <option key={t} value={t}>
           {t}

@@ -13,12 +13,13 @@ export const getSchedule = async () => {
 };
 
 //기간 지정 근무표 조회
-export const getScheduleByPeriod = async (start, end) => {
+export const getScheduleByPeriod = async (start, end, expectedStoreId) => {
   try {
     const response = await api.get("schedules/store/week", {
       params: {
         start,
         end,
+        expectedStoreId,
       },
     });
     return response.data;
@@ -29,12 +30,13 @@ export const getScheduleByPeriod = async (start, end) => {
 };
 
 //기간 지정 내 근무표 조회
-export const getMyScheduleByPeriod = async (start, end) => {
+export const getMyScheduleByPeriod = async (start, end, expectedStoreId) => {
   try {
     const response = await api.get("schedules/me/week", {
       params: {
         start,
         end,
+        expectedStoreId,
       },
     });
     return response.data;

@@ -94,7 +94,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
             if (recovered) { paramsRef.current({ plan: String(recovered.id) }, { replace: true }); setMessage('이전 요청 등록 결과를 서버에서 복구했습니다.'); }
           } catch (failure) { if (valid()) { setError(failure.message); setCreatePending(true); } }
           try {
-            const settings = await getActiveStoreSettings();
+            const settings = await getActiveStoreSettings(current.storeId);
             if (!valid()) return;
             const source = settings?.useSegments && settings.segments?.length ? settings.segments
               : settings?.openTime && settings?.closeTime ? [{ startTime: settings.openTime, endTime: settings.closeTime }] : [];
@@ -245,7 +245,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
   const myConfirmedShifts = Array.isArray(plan?.myConfirmedShifts) ? plan.myConfirmedShifts : null;
 
   if (creationScreen) {
-    const blocked = busy || loading || !owner || createPending;
+    const blocked = busy || loading || !owner || !listReady;
     const update = (index, key, value) => setSegments(rows => rows.map((row,i) => i === index ? { ...row, [key]:value } : row));
     return <div className="create-page"><TopBar title="근무표" onBack={() => navigate('/owner/calendar')} />
       <form className="create-form" onSubmit={event => { event.preventDefault(); if (!blocked) createPlan(); }}>
@@ -253,7 +253,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
         {loading && <p role="status">매장 설정을 확인하고 있어요.</p>}
         {error && <p role="alert" className="ui-notice">{error}</p>}
         {message && <p role="status">{message}</p>}
-        {!scope && !loading && <button type="button" className="secondary-action" onClick={() => setInitialRetry(value => value+1)}>매장 상태 다시 확인</button>}
+        {!listReady && !loading && <button type="button" className="secondary-action" onClick={() => setInitialRetry(value => value+1)}>매장 상태 다시 확인</button>}
         {createPending && <button type="button" className="secondary-action" disabled={busy} onClick={recoverCreate}>요청 등록 결과 확인</button>}
         <Issues items={errorIssues}/>
         <fieldset disabled={blocked}><legend>근무 기간</legend>
@@ -287,7 +287,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
       {message && <p role="status" className="schedule-success">{message}</p>}
       <Issues items={errorIssues} seats={plan?.seats} roster={plan?.roster} />
       {loading && <p role="status">서버 상태를 확인하고 있습니다...</p>}
-      {!scope && !loading && <button type="button" className="schedule-button" onClick={() => setInitialRetry(value => value + 1)}>매장 상태 다시 확인</button>}
+      {!listReady && !loading && <button type="button" className="schedule-button" onClick={() => setInitialRetry(value => value + 1)}>매장 상태 다시 확인</button>}
       {scope && <section className="schedule-panel" aria-label="근무표 요청 목록">
         {plans.length > 0 && <div className="work-summary">
           <span>{selectedId && plan ? '선택한 요청' : '최근 요청'}</span>

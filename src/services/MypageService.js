@@ -1,6 +1,6 @@
 //https://connecti.store/swagger-ui/index.html#/
 import api from "./Api.js";
-import { invalidateStoreSession } from "./session.js";
+import { getSessionVersion, invalidateStoreSession } from "./session.js";
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -22,14 +22,16 @@ export const getStaffProfile = async () => {
 //알바생 마이페이지 내 정보 수정
 export const updateStaffProfile = async (
   username,
-  email,
+  phoneNumber,
   bankId,
   accountNumber,
+  expectedStoreId,
 ) => {
   try {
     const response = await api.put("mypage/staff/profile", {
+      expectedStoreId,
       username,
-      email,
+      phoneNumber,
       bankId,
       accountNumber,
     });
@@ -51,8 +53,26 @@ export const getStaffStoreList = async () => {
   }
 };
 
+// Only re-read after an ambiguous write. Never repeat a membership mutation automatically.
+const mayHaveCommitted = (error, version) =>
+  version === getSessionVersion() && !error.__CANCEL__ &&
+  (!error.response || error.response.status >= 500);
+
+async function removeMembership(path, storeId, listStores) {
+  const version = getSessionVersion();
+  try {
+    await api.delete(path);
+  } catch (error) {
+    if (!mayHaveCommitted(error, version)) throw error;
+    const memberships = await listStores();
+    if (memberships.some(store => store.storeId === storeId)) throw error;
+  }
+  invalidateStoreSession();
+}
+
 //알바생 가게 추가
 export const addStaffStore = async (storeCode, hireDate) => {
+  const version = getSessionVersion();
   try {
     const response = await api.post("mypage/staff/stores", {
       storeCode,
@@ -60,22 +80,18 @@ export const addStaffStore = async (storeCode, hireDate) => {
     });
     return response.data;
   } catch (error) {
-    console.error("알바생 가게 추가 실패:", error?.response?.status ?? "unknown");
+    if (mayHaveCommitted(error, version)) {
+      const stores = await getStaffStoreList();
+      const joined = stores.find(store => store.storeCode === storeCode);
+      if (joined) return joined;
+    }
     throw error;
   }
 };
 
 //알바생 가게 삭제
-export const deleteStaffStore = async (storeId) => {
-  try {
-    const response = await api.delete(`mypage/staff/stores/${storeId}`);
-    invalidateStoreSession();
-    return response.data;
-  } catch (error) {
-    console.error("알바생 가게 삭제 실패:", error?.response?.status ?? "unknown");
-    throw error;
-  }
-};
+export const deleteStaffStore = storeId =>
+  removeMembership(`mypage/staff/stores/${storeId}`, storeId, getStaffStoreList);
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -99,9 +115,11 @@ export const updateOwnerProfile = async (
   username,
   email,
   businessRegistrationNumber,
+  expectedStoreId,
 ) => {
   try {
     const response = await api.put("mypage/owner/profile", {
+      expectedStoreId,
       username,
       email,
       businessRegistrationNumber,
@@ -125,9 +143,10 @@ export const getOwnerStore = async () => {
 };
 
 //사장님 마이페이지 내 가게 수정
-export const updateOwnerStore = async (name, address, phoneNumber) => {
+export const updateOwnerStore = async (name, address, phoneNumber, expectedStoreId) => {
   try {
     const response = await api.put("mypage/owner/store", {
+      expectedStoreId,
       name,
       address,
       phoneNumber,
@@ -174,16 +193,8 @@ export const addOwnerStore = async (
 };
 
 //사장님 가게 삭제
-export const deleteOwnerStore = async (storeId) => {
-  try {
-    const response = await api.delete(`mypage/owner/stores/${storeId}`);
-    invalidateStoreSession();
-    return response.data;
-  } catch (error) {
-    console.error("사장님 가게 삭제 실패:", error?.response?.status ?? "unknown");
-    throw error;
-  }
-};
+export const deleteOwnerStore = storeId =>
+  removeMembership(`mypage/owner/stores/${storeId}`, storeId, getOwnerStoreList);
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -204,12 +215,16 @@ export const getActiveStore = async () => {
 
 //활성 매장 변경
 export const changeActiveStore = async (storeId) => {
+  const version = getSessionVersion();
+  let active;
   try {
     const response = await api.patch(`mypage/active-store/${storeId}`);
-    invalidateStoreSession();
-    return response.data;
+    active = response.data;
   } catch (error) {
-    console.error("활성 매장 변경 실패:", error?.response?.status ?? "unknown");
-    throw error;
+    if (!mayHaveCommitted(error, version)) throw error;
+    active = await getActiveStore();
+    if (active.storeId !== storeId) throw error;
   }
+  invalidateStoreSession();
+  return active;
 };

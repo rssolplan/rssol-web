@@ -33,7 +33,7 @@ function InfoBox({ head, myData, onDataUpdate, role }) {
     if (saving) return;
     setSaving(true); setError("");
     try { await onDataUpdate(tempData); setIsEdit(false); }
-    catch { setError("저장 결과를 확인하지 못했어요. 내 정보를 다시 확인해 주세요."); }
+    catch (cause) { setError(cause.message || "저장 결과를 확인하지 못했어요. 내 정보를 다시 확인해 주세요."); }
     finally { setSaving(false); }
   };
 
@@ -52,11 +52,9 @@ function InfoBox({ head, myData, onDataUpdate, role }) {
             {saving ? "저장 중…" : "수정완료"}
           </button>
         ) : (
-          <PencilIcon
-            className="cursor-pointer"
-            filled={true}
-            onClick={() => setIsEdit(true)}
-          />
+          <button type="button" aria-label={head + " 수정"} onClick={() => setIsEdit(true)}>
+            <PencilIcon filled={true} />
+          </button>
         )}
       </div>
       <div className="flex flex-col w-full gap-3">

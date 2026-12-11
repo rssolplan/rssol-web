@@ -1,3 +1,4 @@
+import BankSelect from "./BankSelect.jsx";
 import { useState, useEffect } from "react";
 import CopyIcon from "../../assets/icons/CopyIcon.jsx";
 import MessageModal from "../common/MessageModal.jsx";
@@ -6,93 +7,10 @@ function InfoItem({ data, isEdit = false, onUpdate }) {
   const [value, setValue] = useState(data.content);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  const [selectedKey, setSelectedKey] = useState(data.id);
 
   useEffect(() => {
     setValue(data.content);
   }, [data.content]);
-
-  //은행 드롭다운
-  const items = [
-    {
-      label: "국민은행",
-      key: 1,
-    },
-    {
-      label: "신한은행",
-      key: 2,
-    },
-    {
-      label: "우리은행",
-      key: 3,
-    },
-    {
-      label: "하나은행",
-      key: 4,
-    },
-    {
-      label: "농협은행",
-      key: 5,
-    },
-    {
-      label: "기업은행",
-      key: 6,
-    },
-    {
-      label: "카카오은행",
-      key: 7,
-    },
-    {
-      label: "토스은행",
-      key: 8,
-    },
-  ];
-  const DropDown = () => {
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-
-    return (
-      <div className="relative">
-        <div
-          className={`flex w-[70px] items-center justify-center py-[2px] bg-white gap-1 cursor-pointer 
-            ${
-              dropdownOpen
-                ? "border border-b-[#87888c] rounded-t-[12px]"
-                : "border rounded-full"
-            }`}
-          onClick={() => setDropdownOpen(!dropdownOpen)}
-        >
-          <span className="text-[12px] font-[400]">
-            {items.find((item) => item.key === selectedKey)?.label}
-          </span>
-          {/* <CaretDownFilled
-            style={{
-              fontSize: "12px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          /> */}
-        </div>
-        {dropdownOpen && (
-          <div className="absolute left-0 top-full mt-0 w-[70px] border border-t-0 rounded-b-[12px] overflow-hidden z-10">
-            {items.map((item) => (
-              <div
-                key={item.key}
-                className="flex items-center justify-center w-full py-[2px] bg-white hover:bg-gray-100 cursor-pointer"
-                onClick={() => {
-                  setSelectedKey(item.key);
-                  onUpdate(data.title, value, item.key);
-                  setDropdownOpen(false);
-                }}
-              >
-                <span className="text-[12px] font-[400]">{item.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  };
 
   const handleCopy = async () => {
     if (!value) return;
@@ -118,7 +36,7 @@ function InfoItem({ data, isEdit = false, onUpdate }) {
     }
     if (onUpdate) {
       if (data.title === "은행 계좌번호")
-        onUpdate(data.title, newValue, selectedKey);
+        onUpdate(data.title, newValue, data.id);
       else onUpdate(data.title, newValue);
     }
   };
@@ -152,17 +70,18 @@ function InfoItem({ data, isEdit = false, onUpdate }) {
             if (data.title === "은행 계좌번호") {
               return isEdit ? (
                 <div className="flex flex-row items-center gap-2">
-                  <DropDown />
+                  <BankSelect value={data.id} onChange={id => onUpdate(data.title, value, id)} />
                   <input
                     className="text-black text-[18px] font-[600]"
-                    value={value}
+                    aria-label={data.title}
+                    value={value ?? ""}
                     onChange={handleChange}
                   />
                 </div>
               ) : (
                 <div className="flex flex-row items-center gap-2">
                   <p className="text-black text-[18px] font-[600]">
-                    {`${items[selectedKey - 1].label} ${data.content}`}
+                    {data.content ? [data.bankName, data.content].filter(Boolean).join(" ") : "미등록"}
                   </p>
                 </div>
               );
@@ -170,7 +89,8 @@ function InfoItem({ data, isEdit = false, onUpdate }) {
               return (
                 <input
                   className="text-black text-[18px] font-[600]"
-                  value={value}
+                  aria-label={data.title}
+                    value={value ?? ""}
                   disabled={!isEdit}
                   onChange={handleChange}
                 />

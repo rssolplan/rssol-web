@@ -127,24 +127,27 @@ function OwnerPage() {
 
   //내정보수정
   const handleMyDataUpdate = async (updatedData) => {
-    await updateOwnerProfile(
+    const saved = await updateOwnerProfile(
         updatedData[0].content,
         updatedData[1].content,
         updatedData[2].content,
+        activeStore.storeId,
       );
-    setMydata(updatedData);
-    setUsername(updatedData[0].content);
+    setMydata(buildMydata(saved.username, saved.email, saved.businessRegistrationNumber));
+    setUsername(saved.username);
 
   };
 
   //가게정보 수정
   const handleStoreDataUpdate = async (updatedData) => {
-    await updateOwnerStore(
+    const saved = await updateOwnerStore(
         updatedData[1].content,
         updatedData[2].content,
         updatedData[3].content,
+        activeStore.storeId,
       );
-    setStoredata(updatedData);
+    setActiveStore(previous => ({ ...previous, name: saved.name }));
+    setStoredata(buildStoredata(saved.storeCode, saved.name, saved.address, saved.phoneNumber, updatedData[4].content));
   };
 
   //로그아웃

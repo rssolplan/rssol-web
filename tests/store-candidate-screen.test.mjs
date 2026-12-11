@@ -140,6 +140,7 @@ function onboardingScreen({ saved = new Map(), initialUser, manage = false, rout
     "react-router-dom": { useNavigate: () => navigate },
     "../../services/AuthService.js": { logout: async () => {} },
     "../../services/OnboardingService.js": { onboardingStaff: async () => { calls.push(["staff"]); } },
+    "../../components/mypage/BankSelect.jsx": { default: "BankSelect" },
     "../../components/mypage/StoreCandidateEditor.jsx": { default: "StoreCandidateEditor" },
     "../../hooks/useOwnerRegistration.js": { default: useOwnerRegistration },
     "../../services/storeCandidateDraft.js": drafts,

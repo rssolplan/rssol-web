@@ -65,21 +65,11 @@ function StoreSettings() {
   const loadedVersion = useRef(null);
 
   // 스케줄 정보
-  const [operatingHours, setOperatingHours] = useState({
-    start: "09:00",
-    end: "22:00",
-  });
-  const [partTimeEnabled, setPartTimeEnabled] = useState(true);
-  const [partTimes, setPartTimes] = useState([
-    createPartTime("09:00", "14:00", getPartTimeLabel(0)),
-    createPartTime("14:00", "18:00", getPartTimeLabel(1)),
-    createPartTime("18:00", "22:00", getPartTimeLabel(2)),
-  ]);
-  const [breakTimeEnabled, setBreakTimeEnabled] = useState(true);
-  const [breakTime, setBreakTime] = useState({
-    start: "14:00",
-    end: "15:00",
-  });
+  const [operatingHours, setOperatingHours] = useState({ start: "", end: "" });
+  const [partTimeEnabled, setPartTimeEnabled] = useState(false);
+  const [partTimes, setPartTimes] = useState([]);
+  const [breakTimeEnabled, setBreakTimeEnabled] = useState(false);
+  const [breakTime, setBreakTime] = useState({ start: "", end: "" });
 
   const load = useCallback(() => {
     if (saveLock.current) return;
@@ -90,10 +80,13 @@ function StoreSettings() {
     setStoreId(null); setStoreName(""); setStoreAddress(""); setSavedAddress(""); setStorePhone("");
     setBusinessNumber(""); setOwnerName(""); setOwnerEmail("");
     setStoreState("loading"); setStoreError(""); setProfileState("loading"); setScheduleState("loading"); setSaveMessage("");
+    setOperatingHours({start: "", end: ""}); setPartTimes([]); setPartTimeEnabled(false);
+    setBreakTime({start: "", end: ""}); setBreakTimeEnabled(false);
+    const storeRequest = getOwnerStore();
     // A profile failure must not hide or prevent loading the store's location.
     void (async () => {
       try {
-        const store = await getOwnerStore();
+        const store = await storeRequest;
         if (!valid()) return;
         if (!Number.isSafeInteger(store?.storeId) || store.storeId <= 0)
           throw new Error("매장 식별 정보를 확인하지 못했습니다. 현재 매장을 다시 확인해 주세요.");
@@ -116,17 +109,21 @@ function StoreSettings() {
     })();
     void (async () => {
       try {
-        const settings = await getActiveStoreSettings();
+        const store = await storeRequest;
+        if (!valid() || !Number.isSafeInteger(store?.storeId)) return;
+        const settings = await getActiveStoreSettings(store.storeId);
         if (!valid()) return;
         if (settings) {
           if (settings.openTime && settings.closeTime) setOperatingHours({ start: settings.openTime.slice(0, 5), end: settings.closeTime.slice(0, 5) });
-          setPartTimeEnabled(settings.useSegments ?? true);
+          setPartTimeEnabled(Boolean(settings.useSegments));
           if (settings.segments?.length) setPartTimes(settings.segments.map((seg, index) => createPartTime(seg.startTime.slice(0, 5), seg.endTime.slice(0, 5), getPartTimeLabel(index))));
           setBreakTimeEnabled(settings.hasBreakTime ?? false);
           if (settings.breakStartTime && settings.breakEndTime) setBreakTime({ start: settings.breakStartTime.slice(0, 5), end: settings.breakEndTime.slice(0, 5) });
         }
         setScheduleState("ready");
-      } catch { if (valid()) setScheduleState("error"); }
+      } catch (error) {
+        if (valid()) setScheduleState(error.response?.status === 404 ? "unconfigured" : "error");
+      }
     })();
   }, []);
 
@@ -164,13 +161,13 @@ function StoreSettings() {
 
   const handleSubmit = async () => {
     if (saveLock.current || storeState !== "ready" || loadedVersion.current !== getSessionVersion() ||
-        (activeTab === "schedule" && scheduleState !== "ready")) return;
+        (activeTab === "schedule" && !["ready", "unconfigured"].includes(scheduleState))) return;
     saveLock.current = true; setSaving(true); setSaveMessage("");
     const current = request.current, version = getSessionVersion();
     const valid = () => mounted.current && current === request.current && version === getSessionVersion();
     try {
       if (activeTab === "info") {
-        const result = await updateOwnerStore(storeName, storeAddress, storePhone);
+        const result = await updateOwnerStore(storeName, storeAddress, storePhone, storeId);
         if (!valid()) return;
         if (result?.storeId !== storeId) throw new Error("저장한 매장 정보를 확인하지 못했습니다. 다시 조회해 주세요.");
         setStoreAddress(result.address || ""); setSavedAddress(result.address || "");
@@ -178,12 +175,18 @@ function StoreSettings() {
         setSaveMessage("매장 정보를 저장했습니다. 매장 위치는 아래에서 확인한 뒤 ‘매장 위치 저장’을 따로 눌러 주세요.");
         if (profileState === "ready") {
           try {
-            await updateOwnerProfile(ownerName, ownerEmail, businessNumber);
+            await updateOwnerProfile(ownerName, ownerEmail, businessNumber, storeId);
           } catch {
             if (valid()) setSaveMessage("매장 정보와 주소는 저장했지만 사업자 정보 저장에 실패했습니다. 다시 시도해 주세요. 매장 위치는 별도로 저장해야 합니다.");
           }
         }
       } else {
+        if (!operatingHours.start || !operatingHours.end ||
+            (partTimeEnabled && (!partTimes.length || partTimes.some(row => !row.start || !row.end))) ||
+            (breakTimeEnabled && (!breakTime.start || !breakTime.end))) {
+          setSaveMessage("운영 시간과 사용 중인 구간의 시작·종료 시간을 입력해 주세요.");
+          return;
+        }
         await updateActiveStoreSettings({
           openTime: operatingHours.start,
           closeTime: operatingHours.end,
@@ -194,7 +197,8 @@ function StoreSettings() {
           hasBreakTime: breakTimeEnabled,
           breakStartTime: breakTimeEnabled ? breakTime.start : null,
           breakEndTime: breakTimeEnabled ? breakTime.end : null,
-        });
+        }, storeId);
+        if (valid()) setScheduleState("ready");
         if (valid()) setSaveMessage("스케줄 설정을 저장했습니다. 매장 위치 저장과는 별개입니다.");
       }
     } catch (error) {
@@ -284,6 +288,7 @@ function StoreSettings() {
         {activeTab === "schedule" && (
           <div className="flex flex-col gap-6 w-full">
             {scheduleState === "loading" ? <p role="status">스케줄 설정을 불러오는 중입니다.</p> : null}
+            {scheduleState === "unconfigured" ? <p>등록된 운영 시간이 없습니다. 시간을 입력하고 저장해 주세요.</p> : null}
             {scheduleState === "error" ? <div><p role="alert">스케줄 설정을 불러오지 못했습니다. 다시 조회한 뒤 저장해 주세요.</p><button type="button" className="rssol-registration-button" onClick={load} disabled={saving}>정보 다시 조회</button></div> : null}
             {/* 매장 운영 시간 */}
             <div className="flex items-center gap-2">
@@ -401,7 +406,7 @@ function StoreSettings() {
           {saveMessage ? <p role="status" className="text-sm w-full">{saveMessage}</p> : null}
           <button type="button"
             onClick={handleSubmit}
-            disabled={saving || storeState !== "ready" || (activeTab === "schedule" && scheduleState !== "ready")}
+            disabled={saving || storeState !== "ready" || (activeTab === "schedule" && !["ready", "unconfigured"].includes(scheduleState))}
             className="rssol-registration-button rssol-registration-button--primary"
           >
             {saving ? "저장 중..." : activeTab === "info" ? "매장 정보 저장" : "스케줄 설정 저장"}
