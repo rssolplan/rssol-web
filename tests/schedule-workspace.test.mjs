@@ -305,3 +305,26 @@ test('discard mismatched preview results and prevent preview from writing an out
   assert.equal(s.values.size, 0);
   assert.ok(!s.calls.some(c => c[0] === 'POST'));
 });
+
+test('an older server permits explicit request review only, and permission errors never fall back', async () => {
+  const s = screen({ desktop: true, selected: false, empty: true, creationScreen: true });
+  await s.flush();
+  s.change('요청 시작일', '2026-12-14');
+  s.change('요청 종료일', '2026-12-15');
+  s.change('시간대 1 필요 인원', '1');
+  const submit = async () => {
+    s.form().props.onSubmit({ preventDefault() {} });
+    await s.flush();
+  };
+  await submit();
+  s.services.previewSchedulePlan = async () => { throw { response: { status: 403 } }; };
+  await submit();
+  assert.equal(s.form().props['data-stage'], 2);
+  s.services.previewSchedulePlan = async () => { throw { response: { status: 405 } }; };
+  await submit();
+  assert.equal(s.form().props['data-stage'], 3);
+  assert.ok(s.hasText('가능시간 요청 확인'));
+  assert.ok(!s.calls.some(c => c[0] === 'POST'));
+  await submit();
+  assert.equal(s.calls.filter(c => c[0] === 'POST').length, 1);
+});

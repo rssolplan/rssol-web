@@ -198,8 +198,19 @@ export default function ScheduleWorkspace({ creationScreen = false, calendarStat
     createPage.current?.scrollTo(0, 0);
   };
   const preview = (variant = 0) => run(async valid => {
-    const result = await previewSchedulePlan({ ...requestBody(), variant,
-      commonWeeklyCapMinutes: previewCap === '' ? null : weeklyHoursToMinutes(previewCap) });
+    const body = { ...requestBody(), variant,
+      commonWeeklyCapMinutes: previewCap === '' ? null : weeklyHoursToMinutes(previewCap) };
+    let result;
+    try {
+      result = await previewSchedulePlan(body);
+    } catch (failure) {
+      // The web client can roll out before the preview endpoint. Never send a write on fallback.
+      if (!valid()) return;
+      if (![404, 405].includes(failure.response?.status)) throw failure;
+      setEstimate(null);
+      goTo(3);
+      return;
+    }
     if (!valid()) return;
     if (result?.storeId !== scope.storeId || result.startDate !== startDate || result.endDate !== endDate ||
         !Array.isArray(result.seats) || !Array.isArray(result.roster) || !Array.isArray(result.candidate?.assignments))
@@ -328,6 +339,15 @@ export default function ScheduleWorkspace({ creationScreen = false, calendarStat
           </label>
           <button type="button" className="secondary-action mobile-step" disabled={blocked} onClick={()=>preview()}>배정 미리보기</button>
         </fieldset>
+        {stage === 3 && !estimate && <section className="plan-estimate">
+          <h2>가능시간 요청 확인</h2>
+          <p className="ui-notice">현재 서버에서 예상 배정을 볼 수 없어요. 입력 내용을 확인한 뒤 직원에게 가능시간을 요청할 수 있어요.</p>
+          <p>{startDate} – {endDate}</p>
+          <ul>{segments.map(({startTime, endTime, requiredStaff}, i) => <li key={i}>
+            {startTime.slice(0,5)} – {endTime < startTime ? '익일 ' : ''}{endTime.slice(0,5)} · {requiredStaff}명
+          </li>)}</ul>
+          <button type="button" className="secondary-action" disabled={blocked} onClick={()=>preview()}>미리보기 다시 시도</button>
+        </section>}
         {estimate && <Estimate result={estimate} busy={blocked} reroll={()=>preview((estimate.variant+1)%Math.min(200,estimate.roster.length))}/>}
         <div className="create-submit">
           <p className={stage===3?'':'mobile-step'}>직원에게 가능시간을 요청해요. 배정안을 검토한 뒤 근무표를 확정할 수 있어요.</p>
