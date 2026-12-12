@@ -48,6 +48,7 @@ def run():
             posted.append((p,route.request.method));status=503;body={'message':'검증용 요청 결과 확인 필요'}
         elif flags['failure'] and p=='schedules/store/week':status=503;body={'message':'기간 조회 일시 실패'}
         elif p=='schedule-plans':body=[plan,generated,closed]
+        elif p.endswith('/availability-draft'):body={'sourcePlanId':None,'blocks':[],'exceedsBlockLimit':False}
         elif p=='schedule-plans/9':body=plan
         elif p=='schedule-plans/11':body=generated
         elif p=='schedule-plans/10':body=closed
@@ -267,7 +268,7 @@ def run():
                     pg.get_by_role('button',name='마지막 시간대 삭제').scroll_into_view_if_needed()
                     assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     assert pg.locator('.slot-row').evaluate_all('(rows)=>rows.every(r=>r.scrollWidth<=r.clientWidth+1)')
-                    submit=pg.get_by_role('button',name='시간표 생성',exact=True);assert submit.bounding_box()['y']+submit.bounding_box()['height']<=pg.viewport_size['height']+1
+                    submit=pg.get_by_role('button',name='스케줄 입력 요청',exact=True);assert submit.bounding_box()['y']+submit.bounding_box()['height']<=pg.viewport_size['height']+1
                     shot('slots8-'+str(width))
                 for i in range(7):pg.get_by_role('button',name='마지막 시간대 삭제').click()
                 assert pg.locator('input[type=time]').count()==2
@@ -280,7 +281,7 @@ def run():
                     visit('/owner/calendar');pg.get_by_role('button',name=mode,exact=True).click()
                     pg.get_by_role('link',name='시간표 생성').click();pg.get_by_label('요청 시작일').wait_for()
                     assert pg.url.endswith('/owner/schedule/add')
-                    bounds=pg.get_by_role('button',name='시간표 생성',exact=True).bounding_box()
+                    bounds=pg.get_by_role('button',name='스케줄 입력 요청',exact=True).bounding_box()
                     assert bounds['y']+bounds['height']>=pg.viewport_size['height']-50
                 visit('/employee/calendar','employee');assert not pg.get_by_role('button',name='월간',exact=True).count()
                 tests.append('직원 화면 일간·주간만 노출')

@@ -40,6 +40,25 @@ export function buildPlanAvailability(blocks) {
   return normalized;
 }
 
+export function getPartTimeLabel(index) {
+  return ['오픈', '미들', '마감'][index] || `구간 ${index + 1}`;
+}
+
+function requestTimeValue(value) {
+  return typeof value === 'string' ? value.replace(/^(\d{2}:\d{2}):00$/, '$1') : '';
+}
+
+export function requestSegmentsFor(settings) {
+  const useParts = settings?.useSegments && settings.segments?.length;
+  const source = useParts ? settings.segments : [{ startTime: settings?.openTime, endTime: settings?.closeTime }];
+  return source.map(({ startTime, endTime }, index) => ({
+    ...(useParts ? { label: getPartTimeLabel(index) } : {}),
+    startTime: requestTimeValue(startTime),
+    endTime: requestTimeValue(endTime),
+    requiredStaff: '',
+  }));
+}
+
 export function buildPlanSegments(segments) {
   if (!Array.isArray(segments) || !segments.length) throw new Error('필요한 근무 시간대를 한 개 이상 입력해 주세요.');
   const normalized = segments.map(segment => {
@@ -55,10 +74,46 @@ export function buildPlanSegments(segments) {
 }
 
 export function weeklyHoursToMinutes(value) {
-  const minutes = Number(value) * 60;
-  if (String(value ?? '').trim() === '' || !Number.isSafeInteger(minutes) || minutes < 0 || minutes > 7 * 24 * 60)
+  const hours = Number(value);
+  const minutes = Math.round(hours * 60);
+  if (String(value ?? '').trim() === '' || !Number.isSafeInteger(minutes) ||
+      hours !== minutes / 60 || minutes < 0 || minutes > 7 * 24 * 60)
     throw new Error('주간 근무 상한을 0~168시간 이내로 입력해 주세요. 0시간은 배정하지 않는다는 뜻입니다.');
   return minutes;
+}
+
+const memberCap = (policy, id) => policy?.weeklyCapMinutesByMember?.[id] ?? policy?.commonWeeklyCapMinutes;
+const hoursField = minutes => minutes == null ? '' : String(minutes / 60);
+
+export function weeklyCapFields(policy, roster) {
+  const common = policy?.commonWeeklyCapMinutes;
+  const hasOverrides = roster.some(({ memberId }) => memberCap(policy, memberId) !== common);
+  return {
+    capMode: policy && (common == null || hasOverrides) ? 'individual' : 'common',
+    commonCap: hoursField(common),
+    perCap: Object.fromEntries(roster.map(({ memberId }) => [memberId, hoursField(memberCap(policy, memberId))])),
+  };
+}
+
+export function buildWeeklyPolicy(editor, roster) {
+  if (editor.capMode === 'common')
+    return { commonWeeklyCapMinutes: weeklyHoursToMinutes(editor.commonCap), weeklyCapMinutesByMember: {} };
+  return {
+    commonWeeklyCapMinutes: null,
+    weeklyCapMinutesByMember: Object.fromEntries(roster.map(({ memberId }) =>
+      [memberId, weeklyHoursToMinutes(editor.perCap[memberId])])),
+  };
+}
+
+export function weeklyPolicyChanged(editor, saved, roster) {
+  if (!saved) return false;
+  try {
+    const draft = buildWeeklyPolicy(editor, roster);
+    if (!roster.length) return draft.commonWeeklyCapMinutes !== saved.commonWeeklyCapMinutes;
+    return roster.some(({ memberId }) => memberCap(draft, memberId) !== memberCap(saved, memberId));
+  } catch {
+    return true;
+  }
 }
 
 export function planDateTimeLabel(value) {

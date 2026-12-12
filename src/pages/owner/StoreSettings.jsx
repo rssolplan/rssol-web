@@ -12,6 +12,7 @@ import {
   updateOwnerProfile,
 } from "../../services/MypageService.js";
 
+import { getPartTimeLabel } from "../../services/schedulePlanDraft.js";
 import PillToggle from "../../components/common/PillToggle.jsx";
 import TopBar from "../../components/layout/header/TopBar.jsx";
 import TimeRangeSelect from "../../components/common/TimeRangeSelect.jsx";
@@ -31,13 +32,6 @@ const createPartTime = (start, end, label = "") => ({
   label,
 });
 
-// 파트 타임 라벨
-const getPartTimeLabel = (index) => {
-  if (index === 0) return "오픈";
-  if (index === 1) return "미들";
-  if (index === 2) return "마감";
-  return `구간 ${index + 1}`;
-};
 
 function StoreSettings() {
   const navigate = useNavigate();

@@ -1,5 +1,7 @@
 {
   "checks": [
+    "ordinary owner home remains usable with demo status 403,404,503",
+    "ordinary onboarding remains usable with demo status 403,404,503 without any POST",
     "new Kakao user creates exactly one dedicated demo store without ordinary registration or typed confirmation",
     "auth/me refetch redirects new owner to owner home with original Kakao session",
     "null phone and business registration number show as unregistered",

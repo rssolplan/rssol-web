@@ -158,7 +158,7 @@ async function mount(initial = status, options = {}) {
   const screen = screenRuntime(); let invalidations = 0, submits = 0, cleanup = 0, switched = null, finish;
   const submissionArgs = [], loads = [], availability = [];
   const client = {
-    async load(storeId) { loads.push(storeId); return initial; }, pending() { return null; }, async recover() { return null; },
+    async load(storeId) { loads.push(storeId); if (options.loadFailure) throw options.loadFailure; return initial; }, pending() { return null; }, async recover() { return null; },
     async submit(...args) {
       submits++; submissionArgs.push(args);
       if (options.failure) throw options.failure;
@@ -187,6 +187,16 @@ test('UI hides demo panel for ordinary or disabled stores', async () => {
     const s = await mount(state);
     assert.equal(s.screen.hasButton('시연 데이터 초기화'), false);
     assert.equal(s.screen.hasText('시연용'), false);
+  }
+});
+
+test('missing or forbidden demo API hides the panel and permits ordinary onboarding; outages remain recoverable', async () => {
+  for (const statusCode of [403, 404, 503]) {
+    const s = await mount(status, { loadFailure: Object.assign(Error('unavailable'), { response: { status: statusCode } }) });
+    assert.equal(s.screen.hasText('시연용'), false);
+    assert.equal(s.screen.hasButton('시연 데이터 초기화'), false);
+    assert.ok(s.availability.includes(statusCode === 503 ? 'error' : 'unavailable'));
+    assert.equal(s.submits, 0);
   }
 });
 

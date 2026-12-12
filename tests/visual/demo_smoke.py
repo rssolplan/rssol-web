@@ -14,20 +14,23 @@ class Handler(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(W/'dist')))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 origin='http://127.0.0.1:'+str(server.server_port)
-state={'revision':2,'employeeRevision':None,'resetCount':0,'exchanges':0,'eligible':True,'lastOperationId':None,'newCreated':False,'bootstrapCount':0,'resetPinConfigured':True}
+state={'revision':2,'employeeRevision':None,'resetCount':0,'exchanges':0,'eligible':True,'lastOperationId':None,'newCreated':False,'bootstrapCount':0,'resetPinConfigured':True,'demoStatusError':0}
 FAKE_PIN='6841'  # Unrelated synthetic value. Never use an operational reset password in fixtures.
 errors=[];requests=[]
 def fixture(route):
     request=route.request; path=urlsplit(request.url).path.removeprefix('/api/'); employee=request.headers.get('authorization')=='Bearer synthetic-staff'; method=request.method
-    newcomer=request.headers.get('authorization')=='Bearer synthetic-new'; unregistered=newcomer and not state['newCreated']
+    newcomer=request.headers.get('authorization')=='Bearer synthetic-new'; legacy=request.headers.get('authorization')=='Bearer synthetic-legacy'; unregistered=legacy or newcomer and not state['newCreated']
     requests.append((method,path,'employee' if employee else 'new-owner' if newcomer else 'owner'))
-    position='STAFF' if employee else 'GUEST' if unregistered else 'OWNER'; userId=101 if employee else 32 if newcomer else 12
+    position='STAFF' if employee else 'GUEST' if unregistered else 'OWNER'; userId=101 if employee else 44 if legacy else 32 if newcomer else 12
     status=200;data=[]
     store={'storeId':7,'name':'요거트월드 마포점','position':position,'storeCode':'DEMOCAFE','employmentStatus':'HIRED','address':'서울특별시 마포구 도화길 27, 1층','phoneNumber':None}
     demo={'enabled':True,'eligible':state['eligible'],'canCreate':unregistered,'canReset':not unregistered and state['resetPinConfigured'],'resetPinConfigured':state['resetPinConfigured'],'resetPinRequired':True,'storeId':None if unregistered else 7,'storeName':store['name'],'seedVersion':'alsol-cafe-v1','revision':state['revision'],'anchorDate':None if unregistered else '2026-12-12','historyMonth':'2026-12','locationConfigured':False,'lastOperationId':state['lastOperationId'],'summary':None if unregistered else {'staffCount':6,'workShiftCount':43,'attendanceCount':30},'personas':[] if unregistered else [{'memberId':201,'userId':101,'name':'김서아 (시연)'},{'memberId':202,'userId':102,'name':'이민준 (시연)'}]}
     if employee and state['employeeRevision']!=state['revision']:
         route.fulfill(status=401,json={'message':'시연이 초기화됐습니다.'});return
-    if path=='demo/status':data={'data':demo}
+    if path=='demo/status':
+        if state['demoStatusError']:
+            route.fulfill(status=state['demoStatusError'],json={'message':'시연 API를 사용할 수 없습니다.'});return
+        data={'data':demo}
     elif path=='demo/bootstrap':
         body=request.post_data_json
         assert newcomer and unregistered and set(body)=={'operationId','confirmation'} and body['confirmation']=='알솔 데모 생성'
@@ -55,6 +58,26 @@ def fixture(route):
     route.fulfill(status=status,json=data)
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('RSSOL_VISUAL_CHROME'),args=['--no-sandbox'])
+    for status_code in [403,404,503]:
+        state['demoStatusError']=status_code
+        compatibility=browser.new_context(viewport={'width':430,'height':932},locale='ko-KR',timezone_id='Asia/Seoul')
+        compatibility.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') or route.request.url=='about:blank' else route.abort())
+        compatibility.route('**/api/**',fixture)
+        page=compatibility.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(origin+'/login');page.evaluate("localStorage.setItem('accessToken','synthetic-owner');localStorage.setItem('userId','12')")
+        with page.expect_response(lambda res:'/api/demo/status' in res.url):page.goto(origin+'/owner')
+        page.get_by_role('heading',name='오늘의 근무',exact=True).wait_for()
+        assert page.locator('.demo-panel').count()==0
+        page.evaluate("localStorage.clear();localStorage.setItem('accessToken','synthetic-legacy');localStorage.setItem('userId','44')")
+        with page.expect_response(lambda res:'/api/demo/status' in res.url):page.goto(origin+'/onboarding')
+        if status_code==503:page.get_by_role('button',name='일반 매장 직접 등록하기',exact=True).click()
+        page.get_by_role('button',name=re.compile('^사장님')).click()
+        page.get_by_role('button',name='사장님으로 계속하기',exact=True).click()
+        page.get_by_role('heading',name='매장을 등록해 주세요',exact=True).wait_for()
+        assert page.get_by_label('매장 전화번호',exact=True).is_visible()
+        assert not any(method=='POST' for method,path,actor in requests)
+        compatibility.close()
+    state['demoStatusError']=0
     signup_context=browser.new_context(viewport={'width':430,'height':932},locale='ko-KR',timezone_id='Asia/Seoul')
     signup_context.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') or route.request.url=='about:blank' else route.abort())
     signup_context.route('**/api/**',fixture)
@@ -137,7 +160,7 @@ with sync_playwright() as p:
     assert state['exchanges']==1
     assert errors==[],errors
     assert state['resetCount']==1
-    output={'checks':['new Kakao user creates exactly one dedicated demo store without ordinary registration or typed confirmation','auth/me refetch redirects new owner to owner home with original Kakao session','null phone and business registration number show as unregistered','desktop owner navigation coexists with demo panel at 1440px','owner panel and data counts','masked password input and wrong-password rejection requiring fresh input','password input preserves upstream Pretendard font-family','password absent from browser persistent storage','360px dialog without horizontal overflow','one successful reset','separate employee tab and private sessionStorage','fragment erased','no owner Authorization on exchange','reset invalidates employee session without owner fallback','missing server password disables reset but preserves employee filming','ordinary-store panel hidden','native WebView exchange blocked'],'browserErrors':errors,'bootstrapPosts':state['bootstrapCount'],'successfulResets':state['resetCount'],'exchanges':state['exchanges'],'scope':'Synthetic HTTP fixtures only; this check does not establish live AWS deployment, Kakao signup or data reset.'}
+    output={'checks':['ordinary owner home remains usable with demo status 403,404,503','ordinary onboarding remains usable with demo status 403,404,503 without any POST','new Kakao user creates exactly one dedicated demo store without ordinary registration or typed confirmation','auth/me refetch redirects new owner to owner home with original Kakao session','null phone and business registration number show as unregistered','desktop owner navigation coexists with demo panel at 1440px','owner panel and data counts','masked password input and wrong-password rejection requiring fresh input','password input preserves upstream Pretendard font-family','password absent from browser persistent storage','360px dialog without horizontal overflow','one successful reset','separate employee tab and private sessionStorage','fragment erased','no owner Authorization on exchange','reset invalidates employee session without owner fallback','missing server password disables reset but preserves employee filming','ordinary-store panel hidden','native WebView exchange blocked'],'browserErrors':errors,'bootstrapPosts':state['bootstrapCount'],'successfulResets':state['resetCount'],'exchanges':state['exchanges'],'scope':'Synthetic HTTP fixtures only; this check does not establish live AWS deployment, Kakao signup or data reset.'}
     (OUT/'browser-check.json').write_text(json.dumps(output,ensure_ascii=False,indent=2))
     print(json.dumps(output,ensure_ascii=False))
     browser.close()

@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
-export default function TopBar({ title, onBack }) {
+export default function TopBar({ title, onBack, children }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const back =
@@ -22,6 +22,7 @@ export default function TopBar({ title, onBack }) {
         <ChevronLeft size={20} />
       </button>
       <strong>{title}</strong>
+      {children}
     </header>
   );
 }

@@ -197,6 +197,17 @@ test('uncertain ordinary registration blocks demo bootstrap until the old result
   assert.equal(s.calls.filter(call => call[0] === 'post').length, 0);
 });
 
+test('ordinary onboarding remains accessible when the demo API is unsupported or temporarily unavailable', async () => {
+  for (const demoAvailability of ['unavailable', 'error']) {
+    const s = onboardingScreen({ demoAvailability }); await s.flush();
+    if (demoAvailability === 'error') { s.button('일반 매장 직접 등록하기').props.onClick(); s.render(); }
+    assert.ok(s.find(node => node.type === 'RoleButton'));
+    await s.fillOwner();
+    assert.ok(s.button('입력 완료'));
+    assert.equal(s.calls.filter(call => call[0] === 'post').length, 0);
+  }
+});
+
 test("actual owner onboarding rejects unconfirmed coordinates and locks same-tick double registration", async () => {
   const s = onboardingScreen(); await s.flush(); await s.fillOwner({ confirmed: false });
   assert.ok(s.find(node => node.type === "StoreCandidateEditor")); assert.equal(s.calls.length, 0);

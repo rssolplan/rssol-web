@@ -63,11 +63,11 @@ export default function DemoResetPanel({ userId, storeId, blocked = false, onAva
           const found = await demoClient.recover(userId, storeId, valid);
           if (valid() && found) await finish(found);
         }
-      } catch {
+      } catch (failure) {
         // Ordinary stores do not gain a demo control when availability is unverified.
         if (valid()) {
           setError('시연 기능 상태를 확인하지 못했어요. 화면을 다시 열어 주세요.');
-          onAvailabilityChange?.('error');
+          onAvailabilityChange?.([403, 404].includes(failure.response?.status) ? 'unavailable' : 'error');
         }
       }
     })();
