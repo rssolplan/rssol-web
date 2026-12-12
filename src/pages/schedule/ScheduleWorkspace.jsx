@@ -37,10 +37,10 @@ const editorFor = plan => ({
 
 function OvernightHelp() {
   return <div className="schedule-overnight-help">
-    <span>시작 날짜 근무로 처리해요</span>
+    <span>종료 시각이 시작 시각보다 빠르면 다음 날에 끝나요.</span>
     <details>
-      <summary aria-label="야간 근무 기록 도움말">?</summary>
-      <p>12일 21시부터 13일 2시까지 근무했다면, 12일 근무 시간이 5시간으로 기록돼요.</p>
+      <summary aria-label="익일 종료 도움말">?</summary>
+      <p>예를 들어 12일 21:00에 시작해 02:00에 끝나면 종료는 13일 02:00이고, 근무 시간은 5시간이에요.</p>
     </details>
   </div>;
 }
@@ -177,9 +177,13 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
                 ? '이전 제출 시간을 이번 요청 기간에 맞춰 불러왔어요. 확인한 뒤 제출해 주세요.'
                 : '이전 제출에서 이번 기간으로 가져올 시간이 없어요.';
             }
-          } catch {
+          } catch (failure) {
             if (!valid()) return;
-            notice = '이전 시간을 불러오지 못했어요. 직접 입력하거나 서버 상태를 다시 불러와 주세요.';
+            if ([404, 405].includes(failure?.response?.status)) {
+              draft = { blocks: [] };
+            } else {
+              notice = '이전 시간을 불러오지 못했어요. 직접 입력하거나 서버 상태를 다시 불러와 주세요.';
+            }
           }
         }
         applyPlan(detail, draft, notice);
@@ -421,6 +425,7 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
           </li>)}</ul>
           <button type="button" className="secondary-action" disabled={blocked} onClick={()=>preview()}>미리보기 다시 시도</button>
         </section>}
+        {stage === 3 && <OvernightHelp />}
         {estimate && <Estimate result={estimate} busy={blocked} reroll={()=>preview((estimate.variant+1)%Math.min(200,estimate.roster.length))}/>}
         <div className="create-submit">
           <p className={stage===3?'':'mobile-step'}>직원에게 근무가 가능한 시간을 요청해요</p>

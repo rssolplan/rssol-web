@@ -374,6 +374,24 @@ test('saved submissions including explicit empty bypass the previous-request loo
   }
 });
 
+test('an unavailable draft route keeps manual entry usable on older servers', async () => {
+  for (const status of [404, 405, 403, 503]) {
+    const s = screen({ owner: false });
+    s.services.getAvailabilityDraft = async () => { throw {response: {status}}; };
+    await s.flush();
+    assert.equal(s.hasText('이전 시간을 불러오지 못했어요.'), status === 403 || status === 503);
+    assert.equal(s.input('내 가능시간 제출').type, 'section');
+    assert.equal(s.calls.some(call => call[0] === 'availability'), false);
+    s.button('가능시간 구간 추가').props.onClick(); s.render();
+    s.change('가능시간 1 시작', '2026-12-14T21:00');
+    s.change('가능시간 1 종료', '2026-12-15T02:00');
+    await s.button('가능시간 제출').props.onClick(); await s.flush();
+    assert.deepEqual(clone(s.store.plan.myAvailability.blocks), [
+      {startDatetime:'2026-12-14T21:00:00', endDatetime:'2026-12-15T02:00:00'},
+    ]);
+  }
+});
+
 test('a late previous-request lookup cannot populate another plan', async () => {
   const s = screen({ owner: false }), delayed = deferred();
   s.services.getAvailabilityDraft = async planId => planId === 41 ? delayed.promise : { sourcePlanId: null, blocks: [] };
