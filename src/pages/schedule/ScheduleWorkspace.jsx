@@ -9,7 +9,7 @@ import { getActiveStoreSettings } from '../../services/StoreSettingService.js';
 import { getSessionVersion } from '../../services/session.js';
 import {
   validPlanDate, buildPlanAvailability, buildPlanSegments, requestSegmentsFor,
-  weeklyHoursToMinutes, planDateTimeLabel, planConflictMessage,
+  weeklyCapFields, buildWeeklyPolicy, weeklyPolicyChanged, planDateTimeLabel, planConflictMessage,
 } from '../../services/schedulePlanDraft.js';
 import { AvailabilityInputGrid, OwnerAvailabilityGrid, CandidateReviewGrid, ConfirmScheduleNotice } from './ScheduleReviewPanels.jsx';
 import '../../styles/scheduleWorkspace.css';
@@ -30,10 +30,7 @@ const editorFor = plan => ({
   draftNotice: '',
   blocks: (plan.myAvailability?.blocks || []).map(block => ({ ...block })),
   assignments: assignmentsFor(plan),
-  capMode: plan.policy?.commonWeeklyCapMinutes == null && plan.policy ? 'individual' : 'common',
-  commonCap: plan.policy?.commonWeeklyCapMinutes == null ? '' : String(plan.policy.commonWeeklyCapMinutes / 60),
-  perCap: Object.fromEntries((plan.roster || []).map(member => [member.memberId,
-    plan.policy?.weeklyCapMinutesByMember?.[member.memberId] == null ? '' : String(plan.policy.weeklyCapMinutesByMember[member.memberId] / 60)])),
+  ...weeklyCapFields(plan.policy, plan.roster || []),
 });
 
 function OvernightHelp() {
@@ -252,30 +249,29 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
     applyPlan(result); setMessage('가능시간 제출을 확인했습니다. 점주가 확정하기 전까지 근무표는 바뀌지 않습니다.'); await refreshList(valid);
   });
   const generate = () => run(async valid => {
-    const policy = editor.capMode === 'common'
-      ? { commonWeeklyCapMinutes: weeklyHoursToMinutes(editor.commonCap), weeklyCapMinutesByMember: {} }
-      : { commonWeeklyCapMinutes: null, weeklyCapMinutesByMember: Object.fromEntries(plan.roster.map(member => [member.memberId, weeklyHoursToMinutes(editor.perCap[member.memberId])])) };
+    const policy = buildWeeklyPolicy(editor, plan.roster);
     const result = await generateSchedulePlan(plan.id, { expectedRevision: plan.revision, policy,
       fixedAssignments: editor.assignments.filter(item => item.fixed) });
     if (!valid()) return;
     applyPlan(result); setMessage('배정안을 생성했습니다. 부족 인원과 검증 내역을 확인해 주세요.'); await refreshList(valid);
   });
   const selectCandidate = candidateIndex => run(async valid => {
-    if (dirty || frozen || confirmPending || plan.contextChanged || candidateIndex === plan.selectedCandidateIndex) return;
+    if (dirty || policyDirty || frozen || confirmPending || plan.contextChanged || candidateIndex === plan.selectedCandidateIndex) return;
     const result = await selectSchedulePlanCandidate(plan.id, { expectedRevision: plan.revision, candidateIndex });
     if (!valid()) return;
     if (result.id !== plan.id || result.storeId !== scope.storeId || result.selectedCandidateIndex !== candidateIndex)
       throw new Error('선택한 근무표 후보를 확인할 수 없습니다. 서버 상태를 다시 확인해 주세요.');
     applyPlan(result);
-    setEditor(previous => ({ ...previous, capMode: editor.capMode, perCap: editor.perCap, commonCap: editor.commonCap }));
     setMessage('후보 ' + (candidateIndex + 1) + '을 선택했습니다.');
   });
   const saveCandidate = () => run(async valid => {
+    if (policyDirty) return;
     const result = await saveSchedulePlanCandidate(plan.id, { expectedRevision: plan.revision, assignments: editor.assignments });
     if (!valid()) return;
     applyPlan(result); setMessage('수동 배정안을 저장하고 조건을 다시 확인했습니다.'); await refreshList(valid);
   });
   const confirm = () => run(async valid => {
+    if (policyDirty) return;
     const receipt = await schedulePlanClient.submit(scope, 'confirm', plan.id, { expectedRevision: plan.revision, acceptShortages }, valid);
     if (!valid()) return;
     setPlan(previous => ({ ...previous, status: 'CONFIRMED', confirmation: receipt }));
@@ -310,6 +306,7 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
   const updateBlock = (index, field, value) => editBlocks(blocks =>
     blocks.map((block, at) => at === index ? { ...block, [field]: value } : block));
   const dirty = Boolean(plan && editor && JSON.stringify(editor.assignments) !== JSON.stringify(assignmentsFor(plan)));
+  const policyDirty = Boolean(plan?.candidate && editor && weeklyPolicyChanged(editor, plan.policy, plan.roster || []));
   const closed = plan?.status === 'CONFIRMED';
   const frozen = busy || loading || closed || plan?.rosterChanged;
   const submittedMembers = new Set((plan?.submissions || []).filter(item => item.submitted).map(item => item.memberId));
@@ -466,8 +463,9 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
         </section>}
         {owner && ownerSection !== 'staff' && <section id="owner-schedule-review" className="schedule-panel" aria-label="배정안 생성 및 검토">
           <h2>{closed ? '확정 당시 배정안' : '배정안 생성·검토'}</h2>
+          {policyDirty && <p className="schedule-warning" role="status">변경한 주간 상한으로 배정안을 다시 생성해 주세요.</p>}
           {candidate && <CandidateReviewGrid key={plan.id} plan={plan} assignments={editor.assignments} dirty={dirty}
-              disabled={frozen || confirmPending || plan.contextChanged} onSelect={selectCandidate} />}
+              disabled={frozen || policyDirty || confirmPending || plan.contextChanged} onSelect={selectCandidate} />}
           {closed && <><p className="schedule-warning">아래 배정안은 최초 확정 당시 기록입니다. 이후 승인된 대타·추가 근무는 변경 요청 내역에서 확인해 주세요.</p><button type="button" className="schedule-button" disabled={busy || loading} onClick={() => navigate(`/owner/shift-changes?plan=${plan.id}`)}>이 근무표의 변경 요청·처리 내역</button></>}
           <p>가능시간과 주간 근무 상한은 필수입니다. 부족 인원은 경고를 확인한 뒤 확정할 수 있습니다. 총 배정시간, 야간 배정시간 순으로 편중을 줄입니다.</p>
           <p className="schedule-muted">주간 상한은 이 매장의 월요일~일요일 예정 근무시간 합계이며 휴게 차감 전입니다. 기존 확정 근무도 함께 검사합니다. 야간 구간은 22:00~다음 날 06:00입니다.</p>
@@ -501,11 +499,11 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
           </tbody></table></div>
           {visibleSeats < plan.seats.length && <button type="button" className="schedule-button" onClick={() => setVisibleSeats(value => value + 100)}>나머지 배정 더 보기 ({plan.seats.length - visibleSeats}개)</button>}
           {candidate && <>
-            {dirty && <p className="schedule-warning">수정한 배정이 있습니다. 수동 배정안을 저장해 조건을 다시 검사한 뒤 확정하세요.</p>}
-            <button type="button" className="schedule-button" disabled={frozen || !dirty} onClick={saveCandidate}>수동 배정안 저장·검사</button>
-            {candidate.shortageCount > 0 && !closed && <label className="schedule-check"><input aria-label="부족 인원 확인" type="checkbox" checked={acceptShortages} disabled={busy || dirty}
+            {dirty && !policyDirty && <p className="schedule-warning">수정한 배정이 있습니다. 수동 배정안을 저장해 조건을 다시 검사한 뒤 확정하세요.</p>}
+            <button type="button" className="schedule-button" disabled={frozen || policyDirty || !dirty} onClick={saveCandidate}>수동 배정안 저장·검사</button>
+            {candidate.shortageCount > 0 && !closed && <label className="schedule-check"><input aria-label="부족 인원 확인" type="checkbox" checked={acceptShortages} disabled={busy || policyDirty || dirty}
               onChange={event => setAcceptShortages(event.target.checked)} />부족 인원 {candidate.shortageCount}개를 확인했으며, 현재 배정된 근무만 확정하겠습니다.</label>}
-            <button type="button" className="schedule-button schedule-button--primary" disabled={frozen || dirty || plan.contextChanged || !candidate.hardValid || candidate.shortageCount > 0 && !acceptShortages} onClick={confirm}>검토한 근무표 확정</button>
+            <button type="button" className="schedule-button schedule-button--primary" disabled={frozen || policyDirty || dirty || plan.contextChanged || !candidate.hardValid || candidate.shortageCount > 0 && !acceptShortages} onClick={confirm}>검토한 근무표 확정</button>
           </>}
           {confirmPending && <div className="schedule-warning"><p>확정 결과를 확인하고 있습니다. 새로고침·재연결에서 자동으로 다시 전송하지 않습니다.</p>
             <button type="button" className="schedule-button" disabled={busy || loading} onClick={recoverConfirm}>확정 처리 결과 확인</button></div>}

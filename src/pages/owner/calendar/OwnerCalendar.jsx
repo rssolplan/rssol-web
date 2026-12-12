@@ -218,6 +218,7 @@ function OwnerCalendar() {
         {shiftError && !isModalOpen && <p role="alert" className="ui-notice">{shiftError}</p>}
         <ConfigProvider
           theme={{
+            token: { fontFamily: "var(--font-sans)" },
             components: {
               TimePicker: {
                 zIndexPopup: 10001,

@@ -80,6 +80,40 @@ export function weeklyHoursToMinutes(value) {
   return minutes;
 }
 
+const memberCap = (policy, id) => policy?.weeklyCapMinutesByMember?.[id] ?? policy?.commonWeeklyCapMinutes;
+const hoursField = minutes => minutes == null ? '' : String(minutes / 60);
+
+export function weeklyCapFields(policy, roster) {
+  const common = policy?.commonWeeklyCapMinutes;
+  const hasOverrides = roster.some(({ memberId }) => memberCap(policy, memberId) !== common);
+  return {
+    capMode: policy && (common == null || hasOverrides) ? 'individual' : 'common',
+    commonCap: hoursField(common),
+    perCap: Object.fromEntries(roster.map(({ memberId }) => [memberId, hoursField(memberCap(policy, memberId))])),
+  };
+}
+
+export function buildWeeklyPolicy(editor, roster) {
+  if (editor.capMode === 'common')
+    return { commonWeeklyCapMinutes: weeklyHoursToMinutes(editor.commonCap), weeklyCapMinutesByMember: {} };
+  return {
+    commonWeeklyCapMinutes: null,
+    weeklyCapMinutesByMember: Object.fromEntries(roster.map(({ memberId }) =>
+      [memberId, weeklyHoursToMinutes(editor.perCap[memberId])])),
+  };
+}
+
+export function weeklyPolicyChanged(editor, saved, roster) {
+  if (!saved) return false;
+  try {
+    const draft = buildWeeklyPolicy(editor, roster);
+    if (!roster.length) return draft.commonWeeklyCapMinutes !== saved.commonWeeklyCapMinutes;
+    return roster.some(({ memberId }) => memberCap(draft, memberId) !== memberCap(saved, memberId));
+  } catch {
+    return true;
+  }
+}
+
 export function planDateTimeLabel(value) {
   return String(value || '').replace('T', ' ').slice(0, 16);
 }

@@ -55,7 +55,7 @@
 .availability-input-grid button[aria-pressed=true] { background: #2865d4; border-color: #2865d4; color: white; font-size: 20px; font-weight: 700; }
 .availability-input-grid button[aria-pressed=mixed] { background: #e4edff; border-color: #5c82c1; color: #254d91; }
 .availability-input-grid button:disabled { cursor: default; }
-.schedule-day-shift > span:not(.schedule-sr-only),.schedule-day-shift > small { display: block; white-space: nowrap; font-family: Arial, sans-serif; }
+.schedule-day-shift > span:not(.schedule-sr-only),.schedule-day-shift > small { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   .schedule-workspace .schedule-time-matrix,.schedule-workspace .schedule-assignment-matrix { min-width: 300px; }
   .schedule-workspace .schedule-time-matrix th:first-child,.schedule-workspace .schedule-assignment-matrix th:first-child { width: 50px; }

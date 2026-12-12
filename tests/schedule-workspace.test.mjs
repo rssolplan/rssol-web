@@ -44,6 +44,7 @@ function runtime() {
     input(label) { const node = find(node => node.props?.['aria-label'] === label); assert.ok(node, `input ${label}`); return node; },
     button(label) { const node = find(node => node.type === 'button' && node.props.children === label); assert.ok(node, `button ${label}`); return node; },
     form() { return find(node => node.type === 'form'); },
+    candidateGrid() { return find(node => typeof node.props?.onSelect === 'function'); },
     hasText(value) { const text = node => node == null ? '' : typeof node === 'object' ? Array.isArray(node) ? node.map(text).join(' ') : text(node.props?.children) : String(node); return text(current).includes(value); },
     replayEffects() { for (const hook of hooks) if (hook.effect) { hook.cleanup?.(); hook.cleanup = hook.setup(); } },
   };
@@ -81,6 +82,9 @@ function screen({ owner = true, selected = true, empty = false, generated = fals
     async getAvailabilityDraft(planId) { calls.push(['draft', planId]); return { sourcePlanId: null, blocks: [] }; },
     async putPlanAvailability(planId, body) { calls.push(['availability', planId, body]); store.plan.myAvailability = { memberId: 101, submitted: true, revision: 1, blocks: body.blocks }; return clone(store.plan); },
     async generateSchedulePlan(planId, body) { calls.push(['generate', planId, body]); store.plan.status = 'GENERATED'; store.plan.candidate = candidate(); store.plan.policy = body.policy; return clone(store.plan); },
+    async selectSchedulePlanCandidate(planId, body) {
+      calls.push(['select', planId, body]); store.plan.selectedCandidateIndex = body.candidateIndex; return clone(store.plan);
+    },
     async saveSchedulePlanCandidate(planId, body) { calls.push(['candidate', planId, body]); store.plan.candidate.assignments = body.assignments; return clone(store.plan); },
     schedulePlanClient: client,
   };
@@ -148,6 +152,48 @@ test('actual manual edit requires save and shortages require acknowledgement bef
   const submit = s.button('검토한 근무표 확정').props.onClick; await Promise.all([submit(), submit()]); await s.flush();
   const posts = s.calls.filter(c => c[0] === 'POST'); assert.equal(posts.length, 1); assert.equal(posts[0][2].acceptShortages, true); assert.equal(posts[0][2].expectedRevision, 3);
   assert.ok(s.hasText('확정된 근무표입니다.')); assert.equal(s.values.size, 0);
+});
+
+test('changed and incomplete limits block selecting, saving or confirming stale candidates', async () => {
+  const s = screen({ generated: true }); await s.flush();
+  s.change('부족 인원 확인', true);
+  for (const value of ['0', '10', '']) {
+    s.change('공통 주간 상한(시간)', value);
+    assert.ok(s.hasText('변경한 주간 상한으로 배정안을 다시 생성해 주세요.'));
+    assert.equal(s.candidateGrid().props.disabled, true);
+    assert.equal(s.button('검토한 근무표 확정').props.disabled, true);
+    s.change('배정 2 직원', '102');
+    assert.equal(s.button('수동 배정안 저장·검사').props.disabled, true);
+    await s.candidateGrid().props.onSelect(1);
+    await s.button('수동 배정안 저장·검사').props.onClick();
+    await s.button('검토한 근무표 확정').props.onClick();
+    s.change('배정 2 직원', '');
+  }
+  assert.ok(s.calls.every(call => !['select', 'candidate', 'POST'].includes(call[0])));
+  s.change('공통 주간 상한(시간)', '20.0');
+  assert.equal(s.button('검토한 근무표 확정').props.disabled, false);
+  assert.equal(s.candidateGrid().props.disabled, false);
+  s.change('주간 상한 입력 방식', 'individual');
+  assert.equal(s.button('검토한 근무표 확정').props.disabled, false);
+  s.change('직원 B 주간 상한(시간)', '');
+  assert.equal(s.candidateGrid().props.disabled, true);
+  s.change('직원 B 주간 상한(시간)', '10');
+  await s.button('배정안 다시 생성').props.onClick(); await s.flush();
+  const body = s.calls.find(call => call[0] === 'generate')[2];
+  assert.deepEqual(clone(body.policy), { commonWeeklyCapMinutes: null, weeklyCapMinutesByMember: {101: 1200, 102: 600} });
+  assert.equal(s.candidateGrid().props.disabled, false);
+  await s.candidateGrid().props.onSelect(1); await s.flush();
+  assert.equal(s.calls.filter(call => call[0] === 'select').length, 1);
+  assert.equal(s.input('직원 B 주간 상한(시간)').props.value, '10');
+});
+
+test('stored mixed common and individual limits restore the effective value of each roster member', () => {
+  const roster = [{memberId: 1}, {memberId: 2}];
+  const saved = {commonWeeklyCapMinutes: 600, weeklyCapMinutesByMember: {2: 0}};
+  const fields = draft.weeklyCapFields(saved, roster);
+  assert.deepEqual(fields, {capMode: 'individual', commonCap: '10', perCap: {1: '10', 2: '0'}});
+  assert.equal(draft.weeklyPolicyChanged(fields, saved, roster), false);
+  assert.equal(draft.weeklyPolicyChanged({...fields, capMode:'common'}, saved, roster), true);
 });
 
 test('reload uses confirmation GET recovery only and offline confirmation sends nothing', async () => {
