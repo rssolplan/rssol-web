@@ -1,5 +1,5 @@
 import BankSelect from "../../components/mypage/BankSelect.jsx";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../../services/AuthService.js";
 import { onboardingStaff } from "../../services/OnboardingService.js";
@@ -14,6 +14,7 @@ import BackButton from "../../components/common/BackButton.jsx";
 import OnboardingBtn from "../../components/login/OnboardingBtn.jsx";
 import TimeRangeSelect from "../../components/common/TimeRangeSelect.jsx";
 import ToggleHeader from "../../components/common/ToggleHeader.jsx";
+import DemoResetPanel from "../../components/home/DemoResetPanel.jsx";
 
 const createPartTime = (start, end, label) => ({
   id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -25,6 +26,12 @@ const createPartTime = (start, end, label) => ({
 export default function Onboarding() {
   const [step, setStep] = useState(1);
   const [role, setRole] = useState(null);
+  const [demoAccess, setDemoAccess] = useState('checking');
+  const [demoAttempt, setDemoAttempt] = useState(0);
+  const [standardRegistration, setStandardRegistration] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
+  const demoLocked = useRef(false);
+  const onDemoActivity = useCallback(active => { demoLocked.current = active; setDemoBusy(active); }, []);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [storeDraft, setStoreDraft] = useState(emptyStoreCandidateDraft);
@@ -62,6 +69,8 @@ export default function Onboarding() {
 
   const navigate = useNavigate();
   const registration = useOwnerRegistration(() => navigate("/owner", { replace: true }));
+  const demoEntry = step === 1 && !standardRegistration;
+  const ordinaryEntry = !demoEntry || demoAccess === 'unavailable' || (!registration.ready && Boolean(registration.message));
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -100,7 +109,7 @@ export default function Onboarding() {
   };
 
   const handleNext = async () => {
-    if (isLoading || registration.busy || staffLocked.current) return;
+    if (isLoading || registration.busy || staffLocked.current || demoLocked.current || !ordinaryEntry) return;
     if (step === 1 && !role) {
       alert("역할을 선택해주세요!");
       return;
@@ -175,7 +184,7 @@ export default function Onboarding() {
   };
 
   const handleBack = async () => {
-    if (isLoading || registration.busy) return;
+    if (isLoading || registration.busy || demoLocked.current) return;
     if (step === 1) {
       await logout();
       navigate("/login", { replace: true });
@@ -265,19 +274,40 @@ export default function Onboarding() {
 
       {/* 컨텐츠 영역 */}
       <div className="join-body flex flex-col items-center">
+        {demoEntry && <div className="demo-onboarding-entry">
+          {demoAccess === 'available' && <>
+            <h1>시연 매장을 준비해 볼까요?</h1>
+            <p>카카오 로그인을 확인했어요. 아래 시연 매장 한 곳으로 바로 시작할 수 있어요.</p>
+          </>}
+          {registration.userId && <DemoResetPanel key={demoAttempt}
+            userId={registration.userId} storeId={registration.storeId}
+            blocked={!registration.ready || registration.busy || registration.pending}
+            onAvailabilityChange={setDemoAccess} onActivityChange={onDemoActivity} />}
+          {demoAccess === 'checking' && !registration.message && <p role="status">시작 화면을 준비하고 있어요.</p>}
+          {demoAccess === 'error' && <div>
+            <p role="alert">시연 시작 권한을 확인하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.</p>
+            <button type="button" className="secondary-action" onClick={() => {
+              setDemoAccess('checking'); setDemoAttempt(value => value + 1);
+            }}>시연 권한 다시 확인</button>
+          </div>}
+          {['available', 'error'].includes(demoAccess) && <button type="button" className="demo-standard-link"
+            disabled={registration.busy || demoBusy} onClick={() => { if (!demoLocked.current) setStandardRegistration(true); }}>
+            {registration.pending ? '기존 매장 등록 이어하기' : '일반 매장 직접 등록하기'}
+          </button>}
+        </div>}
         {(error || (role === "owner" && registration.message)) && (
           <div role="status" className="w-full mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
             {error || registration.message}
             {role === "owner" && !registration.ready && registration.message && <button type="button" onClick={registration.initialize} className="rssol-registration-button mt-2">등록 상태 다시 확인</button>}
           </div>
         )}
-        {role === "owner" && registration.pending && <div className="w-full border rounded-lg p-3 mb-4 text-sm">
+        {(role === "owner" || demoAccess === 'available') && registration.pending && <div className="w-full border rounded-lg p-3 mb-4 text-sm">
           <p>확인 중인 매장 등록이 있습니다. 새 요청을 만들기 전에 같은 등록의 결과를 확인합니다. 입력 내용은 기기에 저장하지 않아 새로고침 후에는 동일하게 다시 입력해야 합니다.</p>
           <button type="button" disabled={registration.busy} onClick={registration.check} className="rssol-registration-button mt-2">매장 등록 처리 결과 다시 확인</button>
         </div>}
 
         {/* --- STEP 1: 역할 선택 --- */}
-        {step === 1 && (
+        {step === 1 && ordinaryEntry && (
           <>
             <h1>어떤 역할로 시작할까요?</h1>
 
@@ -568,7 +598,7 @@ export default function Onboarding() {
         )}
 
         {/* --- Bottom Fixed Button --- */}
-        <div className="join-submit">
+        {ordinaryEntry && <div className="join-submit">
           <button
             type="button"
             onClick={handleNext}
@@ -577,7 +607,7 @@ export default function Onboarding() {
           >
             {isLoading || registration.busy ? "등록 확인 중..." : step === 1 ? (role ? (role === "owner" ? "사장님으로 계속하기" : "알바생으로 계속하기") : "역할을 선택해 주세요") : getButtonText()}
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );

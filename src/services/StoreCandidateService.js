@@ -2,10 +2,12 @@ import api from "./Api.js";
 import { createOwnerRegistrationClient, createOwnerRegistrationOutbox } from "./ownerRegistrationClient.js";
 
 export const searchStoreCandidates = async params => (await api.get("store-candidates", { params })).data;
-export async function getOwnerRegistrationUser() {
+export async function getOwnerRegistrationContext() {
   const { data } = await api.get("auth/me");
   if (!Number.isSafeInteger(data.userId) || data.userId < 1) throw new Error("로그인 계정을 확인해 주세요.");
-  return data.userId;
+  if (data.activeStoreId != null && (!Number.isSafeInteger(data.activeStoreId) || data.activeStoreId < 1))
+    throw new Error("로그인한 매장 정보를 확인해 주세요.");
+  return { userId: data.userId, storeId: data.activeStoreId ?? null };
 }
 export const ownerRegistrationClient = createOwnerRegistrationClient({ api,
   outbox: createOwnerRegistrationOutbox(localStorage), createId: () => crypto.randomUUID(),

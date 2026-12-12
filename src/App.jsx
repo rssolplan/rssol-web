@@ -2,6 +2,7 @@ import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import "./App.css";
 import "./index.css";
 
+import OwnerNavigation from "./components/layout/OwnerNavigation.jsx";
 import Header from "./components/layout/header/Header.jsx";
 import Footer from "./components/layout/footer/Footer.jsx";
 
@@ -44,6 +45,8 @@ function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const demoTab = isDemoTab();
+  const ownerRoute = location.pathname === "/owner" ||
+    location.pathname.startsWith("/owner/") || location.pathname === "/calAdd";
   const hideLayoutPages = [
     "/",
     "/login",
@@ -87,7 +90,8 @@ function App() {
 
   return (
     <SessionBoundary>
-    <div className="app-shell" data-route={location.pathname} data-demo-session={demoTab}>
+    <div className="app-shell" data-route={location.pathname} data-demo-session={demoTab} data-owner={ownerRoute || undefined}>
+      {ownerRoute && <OwnerNavigation />}
       {demoTab && location.pathname !== '/demo/session' && <aside className="demo-session-bar">
         <span>직원 시연 · 가상 계정</span>
         <button type="button" onClick={() => { clearSession(); navigate('/demo/session', { replace: true }); }}>시연 종료</button>

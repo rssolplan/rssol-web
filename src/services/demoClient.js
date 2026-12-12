@@ -3,6 +3,8 @@ export const DEMO_CONFIRMATIONS = {
   reset: '알솔 데모 초기화',
 };
 
+export const isDemoResetPin = value => typeof value === 'string' && /^[0-9]{4,12}$/.test(value);
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const pendingError = () => Object.assign(new Error(
@@ -12,6 +14,23 @@ const assertCurrent = valid => {
   if (!valid()) throw new Error('로그인 또는 매장이 변경됐어요. 화면을 다시 열어 주세요.');
 };
 const unwrap = response => response.data?.data ?? response.data;
+const assertConsent = (operation, consent) => {
+  if (operation === 'reset') {
+    if (!isDemoResetPin(consent?.pin)) throw new Error('초기화 비밀번호를 숫자 4~12자리로 입력해 주세요.');
+  } else if (operation !== 'bootstrap' || consent?.confirmation !== DEMO_CONFIRMATIONS.bootstrap) {
+    throw new Error('확인 문구를 정확하게 입력해 주세요.');
+  }
+};
+const pinFailure = failure => {
+  const code = failure.response?.data?.code;
+  if (code === 'DEMO_RESET_PIN_INVALID') failure.message = '초기화 비밀번호가 맞지 않아요. 다시 입력해 주세요.';
+  if (code === 'DEMO_RESET_PIN_RATE_LIMITED') {
+    const seconds = failure.response.retryAfterSeconds;
+    failure.message = `비밀번호 입력 횟수를 초과했어요. ${seconds ? `${Math.ceil(seconds / 60)}분 후` : '잠시 후'} 다시 시도해 주세요.`;
+  }
+  if (code === 'DEMO_RESET_PIN_UNAVAILABLE') failure.message = '비밀번호 확인 서비스를 사용할 수 없어요. 잠시 후 다시 시도해 주세요.';
+  return failure;
+};
 
 export function createDemoClient({ api, storage, createId }) {
   const key = userId => {
@@ -58,7 +77,7 @@ export function createDemoClient({ api, storage, createId }) {
     complete(userId, record.operationId);
     return { status: result, operation: record.operation };
   }
-  async function send(userId, record, valid) {
+  async function send(userId, record, consent, valid) {
     assertCurrent(valid);
     const body = {
       operationId: record.operationId,
@@ -66,6 +85,7 @@ export function createDemoClient({ api, storage, createId }) {
       ...(record.operation === 'reset' ? {
         expectedStoreId: record.storeId,
         expectedRevision: record.expectedRevision,
+        pin: consent.pin,
       } : {}),
     };
     try {
@@ -76,9 +96,10 @@ export function createDemoClient({ api, storage, createId }) {
       return { status: result, operation: record.operation };
     } catch (failure) {
       assertCurrent(valid);
-      if ([400, 403, 404, 409, 422].includes(failure.response?.status)) {
+      if ([400, 403, 404, 409, 422, 429].includes(failure.response?.status) ||
+          failure.response?.data?.code === 'DEMO_RESET_PIN_UNAVAILABLE') {
         complete(userId, record.operationId);
-        throw failure;
+        throw pinFailure(failure);
       }
       // A response can be lost after commit. Read the receipt; never replay POST here.
       try {
@@ -90,14 +111,12 @@ export function createDemoClient({ api, storage, createId }) {
   }
   return {
     load, pending, recover,
-    async submit(userId, storeId, status, operation, confirmation, valid = () => true) {
+    async submit(userId, storeId, status, operation, consent, valid = () => true) {
       assertCurrent(valid);
-      if (!Object.hasOwn(DEMO_CONFIRMATIONS, operation) ||
-          confirmation !== DEMO_CONFIRMATIONS[operation])
-        throw new Error('확인 문구를 정확하게 입력해 주세요.');
+      assertConsent(operation, consent);
       if (status?.enabled !== true || status.eligible !== true ||
           operation === 'bootstrap' && status.canCreate !== true ||
-          operation === 'reset' && (status.canReset !== true || status.storeId !== storeId ||
+          operation === 'reset' && (status.canReset !== true || status.resetPinConfigured !== true || status.storeId !== storeId ||
             !Number.isSafeInteger(status.revision) || status.revision < 0))
         throw new Error('현재 매장에서 이 시연 작업을 실행할 수 없어요.');
       if (pending(userId)) throw pendingError();
@@ -105,17 +124,17 @@ export function createDemoClient({ api, storage, createId }) {
         ...(operation === 'reset' ? { storeId, expectedRevision: status.revision } : {}) };
       if (!UUID.test(record.operationId || '')) throw new Error('시연 요청을 준비하지 못했어요.');
       storage.setItem(key(userId), JSON.stringify(record));
-      return send(userId, record, valid);
+      return send(userId, record, consent, valid);
     },
-    async retry(userId, storeId, confirmation, valid = () => true) {
+    async retry(userId, storeId, consent, valid = () => true) {
       assertCurrent(valid);
       const record = pending(userId);
-      if (!record || confirmation !== DEMO_CONFIRMATIONS[record.operation])
-        throw new Error('확인 문구를 정확하게 입력해 주세요.');
+      if (!record) throw new Error('확인할 시연 요청이 없어요.');
+      assertConsent(record.operation, consent);
       if (record.operation === 'reset' && record.storeId !== storeId)
         throw new Error('이전 요청의 시연 매장으로 이동한 뒤 다시 확인해 주세요.');
       const found = await recover(userId, storeId, valid);
-      return found || send(userId, record, valid);
+      return found || send(userId, record, consent, valid);
     },
   };
 }

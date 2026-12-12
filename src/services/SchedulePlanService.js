@@ -7,6 +7,7 @@ export async function getSchedulePlanScope() {
     throw new Error('로그인한 매장과 역할을 확인해 주세요.');
   return { userId: data.userId, storeId: data.activeStoreId, position: data.position };
 }
+export const previewSchedulePlan = async body => (await api.post("schedule-plans/preview", body)).data;
 export const listSchedulePlans = async () => (await api.get('schedule-plans')).data;
 export const getSchedulePlan = async id => (await api.get(`schedule-plans/${id}`)).data;
 export const putPlanAvailability = async (id, body) => (await api.put(`schedule-plans/${id}/availability`, body)).data;

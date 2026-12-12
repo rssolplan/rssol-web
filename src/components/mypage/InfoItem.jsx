@@ -91,6 +91,7 @@ function InfoItem({ data, isEdit = false, onUpdate }) {
                   className="text-black text-[18px] font-[600]"
                   aria-label={data.title}
                     value={value ?? ""}
+                  placeholder={!isEdit ? "미등록" : undefined}
                   disabled={!isEdit}
                   onChange={handleChange}
                 />

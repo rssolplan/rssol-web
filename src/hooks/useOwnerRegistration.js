@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getOwnerRegistrationUser, ownerRegistrationClient } from "../services/StoreCandidateService.js";
+import { getOwnerRegistrationContext, ownerRegistrationClient } from "../services/StoreCandidateService.js";
 import { getSessionVersion, invalidateStoreSession } from "../services/session.js";
 
 export default function useOwnerRegistration(onSuccess) {
@@ -15,12 +15,12 @@ export default function useOwnerRegistration(onSuccess) {
     const valid = () => !cancelled && mounted.current && version === getSessionVersion();
     void (async () => {
       try {
-        const userId = await getOwnerRegistrationUser();
+        const actor = await getOwnerRegistrationContext();
         if (!valid()) return;
-        scope.current = { userId, version };
-        const result = await ownerRegistrationClient.recover(userId, valid);
+        scope.current = { ...actor, version };
+        const result = await ownerRegistrationClient.recover(actor.userId, valid);
         if (!valid()) return;
-        setPending(Boolean(ownerRegistrationClient.pending(userId)));
+        setPending(Boolean(ownerRegistrationClient.pending(actor.userId)));
         setReady(true);
         if (result) { invalidateStoreSession(); callback.current(result); }
       } catch (error) {
@@ -53,6 +53,7 @@ export default function useOwnerRegistration(onSuccess) {
       }
     } finally { locked.current = false; if (valid()) setBusy(false); }
   };
-  return { ready, busy, pending, message, submit: run, check: () => run(null),
+  return { ready, busy, pending, message, userId: ready ? scope.current?.userId : null,
+    storeId: ready ? scope.current?.storeId ?? null : null, submit: run, check: () => run(null),
     initialize: () => { if (!locked.current) { setReady(false); setMessage(""); setInitialization(previous => previous + 1); } } };
 }

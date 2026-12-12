@@ -40,7 +40,9 @@ api.interceptors.response.use(
         new axios.CanceledError("로그인 상태가 변경되었습니다."),
       );
     }
-    if (error.response?.status === 401 && !request._retry) {
+    const isDemoWrite = request.method?.toLowerCase() === 'post' && ['demo/bootstrap', 'demo/reset'].includes(request.url);
+    // Receipt recovery may refresh a GET, but demo writes require another user action.
+    if (error.response?.status === 401 && !request._retry && !isDemoWrite) {
       request._retry = true;
       try {
         const token = await refreshToken();
@@ -67,6 +69,11 @@ api.interceptors.response.use(
           data: { message: safeError.message, code: error.response.data?.code || error.response.data?.error },
         }
       : undefined;
+    if (safeError.response?.status === 429 && request.url === 'demo/reset') {
+      const seconds = Number(error.response.headers?.['retry-after']);
+      if (Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 900)
+        safeError.response.retryAfterSeconds = seconds;
+    }
     if (safeError.response && /^(schedule-plans|shift-changes)(\/|$)/.test(request.url || '') && Array.isArray(error.response?.data?.data?.issues)) {
       safeError.response.data.issues = error.response.data.data.issues.slice(0, 200).map(issue => ({
         code: typeof issue.code === 'string' ? issue.code.slice(0, 100) : '',

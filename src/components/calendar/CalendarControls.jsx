@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Plus, X } from "lucide-react";
+import dayjs from "dayjs";
+import { isDesktop } from '../../hooks/useDesktop.js';
 import createIcon from "../../assets/icons/schedule-create.svg";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
-export function DaysGrid({ month, selected, onSelect, shifts = {} }) {
+export function DaysGrid({ month, selected, rangeEnd, onSelect, shifts = {} }) {
   const start = month.startOf("month");
   return (
     <div className="days-grid">
@@ -23,7 +25,8 @@ export function DaysGrid({ month, selected, onSelect, shifts = {} }) {
           <button
             type="button"
             aria-label={key}
-            aria-pressed={value.isSame(selected, "day")}
+            aria-pressed={value.isSame(selected, "day") || (!!rangeEnd && key === rangeEnd)}
+            data-in-range={rangeEnd && value.isAfter(selected, "day") && key < rangeEnd || undefined}
             key={key}
             onClick={() => onSelect(value)}
           >
@@ -125,6 +128,7 @@ export default function CalendarControls({
   onDate,
   mode,
   onMode,
+  children,
   owner,
 }) {
   const location = useLocation();
@@ -138,7 +142,7 @@ export default function CalendarControls({
   }, [dialog]);
   function openDialog() {
     navigate(location.pathname + location.search, {
-      state: { ...location.state, calendarPicker: mode === "3" ? "month" : "date" },
+      state: { ...location.state, calendarPicker: mode === "3" || (owner && mode === "2" && isDesktop()) ? "month" : "date" },
       preventScrollReset: true,
     });
   }
@@ -159,12 +163,18 @@ export default function CalendarControls({
           <Link
             className="circle-action"
             to="/owner/schedule/add"
+            state={{calendarDate: value.format("YYYY-MM-DD"), calendarMode: mode}}
             aria-label="시간표 생성"
           >
             <img src={createIcon} width="44" height="44" alt="" />
+            <span className="create-desktop"><Plus size={21}/>시간표 생성</span>
           </Link>
         )}
       </div>
+      {owner && <div className="period-actions">
+        <button type="button" onClick={() => onDate(dayjs())}>오늘</button>
+        {children}
+      </div>}
       <div className="calendar-modes" aria-label="캘린더 보기">
         {(owner ? ["일간", "주간", "월간"] : ["일간", "주간"]).map(
           (label, i) => (
@@ -190,7 +200,8 @@ export default function CalendarControls({
           ref={trigger}
           onClick={openDialog}
         >
-          {label}
+          {owner && mode !== "3" && <span className="cal-year">{(mode === "2" ? value.startOf("week") : value).format("YYYY년")}</span>}
+          {label}{owner && <ChevronDown className="cal-down" size={17}/>}
         </button>
         <button
           aria-label="다음 기간"
