@@ -358,17 +358,7 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
     <button type="button" className="availability-reset" disabled={frozen || !editor.blocks.length}
       onClick={() => setResetOpen(true)}>초기화</button>
   );
-  return <>
-    <TopBar title="근무표" onBack={() => navigate(owner ? '/owner' : '/employee')}>{!owner && resetAvailabilityButton}</TopBar>
-    <div className="schedule-workspace">
-      <h1>{plan ? owner ? ownerSection === 'staff' ? '직원 스케줄 목록' : '배정안 검토' : closed ? '확정된 내 근무' : '가능시간 제출' : owner ? '근무표 요청' : '내 근무표'}</h1>
-      <p className="schedule-muted">현재 매장의 서버 기록을 조회합니다. 생성된 배정안과 확정된 근무표를 구분해서 확인해 주세요.</p>
-      {error && <p role="alert" className="schedule-error">{error}</p>}
-      {message && <p role="status" className="schedule-success">{message}</p>}
-      <Issues items={errorIssues} seats={plan?.seats} roster={plan?.roster} />
-      {loading && <p role="status">서버 상태를 확인하고 있습니다...</p>}
-      {!listReady && !loading && <button type="button" className="schedule-button" onClick={() => setInitialRetry(value => value + 1)}>매장 상태 다시 확인</button>}
-      {scope && <section className="schedule-panel" aria-label="근무표 요청 목록">
+  const requestList = scope && <section className="schedule-panel" aria-label="근무표 요청 목록">
         {plans.length > 0 && <div className="work-summary">
           <span>{selectedId && plan ? '선택한 요청' : '최근 요청'}</span>
           <strong>{(plan || plans[0]).startDate} – {(plan || plans[0]).endDate}</strong>
@@ -384,7 +374,17 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
           <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => run(async valid => { await refreshList(valid); if (valid()) setReload(value => value + 1); })}>서버 상태 다시 불러오기</button>
           {owner && <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => setNewOpen(value => !value)}>{newOpen ? '새 요청 닫기' : '새 가능시간 요청'}</button>}
         </div>
-      </section>}
+    </section>;
+  return <>
+    <TopBar title="근무표" onBack={() => navigate(owner ? '/owner' : '/employee')}>{!owner && resetAvailabilityButton}</TopBar>
+    <div className="schedule-workspace">
+      <h1>{plan ? owner ? ownerSection === 'staff' ? '직원 스케줄 목록' : '배정안 검토' : closed ? '확정된 내 근무' : '가능시간 제출' : owner ? '근무표 요청' : '내 근무표'}</h1>
+      {error && <p role="alert" className="schedule-error">{error}</p>}
+      {message && <p role="status" className="schedule-success">{message}</p>}
+      <Issues items={errorIssues} seats={plan?.seats} roster={plan?.roster} />
+      {loading && <p role="status">서버 상태를 확인하고 있습니다...</p>}
+      {!listReady && !loading && <button type="button" className="schedule-button" onClick={() => setInitialRetry(value => value + 1)}>매장 상태 다시 확인</button>}
+      {!plan && requestList}
       {owner && createPending && <div className="schedule-warning"><p>결과 확인 중인 요청 등록이 있습니다. 입력 내용은 기기에 보관하지 않습니다.</p>
         <button type="button" className="schedule-button" disabled={busy || loading} onClick={recoverCreate}>요청 등록 결과 확인</button></div>}
       {owner && newOpen && <section className="schedule-panel" aria-label="새 근무표 요청">
@@ -466,6 +466,8 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
         </section>}
         {owner && ownerSection !== 'staff' && <section id="owner-schedule-review" className="schedule-panel" aria-label="배정안 생성 및 검토">
           <h2>{closed ? '확정 당시 배정안' : '배정안 생성·검토'}</h2>
+          {candidate && <CandidateReviewGrid key={plan.id} plan={plan} assignments={editor.assignments} dirty={dirty}
+              disabled={frozen || confirmPending || plan.contextChanged} onSelect={selectCandidate} />}
           {closed && <><p className="schedule-warning">아래 배정안은 최초 확정 당시 기록입니다. 이후 승인된 대타·추가 근무는 변경 요청 내역에서 확인해 주세요.</p><button type="button" className="schedule-button" disabled={busy || loading} onClick={() => navigate(`/owner/shift-changes?plan=${plan.id}`)}>이 근무표의 변경 요청·처리 내역</button></>}
           <p>가능시간과 주간 근무 상한은 필수입니다. 부족 인원은 경고를 확인한 뒤 확정할 수 있습니다. 총 배정시간, 야간 배정시간 순으로 편중을 줄입니다.</p>
           <p className="schedule-muted">주간 상한은 이 매장의 월요일~일요일 예정 근무시간 합계이며 휴게 차감 전입니다. 기존 확정 근무도 함께 검사합니다. 야간 구간은 22:00~다음 날 06:00입니다.</p>
@@ -480,8 +482,6 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
           {missingSubmissions > 0 && !closed && <p className="schedule-warning" role="status">직원 {missingSubmissions}명의 스케줄 입력을 기다리고 있어요.</p>}
           <button type="button" className="schedule-button schedule-button--primary" disabled={frozen || missingSubmissions > 0} onClick={generate}>{candidate ? '배정안 다시 생성' : '배정안 생성'}</button>
           {candidate && <>
-            <CandidateReviewGrid key={plan.id} plan={plan} assignments={editor.assignments} dirty={dirty}
-              disabled={frozen || confirmPending || plan.contextChanged} onSelect={selectCandidate} />
             <p>{candidate.shortageCount ? `필요 인원 중 ${candidate.shortageCount}개 배정이 비어 있습니다.` : '모든 필요 인원에 배정했습니다.'}</p>
             {!candidate.hardValid && <p className="schedule-error">필수 조건을 통과하지 못한 배정안은 확정할 수 없습니다.</p>}
             {/LIMIT/.test(candidate.searchStatus || '') && <p className="schedule-warning">탐색 한도에 도달했습니다. 미배정과 검증 내역을 확인하고 수동으로 조정할 수 있습니다.</p>}
@@ -511,6 +511,7 @@ export default function ScheduleWorkspace({ creationScreen = false, ownerView = 
             <button type="button" className="schedule-button" disabled={busy || loading} onClick={recoverConfirm}>확정 처리 결과 확인</button></div>}
         </section>}
       </>}
+      {plan && requestList}
     </div>
   </>;
 }
