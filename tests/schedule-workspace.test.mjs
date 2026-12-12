@@ -60,7 +60,7 @@ function planFixture() {
 }
 const candidate = () => ({ assignments: [{ seatId: 'night', memberId: 101, fixed: false }, { seatId: 'day', memberId: null, fixed: false }], issues: [], metrics: [{ memberId: 101, totalMinutes: 240, nightMinutes: 240 }], shortageCount: 1, hardValid: true, searchStatus: 'SEARCH_COMPLETE' });
 
-function screen({ owner = true, selected = true, empty = false, generated = false, online = true, creationScreen = false, settings } = {}) {
+function screen({ desktop = false, owner = true, selected = true, empty = false, generated = false, online = true, creationScreen = false, settings } = {}) {
   const s = runtime(), calls = [], values = new Map(), store = { plan: planFixture(), receipt: null }, navigation = [];
   let version = 0, query = selected ? 'plan=41' : '', currentScope = { userId: owner ? 3 : 11, storeId: 7, position: owner ? 'OWNER' : 'STAFF' };
   if (generated) { store.plan.status = 'GENERATED'; store.plan.candidate = candidate(); store.plan.policy = { commonWeeklyCapMinutes: 1200, weeklyCapMinutesByMember: { 101: 1200, 102: 1200 } }; }
@@ -76,6 +76,10 @@ function screen({ owner = true, selected = true, empty = false, generated = fals
   };
   const client = createSchedulePlanClient({ api, outbox, createId: () => id, hashBody: async body => createHash('sha256').update(JSON.stringify(body)).digest('hex') });
   const services = {
+    async previewSchedulePlan(body) {
+      calls.push(['preview', clone(body)]);
+      return { ...clone(store.plan), candidate: candidate() };
+    },
     async getSchedulePlanScope() { calls.push(['scope']); return clone(currentScope); },
     async listSchedulePlans() { calls.push(['list']); return empty ? [] : [{ ...clone(store.plan), submitted: store.plan.myAvailability?.submitted || false }]; },
     async getSchedulePlan(planId) { calls.push(['detail', planId]); return clone(store.plan); },
@@ -96,6 +100,8 @@ function screen({ owner = true, selected = true, empty = false, generated = fals
     '../../services/session.js': { getSessionVersion: () => version },
     '../../services/schedulePlanDraft.js': draft,
     './ScheduleReviewPanels.jsx': { OwnerAvailabilityGrid: () => null, CandidateReviewGrid: () => null, ConfirmScheduleNotice: () => null },
+    '../../hooks/useDesktop.js': { default: () => desktop },
+    './CreationSteps.jsx': { Steps: () => null, Estimate: () => null, RangeCalendar: () => null },
     '../../styles/scheduleWorkspace.css': {},
   }, { navigator: { onLine: online } });
   s.start(() => Component({ creationScreen }));
@@ -378,4 +384,76 @@ test('a late previous-request lookup cannot populate another plan', async () => 
   assert.ok(s.button('가능시간 없음으로 제출'));
   assert.equal(s.hasText('이전 제출 시간을 이번 요청 기간에 맞춰 불러왔어요.'), false);
   assert.equal(s.calls.some(c => c[0] === 'availability'), false);
+});
+
+test('desktop preview is read-only until an explicit submission and uses the current store', async () => {
+  const s = screen({ desktop: true, selected: false, empty: true, creationScreen: true });
+  await s.flush();
+  const submit = async () => {
+    s.form().props.onSubmit({ preventDefault() {} });
+    await s.flush();
+  };
+  s.change('요청 시작일', '2026-12-14');
+  s.change('요청 종료일', '2027-01-14');
+  await submit();
+  assert.equal(s.form().props['data-stage'], 1);
+  assert.ok(s.hasText('1~31일'));
+  s.change('요청 종료일', '2026-12-15');
+  await submit();
+  assert.equal(s.form().props['data-stage'], 2);
+  s.change('시간대 1 필요 인원', '2');
+  await submit();
+  assert.equal(s.form().props['data-stage'], 3);
+  const body = s.calls.find(c => c[0] === 'preview')[1];
+  assert.equal(body.expectedStoreId, 7);
+  assert.equal(body.variant, 0);
+  assert.equal(body.commonWeeklyCapMinutes, null);
+  assert.equal(body.segments[0].requiredStaff, 2);
+  assert.equal(s.values.size, 0);
+  assert.ok(!s.calls.some(c => c[0] === 'POST'));
+  await submit();
+  const writes = s.calls.filter(c => c[0] === 'POST');
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0][1], 'schedule-plans');
+  assert.equal('variant' in writes[0][2], false);
+  assert.equal('commonWeeklyCapMinutes' in writes[0][2], false);
+  assert.equal(s.navigation.at(-1), '/owner/schedule/list?plan=41');
+});
+
+test('discard mismatched preview results and prevent preview from writing an outbox entry', async () => {
+  const s = screen({ selected: false, empty: true, creationScreen: true });
+  await s.flush();
+  s.change('요청 시작일', '2026-12-14');
+  s.change('요청 종료일', '2026-12-15');
+  s.change('시간대 1 필요 인원', '1');
+  s.services.previewSchedulePlan = async () => ({ ...planFixture(), storeId: 8, candidate: candidate() });
+  await s.button('배정 미리보기').props.onClick();
+  await s.flush();
+  assert.ok(s.hasText('현재 매장과 기간'));
+  assert.equal(s.form().props['data-stage'], 1);
+  assert.equal(s.values.size, 0);
+  assert.ok(!s.calls.some(c => c[0] === 'POST'));
+});
+
+test('an older server permits explicit request review only, and permission errors never fall back', async () => {
+  const s = screen({ desktop: true, selected: false, empty: true, creationScreen: true });
+  await s.flush();
+  s.change('요청 시작일', '2026-12-14');
+  s.change('요청 종료일', '2026-12-15');
+  s.change('시간대 1 필요 인원', '1');
+  const submit = async () => {
+    s.form().props.onSubmit({ preventDefault() {} });
+    await s.flush();
+  };
+  await submit();
+  s.services.previewSchedulePlan = async () => { throw { response: { status: 403 } }; };
+  await submit();
+  assert.equal(s.form().props['data-stage'], 2);
+  s.services.previewSchedulePlan = async () => { throw { response: { status: 405 } }; };
+  await submit();
+  assert.equal(s.form().props['data-stage'], 3);
+  assert.ok(s.hasText('가능시간 요청 확인'));
+  assert.ok(!s.calls.some(c => c[0] === 'POST'));
+  await submit();
+  assert.equal(s.calls.filter(c => c[0] === 'POST').length, 1);
 });

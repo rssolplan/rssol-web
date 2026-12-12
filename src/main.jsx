@@ -4,6 +4,7 @@ import "./index.css";
 import App from "./App.jsx";
 import Splash from "./pages/common/Splash.jsx";
 import "./styles/brand.css";
+import "./styles/ownerResponsive.css";
 import { BrowserRouter as Router } from "react-router-dom";
 
 const Root = () => {

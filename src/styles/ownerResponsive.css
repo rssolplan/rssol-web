@@ -1,0 +1,563 @@
+/* Compact views stay in the original WebView flow. Desktop navigation shares the session guard. */
+.create-desktop,
+.period-actions,
+.cal-year,
+.cal-down {
+  display: none;
+}
+@media (min-width: 900px) {
+  .app-shell[data-owner] {
+    --desk-width: min(92vw, 1216px);
+    --desk-gap: clamp(16px, 2vw, 28px);
+  }
+  .owner-bar {
+    flex: none;
+    border-bottom: 1px solid var(--line);
+    background: white;
+  }
+  .owner-bar-inner,
+  .owner-bar-inner nav,
+  .owner-bar-inner a,
+  .owner-shop {
+    display: flex;
+    align-items: center;
+  }
+  .owner-bar-inner {
+    width: var(--desk-width);
+    margin: auto;
+    min-height: 76px;
+    gap: clamp(12px, 1.55vw, 24px);
+  }
+  .owner-bar-inner a {
+    gap: 6px;
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 580;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .owner-bar-inner .owner-wordmark {
+    font-size: 27px;
+    font-weight: 880;
+    letter-spacing: -0.06em;
+    color: var(--brand);
+  }
+  .owner-wordmark img {
+    width: 50px;
+  }
+  .owner-shop {
+    min-width: 0;
+    max-width: 20%;
+    font-size: 16px;
+    font-weight: 650;
+    gap: 8px;
+  }
+  .owner-shop svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .owner-shop span {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .owner-bar-inner nav {
+    align-self: stretch;
+    margin-inline: auto;
+    gap: clamp(12px, 1.55vw, 24px);
+  }
+  .owner-bar-inner nav a {
+    height: 100%;
+    position: relative;
+  }
+  .owner-bar-inner a:hover,
+  .owner-bar-inner a.active {
+    color: var(--brand);
+  }
+  .owner-bar-inner nav a.active:after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: var(--brand);
+    border-radius: 3px 3px 0 0;
+  }
+  .owner-profile img {
+    background: var(--soft);
+    border-radius: 50%;
+    width: 38px;
+  }
+  [data-owner] .route-view :is(.bottom-nav, .store-header) {
+    display: none;
+  }
+  [data-owner] .route-view,
+  .owner-calendar,
+  [data-owner] .home-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #cdd8e9 transparent;
+  }
+  [data-owner] .route-view ::-webkit-scrollbar,
+  [data-owner] .route-view::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+    height: 8px;
+  }
+  [data-owner] .route-view ::-webkit-scrollbar-thumb,
+  [data-owner] .route-view::-webkit-scrollbar-thumb {
+    background: #d3ddeb;
+    border-radius: 8px;
+  }
+  [data-owner] .detail-header {
+    position: relative;
+    min-height: 56px;
+    padding: 4px 0;
+    width: var(--desk-width);
+    margin: 12px auto;
+    display: flex;
+    gap: 12px;
+    z-index: 2;
+  }
+  [data-owner] :is(.staff-directory, .store-management) .detail-header {
+    width: 100%;
+    margin-top: 0;
+  }
+  [data-owner]
+    .route-view
+    :is(
+      .home-content,
+      .profile-content,
+      .schedule-workspace,
+      .staff-directory,
+      .store-management,
+      .corrections-page
+    ),
+  [data-owner][data-route$='/todo'] main {
+    width: var(--desk-width);
+    max-width: none;
+    margin-inline: auto;
+    padding: 32px 0 48px;
+  }
+  [data-owner]
+    .route-view
+    :is(.schedule-workspace, .store-management, .staff-directory) {
+    padding-top: 12px;
+  }
+  [data-owner] .home-grid,
+  [data-owner] .profile-content,
+  [data-owner] .corrections-page,
+  [data-owner][data-route$='/todo'] main,
+  [data-owner] .schedule-workspace:not(.inbox-workspace),
+  [data-owner] .store-management:not(.settings-page),
+  [data-owner] main.staff-directory {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    align-content: start;
+    gap: var(--desk-gap);
+  }
+  [data-owner]
+    :is(
+      .profile-content,
+      .corrections-page,
+      .schedule-workspace,
+      .store-management,
+      main.staff-directory
+    )
+    > *,
+  [data-owner][data-route$='/todo'] main > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  [data-owner] .profile-content > .profile-section,
+  [data-owner] .corrections-page > section,
+  [data-owner][data-route$='/todo'] main > section,
+  [data-owner] .store-management > .store-row {
+    grid-column: auto;
+    margin: 0;
+  }
+  [data-owner][data-route$='/todo'] main > section,
+  [data-owner] .home-secondary > section {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  [data-owner] .staff-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 18px;
+    align-items: stretch;
+    height: auto;
+    padding: 0;
+  }
+  [data-owner] main.staff-directory > .work-hero {
+    grid-column: 1;
+    grid-row: 3/5;
+    min-height: 230px;
+  }
+  [data-owner] main.staff-directory > :is(.staff-tabs, .profile-section) {
+    grid-column: 2;
+    margin: 0;
+  }
+  [data-owner] .settings-page > div:first-of-type {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    column-gap: var(--desk-gap);
+    align-items: start;
+  }
+  [data-owner] .settings-page > div:first-of-type > * {
+    min-width: 0;
+    grid-column: 1/-1;
+  }
+  [data-owner] .settings-page > div:first-of-type > .sticky {
+    max-width: 380px;
+    justify-self: end;
+  }
+  [data-owner] .schedule-workspace:not(.inbox-workspace) {
+    gap: 16px 22px;
+  }
+  [data-owner] .schedule-workspace :is(h1, p, section) {
+    margin-block: 0;
+  }
+  [data-owner] .schedule-panel {
+    min-width: 0;
+    padding: 22px;
+  }
+  [data-owner] .schedule-panel > :is(p, div, label, ul, details) {
+    margin-block: 10px;
+  }
+  [data-owner] .schedule-panel > button {
+    max-width: 100%;
+    margin: 5px 8px 5px 0;
+    width: auto;
+  }
+  [data-owner]
+    .schedule-workspace
+    > section:is(
+      [aria-label='근무표 요청 목록'],
+      [aria-label='선택한 근무표 요청'],
+      [aria-label='변경 요청 목록'],
+      [aria-label='새 변경 요청']
+    ) {
+    grid-column: auto;
+  }
+  [data-owner] .schedule-workspace > section[aria-label='근무표 요청 목록'] {
+    max-height: 420px;
+    overflow: auto;
+  }
+  [data-owner]
+    .schedule-workspace
+    > section[aria-label='근무표 요청 목록']:only-of-type {
+    grid-column: 1/-1;
+    max-height: none;
+  }
+  [data-owner] .schedule-workspace > section[aria-label='선택한 근무표 요청'] {
+    max-height: 420px;
+    overflow: auto;
+  }
+  [data-owner] .schedule-workspace :is(.schedule-table-wrap, table) {
+    width: 100%;
+  }
+  [data-owner] .schedule-workspace .schedule-table-wrap select {
+    width: min(100%, 360px);
+  }
+  [data-owner] .schedule-workspace .schedule-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    gap: 14px;
+  }
+  [data-owner] .inbox-workspace [aria-label='알림 목록'] > ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  [data-owner] .payroll-workspace .payroll-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  [data-owner] .corrections-page > section {
+    padding: 24px;
+  }
+  [data-owner] .corrections-page :is(input, textarea, select) {
+    max-width: 100%;
+  }
+}
+@media (min-width: 900px) and (max-width: 1080px) {
+  .owner-profile span,
+  .owner-shop svg:first-child {
+    display: none;
+  }
+  .owner-bar-inner nav a {
+    font-size: 14px;
+  }
+}
+
+.desktop-step,
+.range-calendar,
+.create-form[data-stage='3'] fieldset {
+  display: none;
+}
+.plan-steps,
+.plan-steps li,
+.plan-steps span,
+.estimate-title,
+.create-submit > div,
+.range-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-steps {
+  font-weight: 600;
+  font-size: clamp(12px, 3.3vw, 15px);
+  margin-bottom: 8px;
+  color: var(--muted);
+  white-space: nowrap;
+  gap: 5px;
+}
+.plan-steps li {
+  gap: 5px;
+}
+.plan-steps li:not(:last-child) {
+  flex: 1;
+}
+.plan-steps li:not(:last-child):after {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.plan-steps span {
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--soft);
+  width: 23px;
+  height: 23px;
+  font-size: 12px;
+}
+.plan-steps .reached {
+  color: var(--brand);
+}
+.plan-steps .reached span {
+  background: var(--brand);
+  color: white;
+}
+.create-form .preview-cap {
+  margin-top: 14px;
+}
+.create-form .create-submit .secondary-action {
+  width: 30%;
+  font-size: 16px;
+}
+.estimate-title {
+  justify-content: space-between;
+}
+.estimate-title h2 {
+  font-weight: 700;
+  font-size: 18px;
+}
+.estimate-title h2 span {
+  font-size: 15px;
+  color: var(--brand);
+}
+.estimate-title button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.estimate-days {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  align-items: start;
+}
+.estimate-days article {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+.estimate-days h3 {
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.estimate-row + .estimate-row {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.estimate-row strong {
+  font-size: 14px;
+  font-weight: 560;
+}
+.estimate-row div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.estimate-row span {
+  border-radius: 7px;
+  background: var(--oc-bg);
+  color: var(--oc-fg);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 5px 10px;
+  overflow-wrap: anywhere;
+}
+.estimate-row .vacant {
+  background: #fff0ed;
+  color: #b83e32;
+}
+@media (min-width: 900px) {
+  [data-owner] .create-page .detail-header {
+    width: min(830px, 90vw);
+  }
+  [data-owner] .create-form {
+    max-width: 830px;
+    width: 90vw;
+    padding: 8px 0 16px;
+    margin: auto;
+    min-height: auto;
+    gap: 20px;
+  }
+  .create-form .mobile-step,
+  .create-form[data-stage='1'] .creation-slots,
+  .create-form[data-stage='2'] .creation-dates {
+    display: none;
+  }
+  .create-form .desktop-step,
+  .range-calendar {
+    display: block;
+  }
+  .create-form[data-stage='1'] .creation-dates {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 32px;
+  }
+  .creation-dates > div:last-child {
+    padding-top: 52px;
+  }
+  .create-form legend {
+    font-size: 20px;
+  }
+  .range-calendar .days-grid {
+    margin: 10px auto;
+  }
+  .range-calendar .days-grid button {
+    width: 100%;
+    height: 40px;
+    border-radius: 10px;
+  }
+  .range-calendar .days-grid [data-in-range] {
+    background: #eef4ff;
+    color: #245cc0;
+    border-radius: 0;
+  }
+  .range-presets button {
+    flex: 1;
+    border-radius: 10px;
+    padding: 10px 5px;
+    font-size: 14px;
+    background: var(--soft);
+    font-weight: 600;
+  }
+  .range-presets button[aria-pressed='true'] {
+    background: #e5efff;
+    color: var(--brand);
+  }
+  .create-form .slot-row,
+  .create-form .slot-head {
+    grid-template-columns: 2fr 1fr 46px;
+    gap: 16px;
+    margin: 14px 0;
+  }
+  .creation-slots > p.desktop-step {
+    color: var(--muted);
+  }
+  .remove-slot {
+    background: var(--soft);
+    border-radius: 10px;
+    font-size: 22px;
+  }
+  .remove-slot:disabled {
+    opacity: 0.3;
+  }
+  .create-form .slot-time {
+    gap: 12px;
+    padding-inline: 12px;
+  }
+  .create-form .slot-time input {
+    font-size: 16px;
+  }
+  .create-form .preview-cap {
+    margin-top: 24px;
+    max-width: 320px;
+  }
+  .create-form .create-submit {
+    padding: 14px 0 10px;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .create-form .create-submit p {
+    flex: 1;
+    font-size: 14px;
+  }
+  .create-form .create-submit > div {
+    margin-left: auto;
+  }
+  .create-form .create-submit button {
+    min-height: 48px;
+    width: auto;
+    min-width: 140px;
+    font-size: 16px;
+    padding: 10px 18px;
+  }
+  .plan-steps {
+    gap: 12px;
+    margin: 4px 0 16px;
+  }
+  .plan-steps li {
+    gap: 10px;
+  }
+  .plan-steps span {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .plan-estimate .ui-hint {
+    font-size: 15px;
+  }
+}
+.plan-estimate .ui-notice {
+  margin-top: 10px;
+}
+@media (min-width: 900px) {
+  .range-presets button,
+  .remove-slot {
+    text-align: center;
+  }
+  .range-calendar .days-grid button[aria-pressed='true'] {
+    background: var(--brand);
+    color: white;
+  }
+  [data-owner] .settings-page > div:first-of-type > .settings-summary {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  [data-owner] .settings-page > div:first-of-type > .settings-summary + div {
+    grid-column: 2;
+    grid-row: 3;
+    margin-top: 16px;
+  }
+  [data-owner] .settings-summary button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  [data-owner] .settings-summary button svg {
+    flex: none;
+  }
+}

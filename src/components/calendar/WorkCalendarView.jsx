@@ -6,7 +6,9 @@ import {
 } from "../../services/WorkShiftService.js";
 import { shiftsByCalendarDay } from "../../services/calendarShifts.js";
 import { invalidateStoreSession } from "../../services/session.js";
-import { DaysGrid } from "./CalendarControls.jsx";
+import useDesktop from '../../hooks/useDesktop.js';
+import OwnerBoard from "./OwnerBoard.jsx";
+import CalendarControls, { DaysGrid } from "./CalendarControls.jsx";
 
 function timeSpan(shift, selectedDate) {
   const start = dayjs(shift.startDatetime),
@@ -23,11 +25,15 @@ export default function WorkCalendarView({
   date,
   mode,
   onDate,
+  onMode,
   storeId,
   owner,
   refreshKey = 0,
   onEventClick,
 }) {
+  const [employee, setFilter] = useState("");
+  const desktop = useDesktop();
+  const filter = desktop ? employee : "";
   const unit = { 1: "day", 2: "week", 3: "month" }[mode];
   const first = date.startOf(unit).format("YYYY-MM-DD"),
     last = date.endOf(unit).format("YYYY-MM-DD");
@@ -64,6 +70,27 @@ export default function WorkCalendarView({
     });
   }
   if (!storeId) return null;
+  if (owner) {
+    const staff = new Map(Object.values(live?.shifts || {}).flat().map(
+      shift => [String(shift.userStoreId),shift.username || "근무자"]));
+    return <>
+      <CalendarControls value={date} onDate={onDate} mode={mode} onMode={onMode} owner>
+        {desktop && <select value={filter} aria-label="직원별 근무 보기" onChange={e => setFilter(e.target.value)}>
+          <option value="">전체 직원</option>
+          {filter && !staff.has(filter) && <option value={filter}>기간 내 근무 없음</option>}
+          {[...staff].map(([id,name]) => <option key={id} value={id}>{name}</option>)}
+        </select>}
+      </CalendarControls>
+      {!live ? <p className="month-view" role="status">근무를 불러오는 중이에요.</p>
+        : live.error ? <p role="alert" className="ui-notice">
+          {live.storeChanged ? "활성 매장이 변경됐어요." : "근무를 불러오지 못했어요."}{" "}
+          <button onClick={live.storeChanged ? invalidateStoreSession : () => setRevision(v => v+1)}>
+            {live.storeChanged ? "현재 매장 다시 확인" : "다시 확인"}
+          </button>
+        </p> : <OwnerBoard desktop={desktop} shifts={live.shifts} mode={mode} filter={filter}
+          date={date} onDate={onDate} onShift={open}/>}
+    </>;
+  }
   return (
     <section className="month-view">
       {mode === "3" && (
