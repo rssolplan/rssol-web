@@ -3,6 +3,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@theme {
+  --font-sans: "Pretendard", system-ui, sans-serif;
+  --font-Pretendard: var(--font-sans);
+}
+
 html,
 body,
 #root {
@@ -18,7 +23,7 @@ body,
 }
 
 :root {
-  font-family: "Pretendard", system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   line-height: 1.5;
   font-weight: 400;
 
@@ -52,6 +57,10 @@ h1 {
   line-height: 1.1;
 }
 
+input, select, textarea {
+  font-family: inherit;
+}
+
 /* 버튼 기본 스타일 완전 초기화 */
 button {
   all: unset;
@@ -75,6 +84,7 @@ button {
 @font-face {
   font-family: "Pretendard";
   src: url("/fonts/PretendardVariable.woff2") format("woff2");
+  font-style: normal;
   font-weight: 100 900;
   font-display: swap;
 }
