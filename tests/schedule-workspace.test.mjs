@@ -91,6 +91,7 @@ function screen({ owner = true, selected = true, empty = false, generated = fals
     '../../services/StoreSettingService.js': { getActiveStoreSettings: async () => settings || { useSegments: false, openTime: '22:00:00', closeTime: '02:00:00' } },
     '../../services/session.js': { getSessionVersion: () => version },
     '../../services/schedulePlanDraft.js': draft,
+    './ScheduleReviewPanels.jsx': { OwnerAvailabilityGrid: () => null, CandidateReviewGrid: () => null, ConfirmScheduleNotice: () => null },
     '../../styles/scheduleWorkspace.css': {},
   }, { navigator: { onLine: online } });
   s.start(() => Component({ creationScreen }));
@@ -111,6 +112,8 @@ test('actual request handler uses settings times, requires staffing, and guards 
   assert.deepEqual(clone(posts[0][2].segments), [{ startTime: '22:00:00', endTime: '02:00:00', requiredStaff: 2 }]);
   assert.equal(posts[0][2].requestId, id); assert.equal(s.values.size, 0);
   assert.equal(posts[0][2].expectedStoreId, 7);
+  s.button('새 가능시간 요청').props.onClick(); s.render();
+  assert.equal(s.input('시간대 1 필요 인원').props.value, '');
 });
 
 test('actual staff submission distinguishes empty submission and preserves separated overnight blocks', async () => {
