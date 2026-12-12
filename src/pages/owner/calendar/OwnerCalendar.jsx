@@ -3,10 +3,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import "dayjs/locale/ko";
 import { TimePicker, ConfigProvider, DatePicker } from "antd";
-import MonthCalendar from "../../../components/calendar/MonthCalendar.jsx";
+import { isDesktop } from '../../../hooks/useDesktop.js';
 import WorkCalendarView from "../../../components/calendar/WorkCalendarView.jsx";
 import CalendarIcon from "../../../assets/icons/CalendarIcon.jsx";
-import CalendarControls from "../../../components/calendar/CalendarControls.jsx";
 import RoundTag from "../../../components/common/RoundTag.jsx";
 import MessageModal from "../../../components/common/MessageModal.jsx";
 import Button from "../../../components/common/Button.jsx";
@@ -83,9 +82,12 @@ function WorkersDropDown({ selected, onSelect }) {
 function OwnerCalendar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [selectedKey, setSelectedKey] = useState("1");
-  const today = dayjs();
-  const [currentDate, setCurrentDate] = useState(today);
+  const [selectedKey, setSelectedKey] = useState(() =>
+    location.state?.calendarMode || (isDesktop() ? "2" : "1"));
+  const [currentDate, setCurrentDate] = useState(() => {
+    const date = dayjs(location.state?.calendarDate);
+    return date.isValid() ? date : dayjs();
+  });
   const [refreshKey, setRefreshKey] = useState(0);
 
 
@@ -93,7 +95,6 @@ function OwnerCalendar() {
   useEffect(() => {
     if (location.state?.refresh || location.state?.confirmedSchedule) {
       setRefreshKey((prev) => prev + 1);
-      window.history.replaceState({}, document.title);
     }
   }, [location.state]);
 
@@ -211,8 +212,7 @@ function OwnerCalendar() {
         onRightClick={() => navigate("/owner/notification/home")}
       />
 
-      <main className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-hide">
-        <CalendarControls value={currentDate} onDate={setCurrentDate} mode={selectedKey} onMode={handleViewChange} owner={true} />
+      <main className="owner-calendar flex-1 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-hide">
         {storeError ? <p role="alert" className="ui-notice">{storeError} <button onClick={retry}>매장 다시 확인</button></p>
           : !activeStore && <p role="status">매장을 확인하고 있어요.</p>}
         {shiftError && !isModalOpen && <p role="alert" className="ui-notice">{shiftError}</p>}
@@ -227,8 +227,9 @@ function OwnerCalendar() {
         >
           <div className="flex-1 flex flex-col">
             <style>{globalStyles}</style>
-            {selectedKey === "3" ? <MonthCalendar date={currentDate} onDate={setCurrentDate} storeId={activeStore?.storeId} refreshKey={refreshKey} onEventClick={handleEventClick}/> :
-              <WorkCalendarView date={currentDate} mode={selectedKey} onDate={setCurrentDate} storeId={activeStore?.storeId} owner refreshKey={refreshKey} onEventClick={handleEventClick} />}
+            <WorkCalendarView key={activeStore?.storeId} date={currentDate} mode={selectedKey}
+              onMode={handleViewChange} onDate={setCurrentDate} storeId={activeStore?.storeId}
+              owner refreshKey={refreshKey} onEventClick={handleEventClick} />
 
             {/* 근무일정 추가 모달 */}
             {isModalOpen && (

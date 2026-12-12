@@ -30,7 +30,7 @@ function AllStaff() {
       <TopBar title="매장 운영" /><h1>직원 관리</h1>
       {error ? <p role="alert" className="ui-notice">직원 목록을 불러오지 못했어요. <button onClick={()=>setRetry(n=>n+1)}>다시 확인</button></p> : employees === null ? <p role="status">직원 목록 확인 중…</p> : null}
       {employees?.some(emp => emp.role !== 'OWNER') ? (
-        <div className="flex flex-col w-full h-full items-center mt-5 pb-5 px-3 gap-5 overflow-y-auto">
+        <div className="staff-tiles flex flex-col w-full h-full items-center mt-5 pb-5 px-3 gap-5 overflow-y-auto">
           {employees.map(
             (emp) =>
               emp.role !== "OWNER" && (
