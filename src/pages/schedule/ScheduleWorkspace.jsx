@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Steps, RangeCalendar, Estimate } from './CreationSteps.jsx';
+import useDesktop from '../../hooks/useDesktop.js';
 import TopBar from '../../components/layout/header/TopBar.jsx';
 import {
   getSchedulePlanScope, listSchedulePlans, getSchedulePlan, putPlanAvailability,
-  generateSchedulePlan, saveSchedulePlanCandidate, schedulePlanClient,
+  generateSchedulePlan, saveSchedulePlanCandidate, schedulePlanClient, previewSchedulePlan,
 } from '../../services/SchedulePlanService.js';
 import { getActiveStoreSettings } from '../../services/StoreSettingService.js';
 import { getSessionVersion } from '../../services/session.js';
@@ -38,7 +40,14 @@ function Issues({ items, seats = [], roster = [] }) {
   </ul></div>;
 }
 
-export default function ScheduleWorkspace({ creationScreen = false } = {}) {
+export default function ScheduleWorkspace({ creationScreen = false, calendarState } = {}) {
+  const desktop = useDesktop();
+  const startedWide = useRef(desktop);
+  const initialDate = desktop && validPlanDate(calendarState?.calendarDate) ? calendarState.calendarDate : '';
+  const [stage, setStage] = useState(1);
+  const [estimate, setEstimate] = useState(null);
+  const [previewCap, setPreviewCap] = useState('');
+  const createPage = useRef(null);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const selectedId = Number(params.get('plan')) || null;
@@ -47,7 +56,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
   const [editor, setEditor] = useState(null), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(''), [error, setError] = useState(''), [errorIssues, setErrorIssues] = useState([]);
   const [initialRetry, setInitialRetry] = useState(0), [reload, setReload] = useState(0);
-  const [newOpen, setNewOpen] = useState(false), [startDate, setStartDate] = useState(''), [endDate, setEndDate] = useState('');
+  const [newOpen, setNewOpen] = useState(false), [startDate, setStartDate] = useState(initialDate), [endDate, setEndDate] = useState(initialDate);
   const [segments, setSegments] = useState([emptySegment()]);
   const [acceptShortages, setAcceptShortages] = useState(false), [visibleSeats, setVisibleSeats] = useState(100);
   const [createPending, setCreatePending] = useState(false), [confirmPending, setConfirmPending] = useState(false);
@@ -62,6 +71,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
   const resetScope = useCallback(() => {
     scopeRef.current = null; generation.current += 1;
     setScope(null); setPlans([]); setListReady(false); setPlan(null); setEditor(null);
+    setStage(1); setEstimate(null); setPreviewCap('');
     setNewOpen(false); setStartDate(''); setEndDate(''); setSegments([emptySegment()]);
     setCreatePending(false); setConfirmPending(false); setAcceptShortages(false);
     paramsRef.current({}, { replace: true });
@@ -84,7 +94,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
           resetScope();
           throw new Error('활성 매장이 변경됐습니다. 매장 상태를 다시 확인해 주세요.');
         }
-        setPlans(items); setListReady(true); setNewOpen(current.position === 'OWNER' && items.length === 0);
+        setPlans(items); setListReady(true); setNewOpen(current.position === 'OWNER' && items.length === 0 && !startedWide.current);
         if (current.position === 'OWNER') {
           try {
             const recovered = await schedulePlanClient.recover(current, 'create', null, valid);
@@ -145,7 +155,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
     locked.current = true; setBusy(true); setError(''); setMessage(''); setErrorIssues([]);
     try { await action(valid); }
     catch (failure) {
-      if (valid()) { setError(planConflictMessage(failure)); setErrorIssues(failure.response?.data?.issues || []); }
+      if (valid()) { createPage.current?.scrollTo(0, 0); setError(planConflictMessage(failure)); setErrorIssues(failure.response?.data?.issues || []); }
     } finally {
       locked.current = false;
       if (mounted.current && current.version === getSessionVersion()) {
@@ -169,11 +179,46 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
     }
     catch { if (valid()) setError('요청 목록을 갱신하지 못했습니다. 선택한 요청의 상세 결과를 확인하고 다시 불러와 주세요.'); }
   };
-  const createPlan = () => run(async valid => {
+  const duration = () => {
     if (!validPlanDate(startDate) || !validPlanDate(endDate) || endDate < startDate) throw new Error('요청 시작일과 종료일을 확인해 주세요.');
     const days = (Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86400000 + 1;
     if (days > 31) throw new Error('요청 기간은 1~31일로 입력해 주세요.');
-    const body = { expectedStoreId: scope.storeId, startDate, endDate, segments: buildPlanSegments(segments) };
+    return days;
+  };
+  const requestBody = () => {
+    const days = duration();
+    const slots = buildPlanSegments(segments);
+    if (days * slots.reduce((total, row) => total + row.requiredStaff, 0) > 2000)
+      throw new Error('전체 배정 건수가 2,000건을 넘어요. 기간이나 인원을 줄여 주세요.');
+    return { expectedStoreId: scope.storeId, startDate, endDate, segments: slots };
+  };
+  const goTo = next => {
+    setError(''); setErrorIssues([]); setStage(next);
+    if (next !== 3) setEstimate(null);
+    createPage.current?.scrollTo(0, 0);
+  };
+  const preview = (variant = 0) => run(async valid => {
+    const body = { ...requestBody(), variant,
+      commonWeeklyCapMinutes: previewCap === '' ? null : weeklyHoursToMinutes(previewCap) };
+    let result;
+    try {
+      result = await previewSchedulePlan(body);
+    } catch (failure) {
+      // The web client can roll out before the preview endpoint. Never send a write on fallback.
+      if (!valid()) return;
+      if (![404, 405].includes(failure.response?.status)) throw failure;
+      setEstimate(null);
+      goTo(3);
+      return;
+    }
+    if (!valid()) return;
+    if (result?.storeId !== scope.storeId || result.startDate !== startDate || result.endDate !== endDate ||
+        !Array.isArray(result.seats) || !Array.isArray(result.roster) || !Array.isArray(result.candidate?.assignments))
+      throw new Error('현재 매장과 기간에 맞는 배정 결과를 확인할 수 없어요.');
+    setEstimate({ ...result, variant }); goTo(3);
+  });
+  const createPlan = () => run(async valid => {
+    const body = requestBody();
     const result = await schedulePlanClient.submit(scope, 'create', null, body, valid);
     if (!valid()) return;
     setNewOpen(false); setStartDate(''); setEndDate('');
@@ -247,41 +292,78 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
   if (creationScreen) {
     const blocked = busy || loading || !owner || !listReady;
     const update = (index, key, value) => setSegments(rows => rows.map((row,i) => i === index ? { ...row, [key]:value } : row));
-    return <div className="create-page"><TopBar title="근무표" onBack={() => navigate('/owner/calendar')} />
-      <form className="create-form" onSubmit={event => { event.preventDefault(); if (!blocked) createPlan(); }}>
+    const advance = () => {
+      if (blocked) return;
+      if (stage === 3 || !desktop) return createPlan();
+      if (stage === 2) return preview();
+      try { duration(); goTo(2); } catch (failure) { setError(failure.message); }
+    };
+    const back = () => {
+      if (busy) return;
+      if (stage > 1 && (desktop || stage === 3)) goTo(stage - 1);
+      else navigate('/owner/calendar', { state: calendarState });
+    };
+    return <div className="create-page" ref={createPage}><TopBar title="근무표" onBack={back} />
+      <form className="create-form" data-stage={stage} noValidate onSubmit={event => { event.preventDefault(); advance(); }}>
         <h1>시간표 생성</h1>
+        <Steps labels={['적용일자', '근무 시간대', '미리보기']} stage={stage === 1 && !desktop && startDate && endDate ? 2 : stage} />
         {loading && <p role="status">매장 설정을 확인하고 있어요.</p>}
         {error && <p role="alert" className="ui-notice">{error}</p>}
         {message && <p role="status">{message}</p>}
         {!listReady && !loading && <button type="button" className="secondary-action" onClick={() => setInitialRetry(value => value+1)}>매장 상태 다시 확인</button>}
         {createPending && <button type="button" className="secondary-action" disabled={busy} onClick={recoverCreate}>요청 등록 결과 확인</button>}
         <Issues items={errorIssues}/>
-        <fieldset disabled={blocked}><legend>근무 기간</legend>
+        <fieldset className="creation-dates" disabled={blocked}><legend>적용일자</legend>
+          <RangeCalendar start={startDate} end={endDate} onChange={(start,end)=>{ setStartDate(start); setEndDate(end); }} />
+          <div>
           <label>시작일<input type="date" aria-label="요청 시작일" value={startDate} required onChange={e=>setStartDate(e.target.value)}/></label>
           <label>종료일<input type="date" aria-label="요청 종료일" min={startDate} value={endDate} required onChange={e=>setEndDate(e.target.value)}/></label>
+          </div>
         </fieldset>
-        <fieldset disabled={blocked}><legend>근무 시간대</legend>
+        <fieldset className="creation-slots" disabled={blocked}><legend>근무 시간대</legend>
+          <p className="desktop-step">{startDate} – {endDate}</p>
           <div className="slot-head"><span>시작 · 종료</span><span>필요 인원</span></div>
           {segments.map((row,i) => <div className="slot-row" key={i}>
             <div className="slot-time"><input type="time" aria-label={`시간대 ${i+1} 시작`} value={row.startTime} required onChange={e=>update(i,'startTime',e.target.value)}/><span>–</span>
               <input type="time" aria-label={`시간대 ${i+1} 종료`} value={row.endTime} required onChange={e=>update(i,'endTime',e.target.value)}/></div>
             <input type="number" aria-label={`시간대 ${i+1} 필요 인원`} min="0" max="50" step="1" placeholder="인원 입력" required value={row.requiredStaff} onChange={e=>update(i,'requiredStaff',e.target.value)}/>
+            <button type="button" className="desktop-step remove-slot" disabled={segments.length===1} aria-label={`시간대 ${i+1} 삭제`} onClick={()=>setSegments(rows=>rows.filter((_,at)=>at!==i))}>−</button>
           </div>)}
           <div className="action-pair">
-            {segments.length > 1 && <button type="button" className="secondary-action" onClick={() => setSegments(rows => rows.length > 1 ? rows.slice(0,-1) : rows)}>− 마지막 시간대 삭제</button>}
+            {segments.length > 1 && <button type="button" className="secondary-action mobile-step" onClick={() => setSegments(rows => rows.length > 1 ? rows.slice(0,-1) : rows)}>− 마지막 시간대 삭제</button>}
             <button type="button" className="secondary-action" disabled={segments.length >= 8} onClick={() => setSegments(rows => rows.length < 8 ? [...rows,emptySegment()] : rows)}>＋ 시간대 추가</button>
           </div>
           <p className="ui-hint">종료가 시작보다 이르면 다음 날 근무로 처리해요.</p>
+          <label className="preview-cap">미리보기용 주간 상한 (선택)
+            <input type="number" placeholder="제한 없음 · 시간 단위" value={previewCap} min="0" max="168" step="any" onChange={e=>setPreviewCap(e.target.value)}/>
+          </label>
+          <button type="button" className="secondary-action mobile-step" disabled={blocked} onClick={()=>preview()}>배정 미리보기</button>
         </fieldset>
-        <div className="create-submit"><p>직원에게 가능시간을 요청해요. 배정안을 검토한 뒤 근무표를 확정할 수 있어요.</p>
-          <button type="submit" className="primary-action" disabled={blocked}>{busy ? "요청 중…" : "시간표 생성"}</button></div>
+        {stage === 3 && !estimate && <section className="plan-estimate">
+          <h2>가능시간 요청 확인</h2>
+          <p className="ui-notice">현재 서버에서 예상 배정을 볼 수 없어요. 입력 내용을 확인한 뒤 직원에게 가능시간을 요청할 수 있어요.</p>
+          <p>{startDate} – {endDate}</p>
+          <ul>{segments.map(({startTime, endTime, requiredStaff}, i) => <li key={i}>
+            {startTime.slice(0,5)} – {endTime < startTime ? '익일 ' : ''}{endTime.slice(0,5)} · {requiredStaff}명
+          </li>)}</ul>
+          <button type="button" className="secondary-action" disabled={blocked} onClick={()=>preview()}>미리보기 다시 시도</button>
+        </section>}
+        {estimate && <Estimate result={estimate} busy={blocked} reroll={()=>preview((estimate.variant+1)%Math.min(200,estimate.roster.length))}/>}
+        <div className="create-submit">
+          <p className={stage===3?'':'mobile-step'}>직원에게 가능시간을 요청해요. 배정안을 검토한 뒤 근무표를 확정할 수 있어요.</p>
+          <div>
+            {stage>1 && <button type="button" className={'secondary-action '+(stage===2?'desktop-step':'')} onClick={back} disabled={busy}>이전</button>}
+            {stage<3 && <button type="submit" className="primary-action desktop-step" disabled={blocked}>{stage===1?'다음':busy?'배정 중…':'배정 미리보기'}</button>}
+            <button type="submit" className={'primary-action '+(stage===3?'':'mobile-step')} disabled={blocked}>{busy ? "요청 중…" : stage===3 ? "가능시간 요청 등록" : "시간표 생성"}</button>
+          </div>
+        </div>
       </form></div>;
   }
 
   return <>
     <TopBar title="근무표" onBack={() => navigate(owner ? '/owner' : '/employee')} />
     <div className="schedule-workspace">
-      <h1>{plan ? owner ? '배정안 검토' : closed ? '확정된 내 근무' : '가능시간 제출' : owner ? '근무표 요청' : '내 근무표'}</h1>
+      <h1>{plan ? owner ? closed ? '확정된 근무표' : candidate ? '배정안 검토' : '가능시간 제출 현황' : closed ? '확정된 내 근무' : '가능시간 제출' : owner ? '근무표 요청' : '내 근무표'}</h1>
       <p className="schedule-muted">현재 매장의 서버 기록을 조회합니다. 생성된 배정안과 확정된 근무표를 구분해서 확인해 주세요.</p>
       {error && <p role="alert" className="schedule-error">{error}</p>}
       {message && <p role="status" className="schedule-success">{message}</p>}
@@ -302,7 +384,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
         </button>)}
         <div>
           <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => run(async valid => { await refreshList(valid); if (valid()) setReload(value => value + 1); })}>서버 상태 다시 불러오기</button>
-          {owner && <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => setNewOpen(value => !value)}>{newOpen ? '새 요청 닫기' : '새 가능시간 요청'}</button>}
+          {owner && <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => desktop && !newOpen ? navigate('/owner/schedule/add') : setNewOpen(value => !value)}>{newOpen ? '새 요청 닫기' : '새 가능시간 요청'}</button>}
         </div>
       </section>}
       {owner && createPending && <div className="schedule-warning"><p>결과 확인 중인 요청 등록이 있습니다. 입력 내용은 기기에 보관하지 않습니다.</p>
@@ -329,7 +411,8 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
       {plan && editor && <>
         <section className="schedule-panel" aria-label="선택한 근무표 요청">
           <h2>{plan.startDate} ~ {plan.endDate}</h2>
-          <p>{statusText(plan.status)}</p>
+          {owner ? <Steps labels={['가능시간 제출','배정안 검토','확정']} stage={closed?3:candidate?2:1}/> : <p>{statusText(plan.status)}</p>}
+          {owner && closed && <button className="schedule-button schedule-button--primary" onClick={()=>navigate('/owner/calendar',{state:{calendarDate:plan.startDate,calendarMode:'2',refresh:true}})}>캘린더에서 보기</button>}
           {plan.rosterChanged && <p className="schedule-error">요청 이후 직원 구성이 바뀌었습니다. 현재 직원 명단으로 새 요청을 등록해 주세요.</p>}
           {plan.contextChanged && !closed && <p className="schedule-warning">직원 정보나 기존 근무가 변경됐습니다. 서버 상태를 다시 확인하고 새 배정안을 생성해 주세요.</p>}
           {closed && <p className="schedule-success">확정된 근무표입니다. 확정된 요청을 다시 저장하지 않습니다.</p>}

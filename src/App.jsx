@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import "./App.css";
 import "./index.css";
 
+import OwnerNavigation from "./components/layout/OwnerNavigation.jsx";
 import Header from "./components/layout/header/Header.jsx";
 import Footer from "./components/layout/footer/Footer.jsx";
 
@@ -39,6 +40,8 @@ import ShiftChangesWorkspace from "./pages/shiftChanges/ShiftChangesWorkspace.js
 
 function App() {
   const location = useLocation();
+  const ownerRoute = location.pathname === "/owner" ||
+    location.pathname.startsWith("/owner/") || location.pathname === "/calAdd";
   const hideLayoutPages = [
     "/",
     "/login",
@@ -81,7 +84,8 @@ function App() {
 
   return (
     <SessionBoundary>
-    <div className="app-shell" data-route={location.pathname}>
+    <div className="app-shell" data-route={location.pathname} data-owner={ownerRoute || undefined}>
+      {ownerRoute && <OwnerNavigation />}
       {!hideLayout && <Header />}
 
       <div className="route-view" key={location.pathname}>
