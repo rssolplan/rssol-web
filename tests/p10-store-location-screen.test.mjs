@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { transformSync } from '../node_modules/esbuild/lib/main.js';
 import { screenRuntime } from './helpers/screen-runtime.mjs';
+import { getPartTimeLabel } from '../src/services/schedulePlanDraft.js';
 import * as locationDraft from '../src/services/storeLocationDraft.js';
 
 const compile = path => transformSync(fs.readFileSync(new URL(path, import.meta.url), 'utf8'), { loader: 'jsx', format: 'cjs', jsx: 'automatic' }).code;
@@ -31,6 +32,7 @@ function storeScreen(overrides = {}) {
     'react-router-dom': { useNavigate: () => (...args) => navigation.push(args) },
     '@ant-design/icons': { ClockCircleOutlined: 'Icon', PlusCircleOutlined: 'Icon' },
     '../../services/MypageService.js': Object.fromEntries(['getOwnerStore', 'getOwnerProfile', 'updateOwnerStore', 'updateOwnerProfile'].map(name => [name, (...args) => service[name](...args)])),
+    '../../services/schedulePlanDraft.js': { getPartTimeLabel },
     '../../services/StoreSettingService.js': Object.fromEntries(['getActiveStoreSettings', 'updateActiveStoreSettings'].map(name => [name, (...args) => service[name](...args)])),
     '../../services/session.js': { getSessionVersion: () => version, SESSION_EVENT: 'session-changed' },
     '../../styles/storeRegistration.css': {},

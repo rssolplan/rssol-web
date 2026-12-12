@@ -39,3 +39,20 @@ button.schedule-button:focus-visible, .schedule-workspace input:focus-visible, .
 @media (max-width: 480px) {
   .schedule-workspace input:not([type=checkbox]), .schedule-workspace select, .schedule-workspace textarea { font-size: 16px; }
 }
+
+.availability-reset { min-width: 44px; min-height: 44px; color: #365a9b; font-size: 14px; font-weight: 600; }
+.availability-reset:disabled { color: #758092; }
+.availability-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.availability-heading h2 { margin: 0; }
+.availability-reset-dialog { width: min(360px, calc(100% - 32px)); margin: auto; padding: 20px; border: 1px solid #d7dfed; border-radius: 16px; color: #172554; }
+.availability-reset-dialog::backdrop { background: rgb(15 23 42 / 40%); }
+.slot-part-name { grid-column: 1 / -1; font-size: 14px; font-weight: 600; }
+.create-form button.slot-remove:not(:disabled), .schedule-workspace button.slot-remove:not(:disabled) {
+  color: #a51d28; background: #fff0f1; border-color: #df98a0;
+}
+.schedule-overnight-help { display: flex; align-items: center; gap: 6px; color: #526078; font-size: 14px; }
+.schedule-overnight-help details { position: relative; }
+.schedule-overnight-help summary { display: grid; place-content: center; width: 36px; height: 44px; cursor: pointer; font-size: 0; }
+.schedule-overnight-help summary::-webkit-details-marker { display: none; }
+.schedule-overnight-help summary::before { content: '?'; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; font-size: 14px; font-weight: 600; }
+.schedule-overnight-help details p { position: absolute; z-index: 1; left: 50%; bottom: 100%; transform: translateX(-50%); width: min(240px, 65vw); margin: 0; padding: 12px; background: #fff; border: 1px solid #b8c8df; border-radius: 10px; color: #172554; }

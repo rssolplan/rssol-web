@@ -40,6 +40,19 @@ export function buildPlanAvailability(blocks) {
   return normalized;
 }
 
+export function getPartTimeLabel(index) {
+  return ['오픈', '미들', '마감'][index] || `구간 ${index + 1}`;
+}
+
+export function requestSegmentsFor(settings) {
+  if (settings?.useSegments && settings.segments?.length) {
+    return settings.segments.map(({ startTime, endTime }, index) => ({
+      label: getPartTimeLabel(index), startTime, endTime, requiredStaff: '',
+    }));
+  }
+  return [{ startTime: settings?.openTime || '', endTime: settings?.closeTime || '', requiredStaff: '' }];
+}
+
 export function buildPlanSegments(segments) {
   if (!Array.isArray(segments) || !segments.length) throw new Error('필요한 근무 시간대를 한 개 이상 입력해 주세요.');
   const normalized = segments.map(segment => {

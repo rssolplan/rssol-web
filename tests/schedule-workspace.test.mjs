@@ -59,7 +59,7 @@ function planFixture() {
 }
 const candidate = () => ({ assignments: [{ seatId: 'night', memberId: 101, fixed: false }, { seatId: 'day', memberId: null, fixed: false }], issues: [], metrics: [{ memberId: 101, totalMinutes: 240, nightMinutes: 240 }], shortageCount: 1, hardValid: true, searchStatus: 'SEARCH_COMPLETE' });
 
-function screen({ owner = true, selected = true, empty = false, generated = false, online = true, creationScreen = false } = {}) {
+function screen({ owner = true, selected = true, empty = false, generated = false, online = true, creationScreen = false, settings } = {}) {
   const s = runtime(), calls = [], values = new Map(), store = { plan: planFixture(), receipt: null }, navigation = [];
   let version = 0, query = selected ? 'plan=41' : '', currentScope = { userId: owner ? 3 : 11, storeId: 7, position: owner ? 'OWNER' : 'STAFF' };
   if (generated) { store.plan.status = 'GENERATED'; store.plan.candidate = candidate(); store.plan.policy = { commonWeeklyCapMinutes: 1200, weeklyCapMinutesByMember: { 101: 1200, 102: 1200 } }; }
@@ -78,6 +78,7 @@ function screen({ owner = true, selected = true, empty = false, generated = fals
     async getSchedulePlanScope() { calls.push(['scope']); return clone(currentScope); },
     async listSchedulePlans() { calls.push(['list']); return empty ? [] : [{ ...clone(store.plan), submitted: store.plan.myAvailability?.submitted || false }]; },
     async getSchedulePlan(planId) { calls.push(['detail', planId]); return clone(store.plan); },
+    async getAvailabilityDraft(planId) { calls.push(['draft', planId]); return { sourcePlanId: null, blocks: [] }; },
     async putPlanAvailability(planId, body) { calls.push(['availability', planId, body]); store.plan.myAvailability = { memberId: 101, submitted: true, revision: 1, blocks: body.blocks }; return clone(store.plan); },
     async generateSchedulePlan(planId, body) { calls.push(['generate', planId, body]); store.plan.status = 'GENERATED'; store.plan.candidate = candidate(); store.plan.policy = body.policy; return clone(store.plan); },
     async saveSchedulePlanCandidate(planId, body) { calls.push(['candidate', planId, body]); store.plan.candidate.assignments = body.assignments; return clone(store.plan); },
@@ -87,7 +88,7 @@ function screen({ owner = true, selected = true, empty = false, generated = fals
     'react-router-dom': { useNavigate: () => route => navigation.push(route), useSearchParams: () => [new URLSearchParams(query), next => { query = new URLSearchParams(next).toString(); }] },
     '../../components/layout/header/TopBar.jsx': { default: () => null },
     '../../services/SchedulePlanService.js': Object.fromEntries(Object.entries(services).map(([key, value]) => [key, typeof value === 'function' ? (...args) => services[key](...args) : value])),
-    '../../services/StoreSettingService.js': { getActiveStoreSettings: async () => ({ useSegments: false, openTime: '22:00:00', closeTime: '02:00:00' }) },
+    '../../services/StoreSettingService.js': { getActiveStoreSettings: async () => settings || { useSegments: false, openTime: '22:00:00', closeTime: '02:00:00' } },
     '../../services/session.js': { getSessionVersion: () => version },
     '../../services/schedulePlanDraft.js': draft,
     '../../styles/scheduleWorkspace.css': {},
@@ -103,8 +104,8 @@ test('actual request handler uses settings times, requires staffing, and guards 
   const s = screen({ selected: false, empty: true }); await s.flush();
   assert.equal(s.input('시간대 1 시작').props.value, '22:00:00'); assert.equal(s.input('시간대 1 필요 인원').props.value, '');
   s.change('요청 시작일', '2026-12-14'); s.change('요청 종료일', '2026-12-15');
-  await s.button('요청 등록').props.onClick(); await s.flush(); assert.equal(s.calls.filter(c => c[0] === 'POST').length, 0);
-  s.change('시간대 1 필요 인원', '2'); const submit = s.button('요청 등록').props.onClick;
+  await s.button('스케줄 입력 요청').props.onClick(); await s.flush(); assert.equal(s.calls.filter(c => c[0] === 'POST').length, 0);
+  s.change('시간대 1 필요 인원', '2'); const submit = s.button('스케줄 입력 요청').props.onClick;
   await Promise.all([submit(), submit()]); await s.flush();
   const posts = s.calls.filter(c => c[0] === 'POST'); assert.equal(posts.length, 1);
   assert.deepEqual(clone(posts[0][2].segments), [{ startTime: '22:00:00', endTime: '02:00:00', requiredStaff: 2 }]);
@@ -237,7 +238,7 @@ test('dedicated create screen keeps the same request ID available after an unrec
     return post(path, body);
   };
   const submit = async () => {
-    assert.equal(s.button('시간표 생성').props.disabled, false);
+    assert.equal(s.button('스케줄 입력 요청').props.disabled, false);
     s.form().props.onSubmit({ preventDefault() {} });
     await s.flush();
   };
@@ -249,4 +250,72 @@ test('dedicated create screen keeps the same request ID available after an unrec
   await submit();
   assert.deepEqual(ids, [id, id]);
   assert.equal(s.values.size, 0);
+});
+
+
+test('request form imports each store part and sends one-off edits without changing settings', async () => {
+  const settings = { useSegments: true, segments: [
+    { startTime: '09:00', endTime: '13:00' }, { startTime: '13:00', endTime: '17:00' },
+    { startTime: '17:00', endTime: '21:00' },
+  ] };
+  const s = screen({ selected: false, empty: true, creationScreen: true, settings });
+  await s.flush();
+  for (const [i, { startTime, endTime }] of settings.segments.entries()) {
+    assert.equal(s.input(`시간대 ${i + 1} 시작`).props.value, startTime);
+    assert.equal(s.input(`시간대 ${i + 1} 종료`).props.value, endTime);
+    s.change(`시간대 ${i + 1} 필요 인원`, '1');
+  }
+  assert.ok(s.hasText('오픈')); assert.ok(s.hasText('미들')); assert.ok(s.hasText('마감'));
+  s.change('요청 시작일', '2026-12-14'); s.change('요청 종료일', '2026-12-20');
+  s.change('시간대 3 종료', '22:00');
+  s.form().props.onSubmit({ preventDefault() {} }); await s.flush();
+  const posts = s.calls.filter(([method]) => method === 'POST');
+  assert.equal(posts.length, 1); assert.equal(posts[0][2].segments.length, 3);
+  assert.equal(posts[0][2].segments[2].endTime, '22:00:00');
+  assert.equal(settings.segments[2].endTime, '21:00');
+});
+
+test('prior availability becomes an editable draft; reset can cancel or clear without a write', async () => {
+  const s = screen({ owner: false });
+  const saved = [{ startDatetime: '2026-12-14T22:00:00', endDatetime: '2026-12-15T02:00:00' }];
+  s.services.getAvailabilityDraft = async () => ({ sourcePlanId: 40, blocks: clone(saved) });
+  await s.flush();
+  assert.equal(s.input('가능시간 1 시작').props.value, saved[0].startDatetime);
+  assert.ok(s.hasText('이전 제출 시간을 이번 요청 기간에 맞춰 불러왔어요.'));
+  s.button('초기화').props.onClick(); s.render();
+  s.button('취소').props.onClick(); s.render();
+  assert.equal(s.input('가능시간 1 종료').props.value, saved[0].endDatetime);
+  s.change('가능시간 1 시작', '2026-12-14T21:00');
+  await s.button('서버 상태 다시 불러오기').props.onClick(); await s.flush();
+  assert.equal(s.input('가능시간 1 시작').props.value, '2026-12-14T21:00');
+  s.button('초기화').props.onClick(); s.render(); s.button('입력 초기화').props.onClick(); s.render();
+  assert.equal(s.button('초기화').props.disabled, true);
+  assert.ok(s.button('가능시간 없음으로 제출'));
+  assert.equal(s.calls.some(c => c[0] === 'availability' || c[0] === 'POST'), false);
+  await s.button('가능시간 없음으로 제출').props.onClick(); await s.flush();
+  assert.deepEqual(clone(s.store.plan.myAvailability.blocks), []);
+  assert.equal(s.calls.filter(c => c[0] === 'availability').length, 1);
+});
+
+test('saved submissions including explicit empty bypass the previous-request lookup', async () => {
+  for (const blocks of [[], [{ startDatetime: '2026-12-14T09:00', endDatetime: '2026-12-14T10:00' }]]) {
+    const s = screen({ owner: false });
+    s.store.plan.myAvailability = { submitted: true, revision: 3, blocks };
+    await s.flush();
+    assert.equal(s.calls.some(c => c[0] === 'draft'), false);
+    if (blocks.length) assert.equal(s.input('가능시간 1 시작').props.value, blocks[0].startDatetime);
+    else assert.ok(s.hasText('제출 완료 · 가능한 시간 없음'));
+  }
+});
+
+test('a late previous-request lookup cannot populate another plan', async () => {
+  const s = screen({ owner: false }), delayed = deferred();
+  s.services.getAvailabilityDraft = async planId => planId === 41 ? delayed.promise : { sourcePlanId: null, blocks: [] };
+  await s.flush();
+  s.store.plan.id = 42; s.setQuery('plan=42'); await s.flush();
+  delayed.resolve({ sourcePlanId: 40, blocks: [{ startDatetime: '2026-12-14T09:00', endDatetime: '2026-12-14T10:00' }] });
+  await s.flush();
+  assert.ok(s.button('가능시간 없음으로 제출'));
+  assert.equal(s.hasText('이전 제출 시간을 이번 요청 기간에 맞춰 불러왔어요.'), false);
+  assert.equal(s.calls.some(c => c[0] === 'availability'), false);
 });

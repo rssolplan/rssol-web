@@ -9,6 +9,8 @@ export async function getSchedulePlanScope() {
 }
 export const listSchedulePlans = async () => (await api.get('schedule-plans')).data;
 export const getSchedulePlan = async id => (await api.get(`schedule-plans/${id}`)).data;
+export const getAvailabilityDraft = async id =>
+  (await api.get(`schedule-plans/${id}/availability-draft`)).data;
 export const putPlanAvailability = async (id, body) => (await api.put(`schedule-plans/${id}/availability`, body)).data;
 export const generateSchedulePlan = async (id, body) => (await api.post(`schedule-plans/${id}/generate`, body)).data;
 export const saveSchedulePlanCandidate = async (id, body) => (await api.put(`schedule-plans/${id}/candidate`, body)).data;

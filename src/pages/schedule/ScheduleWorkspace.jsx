@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import TopBar from '../../components/layout/header/TopBar.jsx';
 import {
-  getSchedulePlanScope, listSchedulePlans, getSchedulePlan, putPlanAvailability,
+  getSchedulePlanScope, listSchedulePlans, getSchedulePlan, getAvailabilityDraft, putPlanAvailability,
   generateSchedulePlan, saveSchedulePlanCandidate, schedulePlanClient,
 } from '../../services/SchedulePlanService.js';
 import { getActiveStoreSettings } from '../../services/StoreSettingService.js';
 import { getSessionVersion } from '../../services/session.js';
 import {
-  validPlanDate, buildPlanAvailability, buildPlanSegments,
+  validPlanDate, buildPlanAvailability, buildPlanSegments, requestSegmentsFor,
   weeklyHoursToMinutes, planDateTimeLabel, planConflictMessage,
 } from '../../services/schedulePlanDraft.js';
 import '../../styles/scheduleWorkspace.css';
@@ -21,6 +21,12 @@ const assignmentsFor = plan => (plan.seats || []).map(seat => {
   return { seatId: seat.seatId, memberId: assignment?.memberId ?? null, fixed: assignment?.fixed === true };
 });
 const editorFor = plan => ({
+  planId: plan.id,
+  storeId: plan.storeId,
+  memberId: plan.myMemberId,
+  availabilityRevision: plan.myAvailability?.revision || 0,
+  availabilityEdited: false,
+  draftNotice: '',
   blocks: (plan.myAvailability?.blocks || []).map(block => ({ ...block })),
   assignments: assignmentsFor(plan),
   capMode: plan.policy?.commonWeeklyCapMinutes == null && plan.policy ? 'individual' : 'common',
@@ -28,6 +34,16 @@ const editorFor = plan => ({
   perCap: Object.fromEntries((plan.roster || []).map(member => [member.memberId,
     plan.policy?.weeklyCapMinutesByMember?.[member.memberId] == null ? '' : String(plan.policy.weeklyCapMinutesByMember[member.memberId] / 60)])),
 });
+
+function OvernightHelp() {
+  return <div className="schedule-overnight-help">
+    <span>시작 날짜 근무로 처리해요</span>
+    <details>
+      <summary aria-label="야간 근무 기록 도움말">?</summary>
+      <p>12일 21시부터 13일 2시까지 근무했다면, 12일 근무 시간이 5시간으로 기록돼요.</p>
+    </details>
+  </div>;
+}
 
 function Issues({ items, seats = [], roster = [] }) {
   if (!items?.length) return null;
@@ -49,6 +65,9 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
   const [initialRetry, setInitialRetry] = useState(0), [reload, setReload] = useState(0);
   const [newOpen, setNewOpen] = useState(false), [startDate, setStartDate] = useState(''), [endDate, setEndDate] = useState('');
   const [segments, setSegments] = useState([emptySegment()]);
+  const [resetOpen, setResetOpen] = useState(false);
+  const resetDialog = useRef(null);
+  useEffect(() => { if (resetOpen) resetDialog.current?.showModal(); }, [resetOpen]);
   const [acceptShortages, setAcceptShortages] = useState(false), [visibleSeats, setVisibleSeats] = useState(100);
   const [createPending, setCreatePending] = useState(false), [confirmPending, setConfirmPending] = useState(false);
   const mounted = useRef(false), locked = useRef(false), generation = useRef(0), scopeRef = useRef(null), selectedRef = useRef(selectedId);
@@ -56,8 +75,19 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
   selectedRef.current = selectedId;
   const owner = scope?.position === 'OWNER';
 
-  const applyPlan = useCallback(next => {
-    setPlan(next); setEditor(editorFor(next)); setAcceptShortages(false); setVisibleSeats(100); setErrorIssues([]);
+  const applyPlan = useCallback((next, draft, notice = '') => {
+    setPlan(next);
+    setEditor(previous => {
+      const current = editorFor(next);
+      const sameSubmission = previous?.planId === next.id && previous.storeId === next.storeId &&
+        previous.memberId === next.myMemberId && previous.availabilityRevision === current.availabilityRevision;
+      if (sameSubmission && next.status !== 'CONFIRMED' && !next.rosterChanged &&
+          (previous.availabilityEdited || (draft === undefined && !next.myAvailability?.submitted))) {
+        return { ...current, blocks: previous.blocks, draftNotice: previous.draftNotice, availabilityEdited: previous.availabilityEdited };
+      }
+      return { ...current, blocks: draft?.blocks || current.blocks, draftNotice: notice };
+    });
+    setResetOpen(false); setAcceptShortages(false); setVisibleSeats(100); setErrorIssues([]);
   }, []);
   const resetScope = useCallback(() => {
     scopeRef.current = null; generation.current += 1;
@@ -96,9 +126,7 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
           try {
             const settings = await getActiveStoreSettings(current.storeId);
             if (!valid()) return;
-            const source = settings?.useSegments && settings.segments?.length ? settings.segments
-              : settings?.openTime && settings?.closeTime ? [{ startTime: settings.openTime, endTime: settings.closeTime }] : [];
-            if (source.length) setSegments((creationScreen ? source.slice(0, 1) : source).map(item => ({ startTime: item.startTime, endTime: item.endTime, requiredStaff: '' })));
+            setSegments(requestSegmentsFor(settings));
           } catch { /* Explicit manual time entry remains available if settings are absent. */ }
         }
       } catch (failure) { if (valid()) setError(planConflictMessage(failure)); }
@@ -108,16 +136,36 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
   }, [initialRetry, resetScope, creationScreen]);
 
   useEffect(() => {
+    setResetOpen(false);
     if (!scope || !selectedId) { setPlan(null); setEditor(null); return; }
     const current = scopeRef.current, token = ++generation.current;
     const valid = () => mounted.current && scopeRef.current === current && current.version === getSessionVersion() && token === generation.current && selectedRef.current === selectedId;
-    setLoading(true); setError(''); setPlan(null); setEditor(null); setConfirmPending(false);
+    setLoading(true); setError(''); setPlan(null); setConfirmPending(false);
     void (async () => {
       try {
         const detail = await getSchedulePlan(selectedId);
         if (!valid()) return;
         if (detail.id !== selectedId || detail.storeId !== scope.storeId) throw new Error('현재 매장의 근무표 요청을 확인해 주세요.');
-        applyPlan(detail);
+        let draft;
+        let notice = '';
+        if (detail.myMemberId != null && !detail.myAvailability?.submitted &&
+            detail.status !== 'CONFIRMED' && !detail.rosterChanged) {
+          try {
+            draft = await getAvailabilityDraft(detail.id);
+            if (!valid()) return;
+            if (draft.exceedsBlockLimit) {
+              notice = '이전 가능시간이 입력 가능한 구간 수를 초과했어요. 이번 요청의 가능시간을 직접 입력해 주세요.';
+            } else if (draft.sourcePlanId != null) {
+              notice = draft.blocks.length
+                ? '이전 제출 시간을 이번 요청 기간에 맞춰 불러왔어요. 확인한 뒤 제출해 주세요.'
+                : '이전 제출에서 이번 기간으로 가져올 시간이 없어요.';
+            }
+          } catch {
+            if (!valid()) return;
+            notice = '이전 시간을 불러오지 못했어요. 직접 입력하거나 서버 상태를 다시 불러와 주세요.';
+          }
+        }
+        applyPlan(detail, draft, notice);
         if (scope.position === 'OWNER') {
           const recovered = await schedulePlanClient.recover(scope, 'confirm', selectedId, valid);
           if (!valid()) return;
@@ -235,7 +283,11 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
   });
   const editAssignment = (index, memberId, fixed) => setEditor(previous => ({ ...previous, assignments: previous.assignments.map((item, at) => at === index
     ? { ...item, memberId, fixed: memberId != null && fixed } : item) }));
-  const updateBlock = (index, field, value) => setEditor(previous => ({ ...previous, blocks: previous.blocks.map((block, at) => at === index ? { ...block, [field]: value } : block) }));
+  const editBlocks = change => setEditor(previous => ({
+    ...previous, availabilityEdited: true, draftNotice: '', blocks: change(previous.blocks),
+  }));
+  const updateBlock = (index, field, value) => editBlocks(blocks =>
+    blocks.map((block, at) => at === index ? { ...block, [field]: value } : block));
   const dirty = Boolean(plan && editor && JSON.stringify(editor.assignments) !== JSON.stringify(assignmentsFor(plan)));
   const closed = plan?.status === 'CONFIRMED';
   const frozen = busy || loading || closed || plan?.rosterChanged;
@@ -263,23 +315,28 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
         <fieldset disabled={blocked}><legend>근무 시간대</legend>
           <div className="slot-head"><span>시작 · 종료</span><span>필요 인원</span></div>
           {segments.map((row,i) => <div className="slot-row" key={i}>
+            {row.label && <span className="slot-part-name">{row.label}</span>}
             <div className="slot-time"><input type="time" aria-label={`시간대 ${i+1} 시작`} value={row.startTime} required onChange={e=>update(i,'startTime',e.target.value)}/><span>–</span>
               <input type="time" aria-label={`시간대 ${i+1} 종료`} value={row.endTime} required onChange={e=>update(i,'endTime',e.target.value)}/></div>
             <input type="number" aria-label={`시간대 ${i+1} 필요 인원`} min="0" max="50" step="1" placeholder="인원 입력" required value={row.requiredStaff} onChange={e=>update(i,'requiredStaff',e.target.value)}/>
           </div>)}
           <div className="action-pair">
-            {segments.length > 1 && <button type="button" className="secondary-action" onClick={() => setSegments(rows => rows.length > 1 ? rows.slice(0,-1) : rows)}>− 마지막 시간대 삭제</button>}
+            {segments.length > 1 && <button type="button" className="secondary-action slot-remove" onClick={() => setSegments(rows => rows.length > 1 ? rows.slice(0,-1) : rows)}>− 마지막 시간대 삭제</button>}
             <button type="button" className="secondary-action" disabled={segments.length >= 8} onClick={() => setSegments(rows => rows.length < 8 ? [...rows,emptySegment()] : rows)}>＋ 시간대 추가</button>
           </div>
-          <p className="ui-hint">종료가 시작보다 이르면 다음 날 근무로 처리해요.</p>
+          <OvernightHelp />
         </fieldset>
-        <div className="create-submit"><p>직원에게 가능시간을 요청해요. 배정안을 검토한 뒤 근무표를 확정할 수 있어요.</p>
-          <button type="submit" className="primary-action" disabled={blocked}>{busy ? "요청 중…" : "시간표 생성"}</button></div>
+        <div className="create-submit"><p>직원에게 근무가 가능한 시간을 요청해요</p>
+          <button type="submit" className="primary-action" disabled={blocked}>{busy ? "요청 중…" : "스케줄 입력 요청"}</button></div>
       </form></div>;
   }
 
+  const resetAvailabilityButton = showMyAvailability && editor && !closed && (
+    <button type="button" className="availability-reset" disabled={frozen || !editor.blocks.length}
+      onClick={() => setResetOpen(true)}>초기화</button>
+  );
   return <>
-    <TopBar title="근무표" onBack={() => navigate(owner ? '/owner' : '/employee')} />
+    <TopBar title="근무표" onBack={() => navigate(owner ? '/owner' : '/employee')}>{!owner && resetAvailabilityButton}</TopBar>
     <div className="schedule-workspace">
       <h1>{plan ? owner ? '배정안 검토' : closed ? '확정된 내 근무' : '가능시간 제출' : owner ? '근무표 요청' : '내 근무표'}</h1>
       <p className="schedule-muted">현재 매장의 서버 기록을 조회합니다. 생성된 배정안과 확정된 근무표를 구분해서 확인해 주세요.</p>
@@ -313,18 +370,21 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
           <label>요청 시작일<input aria-label="요청 시작일" type="date" value={startDate} disabled={busy || loading} onChange={event => setStartDate(event.target.value)} /></label>
           <label>요청 종료일<input aria-label="요청 종료일" type="date" value={endDate} disabled={busy || loading} onChange={event => setEndDate(event.target.value)} /></label>
         </div>
-        <p className="schedule-muted">1~31일의 각 날짜에 같은 시간대를 적용합니다. 종료 시각이 시작보다 이르면 다음 날에 종료합니다. 매장 설정 시각은 초깃값이며 필요 인원은 직접 입력해 주세요. 0명인 시간대에는 배정하지 않습니다.</p>
+        <p className="schedule-muted">1~31일의 각 날짜에 같은 시간대를 적용합니다. 매장 설정에서 불러온 시간대를 수정하고 필요 인원을 입력해 주세요. 0명인 시간대에는 배정하지 않습니다.</p>
         {segments.map((segment, index) => <div key={index} className="schedule-fields">
-          <label>시간대 {index + 1} 시작<input aria-label={`시간대 ${index + 1} 시작`} type="time" step="60" value={segment.startTime} disabled={busy || loading}
+          {segment.label && <strong>{segment.label}</strong>}
+            <label>시간대 {index + 1} 시작<input aria-label={`시간대 ${index + 1} 시작`} type="time" step="60" value={segment.startTime} disabled={busy || loading}
             onChange={event => setSegments(previous => previous.map((item, at) => at === index ? { ...item, startTime: event.target.value } : item))} /></label>
           <label>시간대 {index + 1} 종료<input aria-label={`시간대 ${index + 1} 종료`} type="time" step="60" value={segment.endTime} disabled={busy || loading}
             onChange={event => setSegments(previous => previous.map((item, at) => at === index ? { ...item, endTime: event.target.value } : item))} /></label>
           <label>시간대 {index + 1} 필요 인원<input aria-label={`시간대 ${index + 1} 필요 인원`} type="number" min="0" max="50" step="1" value={segment.requiredStaff} disabled={busy || loading}
             onChange={event => setSegments(previous => previous.map((item, at) => at === index ? { ...item, requiredStaff: event.target.value } : item))} /></label>
-          <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => setSegments(previous => previous.filter((_, at) => at !== index))}>시간대 {index + 1} 삭제</button>
+          <button type="button" className="schedule-button slot-remove" disabled={busy || loading || segments.length === 1} onClick={() => setSegments(previous => previous.filter((_, at) => at !== index))}>시간대 {index + 1} 삭제</button>
         </div>)}
-        <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => setSegments(previous => [...previous, emptySegment()])}>시간대 추가</button>
-        <button type="button" className="schedule-button schedule-button--primary" disabled={busy || loading} onClick={createPlan}>요청 등록</button>
+        <button type="button" className="schedule-button" disabled={busy || loading || segments.length >= 8} onClick={() => setSegments(previous => [...previous, emptySegment()])}>시간대 추가</button>
+        <OvernightHelp />
+        <p className="schedule-muted">직원에게 근무가 가능한 시간을 요청해요</p>
+        <button type="button" className="schedule-button schedule-button--primary" disabled={busy || loading} onClick={createPlan}>스케줄 입력 요청</button>
       </section>}
       {plan && editor && <>
         <section className="schedule-panel" aria-label="선택한 근무표 요청">
@@ -352,7 +412,20 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
           <button type="button" className="schedule-button" disabled={busy || loading} onClick={() => navigate(`/employee/shift-changes?plan=${plan.id}`)}>대타 요청·추가 근무 수락</button>
         </section>}
         {showMyAvailability && <section className="schedule-panel" aria-label="내 가능시간 제출">
-          <h2>내 가능시간 제출</h2>
+          <div className="availability-heading">
+            <h2>내 가능시간 제출</h2>
+            {owner && resetAvailabilityButton}
+          </div>
+          {resetOpen && <dialog ref={resetDialog} className="availability-reset-dialog" aria-labelledby="availability-reset-title"
+            onClose={() => setResetOpen(false)}>
+            <h3 id="availability-reset-title">입력한 가능시간을 초기화할까요?</h3>
+            <p>이번 입력란을 비워요. 저장된 제출 내역은 다시 제출할 때까지 유지돼요.</p>
+            <button type="button" className="schedule-button" autoFocus onClick={() => setResetOpen(false)}>취소</button>
+            <button type="button" className="schedule-button schedule-button--primary" onClick={() => {
+              editBlocks(() => []); setResetOpen(false);
+            }}>입력 초기화</button>
+          </dialog>}
+          {editor.draftNotice && <p role="status" className="schedule-muted">{editor.draftNotice}</p>}
           <p>{mySubmission?.submitted ? mySubmission.blocks.length ? '제출 완료' : '제출 완료 · 가능한 시간 없음' : '아직 제출하지 않았습니다.'}</p>
           <p className="schedule-muted">실제로 가능한 날짜·시각 구간만 입력해 주세요. 떨어진 구간은 각각 추가하고, 자정을 넘으면 종료 날짜를 다음 날로 입력하세요. 빈 목록으로 제출하면 가능한 시간이 없다는 뜻입니다.</p>
           {editor.blocks.map((block, index) => <div key={index} className="schedule-fields">
@@ -360,9 +433,9 @@ export default function ScheduleWorkspace({ creationScreen = false } = {}) {
               onChange={event => updateBlock(index, 'startDatetime', event.target.value)} /></label>
             <label>가능시간 {index + 1} 종료<input aria-label={`가능시간 ${index + 1} 종료`} type="datetime-local" step="60" value={block.endDatetime} disabled={frozen}
               onChange={event => updateBlock(index, 'endDatetime', event.target.value)} /></label>
-            <button type="button" className="schedule-button" disabled={frozen} onClick={() => setEditor(previous => ({ ...previous, blocks: previous.blocks.filter((_, at) => at !== index) }))}>가능시간 {index + 1} 삭제</button>
+            <button type="button" className="schedule-button" disabled={frozen} onClick={() => editBlocks(blocks => blocks.filter((_, at) => at !== index))}>가능시간 {index + 1} 삭제</button>
           </div>)}
-          <button type="button" className="schedule-button" disabled={frozen} onClick={() => setEditor(previous => ({ ...previous, blocks: [...previous.blocks, { startDatetime: '', endDatetime: '' }] }))}>가능시간 구간 추가</button>
+          <button type="button" className="schedule-button" disabled={frozen} onClick={() => editBlocks(blocks => [...blocks, { startDatetime: '', endDatetime: '' }])}>가능시간 구간 추가</button>
           <button type="button" className="schedule-button schedule-button--primary" disabled={frozen} onClick={submitAvailability}>{editor.blocks.length ? '가능시간 제출' : '가능시간 없음으로 제출'}</button>
         </section>}
         {owner && <section className="schedule-panel" aria-label="배정안 생성 및 검토">
