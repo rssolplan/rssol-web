@@ -2,6 +2,7 @@ import axios from "axios";
 import { refreshToken } from "./AuthService.js";
 import { authConfig } from "./authConfig.js";
 import { clearSession, getSessionVersion } from "./session.js";
+import { getAuthStorage } from './authStorage.js';
 
 const api = axios.create({
   baseURL: authConfig.apiBaseUrl,
@@ -9,7 +10,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken");
+  const token = getAuthStorage().getItem("accessToken");
   config._sessionToken = token;
   config._sessionVersion = getSessionVersion();
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -19,7 +20,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => {
     if (
-      response.config._sessionToken !== localStorage.getItem("accessToken") ||
+      response.config._sessionToken !== getAuthStorage().getItem("accessToken") ||
       response.config._sessionVersion !== getSessionVersion()
     ) {
       return Promise.reject(
@@ -32,14 +33,16 @@ api.interceptors.response.use(
     const request = error.config;
     if (
       !request ||
-      request._sessionToken !== localStorage.getItem("accessToken") ||
+      request._sessionToken !== getAuthStorage().getItem("accessToken") ||
       request._sessionVersion !== getSessionVersion()
     ) {
       return Promise.reject(
         new axios.CanceledError("로그인 상태가 변경되었습니다."),
       );
     }
-    if (error.response?.status === 401 && !request._retry) {
+    const isDemoWrite = request.method?.toLowerCase() === 'post' && ['demo/bootstrap', 'demo/reset'].includes(request.url);
+    // Receipt recovery may refresh a GET, but demo writes require another user action.
+    if (error.response?.status === 401 && !request._retry && !isDemoWrite) {
       request._retry = true;
       try {
         const token = await refreshToken();
@@ -51,7 +54,7 @@ api.interceptors.response.use(
       } catch (error) {
         if ([401, 403].includes(error.response?.status) &&
             request._sessionVersion === getSessionVersion() &&
-            request._sessionToken === localStorage.getItem("accessToken"))
+            request._sessionToken === getAuthStorage().getItem("accessToken"))
           clearSession();
         return Promise.reject(error);
       }
@@ -66,6 +69,11 @@ api.interceptors.response.use(
           data: { message: safeError.message, code: error.response.data?.code || error.response.data?.error },
         }
       : undefined;
+    if (safeError.response?.status === 429 && request.url === 'demo/reset') {
+      const seconds = Number(error.response.headers?.['retry-after']);
+      if (Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 900)
+        safeError.response.retryAfterSeconds = seconds;
+    }
     if (safeError.response && /^(schedule-plans|shift-changes)(\/|$)/.test(request.url || '') && Array.isArray(error.response?.data?.data?.issues)) {
       safeError.response.data.issues = error.response.data.data.issues.slice(0, 200).map(issue => ({
         code: typeof issue.code === 'string' ? issue.code.slice(0, 100) : '',

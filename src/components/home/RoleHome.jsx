@@ -11,6 +11,7 @@ import WorkInfoCard from "./WorkInfoCard.jsx";
 import TasksCard from "./TasksCard.jsx";
 import MiniTimeline from "./MiniTimeline.jsx";
 import AppOnlyModal from "./AppOnlyModal.jsx";
+import DemoResetPanel from "./DemoResetPanel.jsx";
 
 export default function RoleHome({ role }) {
   const home = useHomePage(role);
@@ -105,6 +106,7 @@ export default function RoleHome({ role }) {
                 onCardClick={() => home.navigate(`/${role}/todo`)}
               />
               <MiniTimeline schedules={home.todaySchedules} />
+              {owner && <DemoResetPanel userId={profile?.userId} storeId={activeStore?.storeId} />}
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import api from "../../services/Api.js";
 import { refreshToken } from "../../services/AuthService.js";
+import { getAuthStorage, isDemoTab } from '../../services/authStorage.js';
 import {
   clearSession,
   getHomePath,
@@ -15,7 +16,7 @@ export default function SessionBoundary({ children }) {
   const [revision, setRevision] = useState(getSessionVersion);
   const [retry, setRetry] = useState(0);
   const [check, setCheck] = useState(null);
-  const isPublic = ["/", "/login", "/auth/kakao/callback"].includes(pathname);
+  const isPublic = ["/", "/login", "/auth/kakao/callback", "/demo/session"].includes(pathname);
   const key = `${pathname}:${revision}:${retry}`;
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export default function SessionBoundary({ children }) {
       setRevision((value) => value + 1);
     };
     const storageChanged = (event) => {
+      if (isDemoTab() && event.storageArea !== sessionStorage) return;
       if (["accessToken", "refreshToken", "userId", STORE_CHANGE_KEY, null].includes(event.key))
         changed();
     };
@@ -40,7 +42,7 @@ export default function SessionBoundary({ children }) {
     let active = true;
     (async () => {
       try {
-        if (!localStorage.getItem("accessToken")) await refreshToken();
+        if (!getAuthStorage().getItem("accessToken")) await refreshToken();
         const { data } = await api.get("auth/me");
         const home = getHomePath({ ...data, storeId: data.activeStoreId });
         const rolePath =
@@ -60,7 +62,7 @@ export default function SessionBoundary({ children }) {
       } catch (error) {
         if (!active) return;
         if (
-          (!localStorage.getItem("accessToken") && !localStorage.getItem("refreshToken")) ||
+          (!getAuthStorage().getItem("accessToken") && !getAuthStorage().getItem("refreshToken")) ||
           [401, 403].includes(error.response?.status)
         ) {
           clearSession();
@@ -80,10 +82,10 @@ export default function SessionBoundary({ children }) {
 
   if (isPublic) return children;
   if (
-    !localStorage.getItem("accessToken") &&
-    !localStorage.getItem("refreshToken")
+    !getAuthStorage().getItem("accessToken") &&
+    !getAuthStorage().getItem("refreshToken")
   ) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={isDemoTab() ? '/demo/session' : '/login'} replace />;
   }
   if (check?.key !== key)
     return (

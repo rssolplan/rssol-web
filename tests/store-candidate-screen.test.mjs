@@ -28,6 +28,7 @@ function runtime() {
       return [hooks[index].value, value => { hooks[index].value = typeof value === "function" ? value(hooks[index].value) : value; }];
     },
     useRef(initial) { const index = cursor++; if (!hooks[index]) hooks[index] = { current: initial }; return hooks[index]; },
+    useCallback(callback, deps) { const index = cursor++; if (!hooks[index] || !equal(hooks[index].deps, deps)) hooks[index] = { callback, deps }; return hooks[index].callback; },
     useEffect(setup, deps) {
       const index = cursor++;
       if (!hooks[index] || !equal(hooks[index].deps, deps)) {
@@ -109,7 +110,7 @@ test("actual candidate editor ignores late responses after a query edit and keep
   assert.equal(s.draft().name, "수동 매장"); assert.ok(s.find(node => typeof node.props?.children === "string" && node.props.children.includes("직접 입력해 등록")));
 });
 
-function onboardingScreen({ saved = new Map(), initialUser, manage = false, routeState = null } = {}) {
+function onboardingScreen({ saved = new Map(), initialUser, manage = false, routeState = null, demoAvailability = 'unavailable' } = {}) {
   const s = runtime(), calls = [], navigation = [], navigator = { onLine: true };
   const location = { pathname: "/owner/mypage/managestore", state: routeState };
   const navigate = (...args) => { navigation.push(args); location.state = args[1]?.state ?? null; };
@@ -121,7 +122,8 @@ function onboardingScreen({ saved = new Map(), initialUser, manage = false, rout
   };
   const client = createOwnerRegistrationClient({ api, outbox, createId: () => id,
     hashBody: async body => createHash("sha256").update(JSON.stringify(body)).digest("hex") });
-  const service = { ownerRegistrationClient: client, getOwnerRegistrationUser: initialUser || (async () => 7) };
+  const service = { ownerRegistrationClient: client,
+    getOwnerRegistrationContext: async () => ({ userId: initialUser ? await initialUser() : 7, storeId: null }) };
   const session = { getSessionVersion: () => version, invalidateStoreSession: () => { version++; invalidations++; } };
   const useOwnerRegistration = s.load(hookCode, { "../services/StoreCandidateService.js": service, "../services/session.js": session }, { navigator });
   const Component = s.load(manage ? manageCode : onboardingCode, manage ? {
@@ -149,6 +151,7 @@ function onboardingScreen({ saved = new Map(), initialUser, manage = false, rout
     "../../components/login/OnboardingBtn.jsx": { default: "RoleButton" },
     "../../components/common/TimeRangeSelect.jsx": { default: "TimeRangeSelect" },
     "../../components/common/ToggleHeader.jsx": { default: "ToggleHeader" },
+    "../../components/home/DemoResetPanel.jsx": { default: "DemoResetPanel" },
   });
   s.start(() => Component());
   const change = (label, value) => { const input = s.input(label); input.props.onChange({ target: { name: input.props.name, value } }); s.render(); };
@@ -159,9 +162,51 @@ function onboardingScreen({ saved = new Map(), initialUser, manage = false, rout
     change("매장 전화번호", "0212345678"); change("사업자 등록 번호", "1234567890"); change("입사 날짜", "2026-12-09");
     await s.button("다음").props.onClick(); s.render();
   };
-  return { ...s, calls, api, service, outbox, saved, navigation, navigator, fillOwner,
+  const flush = async () => {
+    await s.flush();
+    const panel = s.find(node => node.type === 'DemoResetPanel');
+    if (panel) { panel.props.onAvailabilityChange(demoAvailability); await s.flush(); }
+  };
+  return { ...s, flush, calls, api, service, outbox, saved, navigation, navigator, fillOwner,
     setVersion: value => { version = value; }, invalidations: () => invalidations };
 }
+
+test('eligible first Kakao signup offers one demo store before ordinary registration, using authenticated identity', async () => {
+  const s = onboardingScreen({ demoAvailability: 'available' }); await s.flush();
+  const panel = s.find(node => node.type === 'DemoResetPanel');
+  assert.equal(panel.props.userId, 7); assert.equal(panel.props.storeId, null);
+  assert.equal(panel.props.blocked, false);
+  assert.equal(s.find(node => node.type === 'RoleButton'), undefined);
+  assert.equal(s.find(node => node.type === 'StoreCandidateEditor'), undefined);
+  assert.equal(s.calls.length, 0);
+  const chooseOrdinary = s.button('일반 매장 직접 등록하기').props.onClick;
+  panel.props.onActivityChange(true); chooseOrdinary(); s.render();
+  assert.ok(s.find(node => node.type === 'DemoResetPanel'));
+  assert.equal(s.button('일반 매장 직접 등록하기').props.disabled, true);
+  panel.props.onActivityChange(false); s.render();
+  s.button('일반 매장 직접 등록하기').props.onClick(); s.render();
+  assert.equal(s.find(node => node.type === 'DemoResetPanel'), undefined);
+  assert.ok(s.find(node => node.type === 'RoleButton'));
+});
+
+test('uncertain ordinary registration blocks demo bootstrap until the old result is resolved', async () => {
+  const saved = new Map([['rssol.owner-registration.pending.v1:7', JSON.stringify({ version: 1, requestId: id, hash: 'f'.repeat(64) })]]);
+  const s = onboardingScreen({ saved, demoAvailability: 'available' }); await s.flush();
+  assert.equal(s.find(node => node.type === 'DemoResetPanel').props.blocked, true);
+  assert.ok(s.button('매장 등록 처리 결과 다시 확인'));
+  assert.equal(s.calls.filter(call => call[0] === 'post').length, 0);
+});
+
+test('ordinary onboarding remains accessible when the demo API is unsupported or temporarily unavailable', async () => {
+  for (const demoAvailability of ['unavailable', 'error']) {
+    const s = onboardingScreen({ demoAvailability }); await s.flush();
+    if (demoAvailability === 'error') { s.button('일반 매장 직접 등록하기').props.onClick(); s.render(); }
+    assert.ok(s.find(node => node.type === 'RoleButton'));
+    await s.fillOwner();
+    assert.ok(s.button('입력 완료'));
+    assert.equal(s.calls.filter(call => call[0] === 'post').length, 0);
+  }
+});
 
 test("actual owner onboarding rejects unconfirmed coordinates and locks same-tick double registration", async () => {
   const s = onboardingScreen(); await s.flush(); await s.fillOwner({ confirmed: false });

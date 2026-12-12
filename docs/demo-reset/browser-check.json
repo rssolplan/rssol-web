@@ -1,0 +1,28 @@
+{
+  "checks": [
+    "ordinary owner home remains usable with demo status 403,404,503",
+    "ordinary onboarding remains usable with demo status 403,404,503 without any POST",
+    "new Kakao user creates exactly one dedicated demo store without ordinary registration or typed confirmation",
+    "auth/me refetch redirects new owner to owner home with original Kakao session",
+    "null phone and business registration number show as unregistered",
+    "desktop owner navigation coexists with demo panel at 1440px",
+    "owner panel and data counts",
+    "masked password input and wrong-password rejection requiring fresh input",
+    "password input preserves upstream Pretendard font-family",
+    "password absent from browser persistent storage",
+    "360px dialog without horizontal overflow",
+    "one successful reset",
+    "separate employee tab and private sessionStorage",
+    "fragment erased",
+    "no owner Authorization on exchange",
+    "reset invalidates employee session without owner fallback",
+    "missing server password disables reset but preserves employee filming",
+    "ordinary-store panel hidden",
+    "native WebView exchange blocked"
+  ],
+  "browserErrors": [],
+  "bootstrapPosts": 1,
+  "successfulResets": 1,
+  "exchanges": 1,
+  "scope": "Synthetic HTTP fixtures only; this check does not establish live AWS deployment, Kakao signup or data reset."
+}

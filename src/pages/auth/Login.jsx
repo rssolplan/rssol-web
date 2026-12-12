@@ -11,6 +11,7 @@ import {
   saveSession,
 } from "../../services/session.js";
 import api from "../../services/Api.js";
+import { getAuthStorage } from '../../services/authStorage.js';
 import Splash from "../common/Splash.jsx";
 import KakaoIcon from "../../assets/icons/KakaoIcon.jsx";
 import NaverIcon from "../../assets/icons/NaverIcon.jsx";
@@ -26,8 +27,8 @@ export default function Login() {
 
   useEffect(() => {
     if (
-      !localStorage.getItem("accessToken") &&
-      !localStorage.getItem("refreshToken")
+      !getAuthStorage().getItem("accessToken") &&
+      !getAuthStorage().getItem("refreshToken")
     )
       return;
     let active = true;
@@ -60,7 +61,7 @@ export default function Login() {
       if (version !== getSessionVersion()) return;
       version = saveSession({ accessToken });
       const { data } = await api.get("auth/me");
-      localStorage.setItem("userId", String(data.userId));
+      getAuthStorage().setItem("userId", String(data.userId));
       navigate(getHomePath({ ...data, storeId: data.activeStoreId }), {
         replace: true,
       });
