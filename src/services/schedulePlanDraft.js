@@ -74,8 +74,10 @@ export function buildPlanSegments(segments) {
 }
 
 export function weeklyHoursToMinutes(value) {
-  const minutes = Number(value) * 60;
-  if (String(value ?? '').trim() === '' || !Number.isSafeInteger(minutes) || minutes < 0 || minutes > 7 * 24 * 60)
+  const hours = Number(value);
+  const minutes = Math.round(hours * 60);
+  if (String(value ?? '').trim() === '' || !Number.isSafeInteger(minutes) ||
+      hours !== minutes / 60 || minutes < 0 || minutes > 7 * 24 * 60)
     throw new Error('주간 근무 상한을 0~168시간 이내로 입력해 주세요. 0시간은 배정하지 않는다는 뜻입니다.');
   return minutes;
 }
