@@ -37,11 +37,15 @@ test('calendar validation rejects rollover and offsets without introducing a bro
 });
 
 test('minimum staffing and weekly caps require explicit numbers; zero cap means no assignment', () => {
+  assert.throws(() => buildPlanSegments([{ startTime: '02:00', endTime: '02:00:00', requiredStaff: '1' }]), /시작과 종료가 같을 수 없습니다/);
   assert.throws(() => buildPlanSegments([{ startTime: '09:00', endTime: '18:00', requiredStaff: '' }]), /필요 인원/);
   assert.deepEqual(buildPlanSegments([{ startTime: '22:00', endTime: '02:30', requiredStaff: '2' }]), [{ startTime: '22:00:00', endTime: '02:30:00', requiredStaff: 2 }]);
   assert.equal(buildPlanSegments([{ startTime: '09:00', endTime: '10:00', requiredStaff: '0' }, { startTime: '10:00', endTime: '11:00', requiredStaff: '1' }])[0].requiredStaff, 0);
   assert.throws(() => buildPlanSegments([{ startTime: '09:00', endTime: '10:00', requiredStaff: '0' }]), /한 개 이상/);
   assert.throws(() => weeklyHoursToMinutes(''), /상한/); assert.throws(() => weeklyHoursToMinutes('168.5'), /상한/);
+  for (let minutes = 0; minutes <= 7 * 24 * 60; minutes++)
+    assert.equal(weeklyHoursToMinutes(String(minutes / 60)), minutes);
+  assert.throws(() => weeklyHoursToMinutes('1.001'), /상한/);
   assert.equal(weeklyHoursToMinutes('0'), 0); assert.equal(weeklyHoursToMinutes('19.5'), 1170);
 });
 

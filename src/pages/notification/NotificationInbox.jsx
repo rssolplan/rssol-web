@@ -103,7 +103,7 @@ export default function NotificationInbox() {
         </div>
         {items && <section className="schedule-panel" aria-label="알림 목록">
           {!items.length && <p>{page ? '이 페이지에 알림이 없습니다.' : '알림이 없습니다.'}</p>}
-          <h2>근무 변경 알림</h2><ul className="shift-change-list">{items.map(item => { const route = notificationRoute(item, scope); return <li key={item.id}>
+          <h2>근무 알림</h2><ul className="shift-change-list">{items.map(item => { const route = notificationRoute(item, scope); return <li key={item.id}>
             <span className="shift-change-badge">{item.isRead ? '읽음' : '읽지 않음'}</span>
             <span className="shift-change-muted">{planDateTimeLabel(item.createdAt)}</span>
             <p>{item.message}</p>
