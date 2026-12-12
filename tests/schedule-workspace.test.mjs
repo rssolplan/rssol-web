@@ -103,7 +103,7 @@ function screen({ owner = true, selected = true, empty = false, generated = fals
 
 test('actual request handler uses settings times, requires staffing, and guards immediate double submission', async () => {
   const s = screen({ selected: false, empty: true }); await s.flush();
-  assert.equal(s.input('시간대 1 시작').props.value, '22:00:00'); assert.equal(s.input('시간대 1 필요 인원').props.value, '');
+  assert.equal(s.input('시간대 1 시작').props.value, '22:00'); assert.equal(s.input('시간대 1 필요 인원').props.value, '');
   s.change('요청 시작일', '2026-12-14'); s.change('요청 종료일', '2026-12-15');
   await s.button('스케줄 입력 요청').props.onClick(); await s.flush(); assert.equal(s.calls.filter(c => c[0] === 'POST').length, 0);
   s.change('시간대 1 필요 인원', '2'); const submit = s.button('스케줄 입력 요청').props.onClick;
@@ -258,12 +258,12 @@ test('dedicated create screen keeps the same request ID available after an unrec
 
 test('request form imports each store part and sends one-off edits without changing settings', async () => {
   const settings = { useSegments: true, segments: [
-    { startTime: '09:00', endTime: '13:00' }, { startTime: '13:00', endTime: '17:00' },
-    { startTime: '17:00', endTime: '21:00' },
+    { startTime: '09:00:00', endTime: '13:00:00' }, { startTime: '13:00:00', endTime: '17:00:00' },
+    { startTime: '17:00:00', endTime: '21:00:00' },
   ] };
   const s = screen({ selected: false, empty: true, creationScreen: true, settings });
   await s.flush();
-  for (const [i, { startTime, endTime }] of settings.segments.entries()) {
+  for (const [i, [startTime, endTime]] of [['09:00', '13:00'], ['13:00', '17:00'], ['17:00', '21:00']].entries()) {
     assert.equal(s.input(`시간대 ${i + 1} 시작`).props.value, startTime);
     assert.equal(s.input(`시간대 ${i + 1} 종료`).props.value, endTime);
     s.change(`시간대 ${i + 1} 필요 인원`, '1');
@@ -275,7 +275,18 @@ test('request form imports each store part and sends one-off edits without chang
   const posts = s.calls.filter(([method]) => method === 'POST');
   assert.equal(posts.length, 1); assert.equal(posts[0][2].segments.length, 3);
   assert.equal(posts[0][2].segments[2].endTime, '22:00:00');
-  assert.equal(settings.segments[2].endTime, '21:00');
+  assert.equal(settings.segments[2].endTime, '21:00:00');
+});
+
+test('request times remove zero seconds only and keep the source part order', () => {
+  const segments = [
+    { startTime: '21:00:30', endTime: '02:00:00' },
+    { startTime: '08:00', endTime: '13:00:15' },
+  ];
+  const rows = draft.requestSegmentsFor({ useSegments: true, segments });
+  assert.deepEqual(rows.map(({ startTime, endTime }) => [startTime, endTime]), [
+    ['21:00:30', '02:00'], ['08:00', '13:00:15'],
+  ]);
 });
 
 test('prior availability becomes an editable draft; reset can cancel or clear without a write', async () => {

@@ -44,13 +44,19 @@ export function getPartTimeLabel(index) {
   return ['오픈', '미들', '마감'][index] || `구간 ${index + 1}`;
 }
 
+function requestTimeValue(value) {
+  return typeof value === 'string' ? value.replace(/^(\d{2}:\d{2}):00$/, '$1') : '';
+}
+
 export function requestSegmentsFor(settings) {
-  if (settings?.useSegments && settings.segments?.length) {
-    return settings.segments.map(({ startTime, endTime }, index) => ({
-      label: getPartTimeLabel(index), startTime, endTime, requiredStaff: '',
-    }));
-  }
-  return [{ startTime: settings?.openTime || '', endTime: settings?.closeTime || '', requiredStaff: '' }];
+  const useParts = settings?.useSegments && settings.segments?.length;
+  const source = useParts ? settings.segments : [{ startTime: settings?.openTime, endTime: settings?.closeTime }];
+  return source.map(({ startTime, endTime }, index) => ({
+    ...(useParts ? { label: getPartTimeLabel(index) } : {}),
+    startTime: requestTimeValue(startTime),
+    endTime: requestTimeValue(endTime),
+    requiredStaff: '',
+  }));
 }
 
 export function buildPlanSegments(segments) {
