@@ -6,18 +6,18 @@
     <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-5JD4C3XS8V"
-    ></script>
+    <!-- Keep one-time authentication material off analytics pages. -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
+      if (window.location.pathname.replace(/\/+$/, '') !== '/auth/kakao/callback') {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        window.gtag("config", "G-5JD4C3XS8V");
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.src = "https://www.googletagmanager.com/gtag/js?id=G-5JD4C3XS8V";
+        document.head.appendChild(tag);
       }
-      gtag("js", new Date());
-      gtag("config", "G-5JD4C3XS8V");
     </script>
 
     <title>알솔</title>
