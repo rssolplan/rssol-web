@@ -8,12 +8,15 @@ import "./styles/ownerResponsive.css";
 import { BrowserRouter as Router } from "react-router-dom";
 
 const Root = () => {
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(
+    () => window.location.pathname.replace(/\/+$/, '') !== '/auth/kakao/callback',
+  );
 
   useEffect(() => {
+    if (!showSplash) return;
     const timer = setTimeout(() => setShowSplash(false), 1000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [showSplash]);
 
   return showSplash ? (
     <Splash />
